@@ -651,7 +651,6 @@
     "motif_annotation/master_library.py": "resource_library/motif_annotation/master_library.py",
     "motif_annotation/Motif_library/adhesion_core.json": "config/motif_annotation/adhesion_core.json",
     "motif_annotation/Motif_library/adhesion_core.tsv": "resource_library/motif_annotation/Motif_library/adhesion_core.tsv",
-    "motif_annotation/Motif_library/adhesion_motif_master_evidence_based.xlsx": "resource_library/motif_annotation/Motif_library/adhesion_motif_master_evidence_based.xlsx",
     "motif_annotation/Motif_library/context_rules.json": "config/motif_annotation/context_rules.json",
     "motif_annotation/Motif_library/motif_master.json": "config/motif_annotation/motif_master.json",
     "motif_annotation/Motif_library/motif_master.tsv": "resource_library/motif_annotation/Motif_library/motif_master.tsv",

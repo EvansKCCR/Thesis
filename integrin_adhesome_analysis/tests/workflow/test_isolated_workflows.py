@@ -128,7 +128,7 @@ class IsolationTests(unittest.TestCase):
             adoption=json.loads(_layout_resource(root/'run_contract_adoptions.json').read_text())
             self.assertEqual(adoption['adoptions'][0]['changed_algorithm_files'],['main.py'])
             current['frozen_settings']={'family_coverage':'original'}
-            with self.assertRaisesRegex(ValueError,'outside an eligible target ML checkpoint'):
+            with self.assertRaisesRegex(ValueError,'outside an eligible resume checkpoint'):
                 w.reconcile_resume_contract(root,current)
 
     def test_evaluation_compaction_removes_raw_orthofinder_but_keeps_audit_context(self):
@@ -226,7 +226,7 @@ class IsolationTests(unittest.TestCase):
                 self.assertEqual(b.execute(args),0);self.assertEqual(len(commands),3)
                 self.assertEqual((_layout_resource(target/'downstream/final/Stage_2_output.xlsx')).read_bytes(),original)
             state=json.loads((_layout_resource(target/'stages.json')).read_text())
-            self.assertTrue(all(s['execution']=='reused' for s in state.values()))
+            self.assertTrue(all(s.get('execution') in {'reused','skipped'} for s in state.values()))
             self.assertTrue((_layout_resource(target/'reports/report.html')).exists())
             self.assertFalse(list(_layout_resource(root).rglob('*attempt*')))
 

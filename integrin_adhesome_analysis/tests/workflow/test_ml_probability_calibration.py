@@ -176,52 +176,50 @@ class ProbabilityCalibrationTests(unittest.TestCase):
             family_gate._require_calibrated_model(
                 {'version': '5.7', 'feature_schema': 'sequence_family_gate_v5_7'}, 'Evaluation')
 
-    def test_parent_family_probability_records_unrepresented_descendants(self):
-        result = family_gate._family_probability_assignment_details(
-            'parent', {'parent': .2, 'A': .7, 'B': .3},
-            {'A': 'parent', 'B': 'parent', 'C': 'parent'}, ['parent', 'A', 'B', 'C'])
-        self.assertEqual(result['basis'], 'sum_of_eligible_calibrated_descendant_classes')
-        self.assertAlmostEqual(result['probability'], 1.0)
-        self.assertEqual(result['eligible_descendant_classes'], ['A', 'B'])
-        self.assertEqual(result['unrepresented_descendant_classes'], ['C'])
-
-    def test_validation_report_writes_raw_and_calibrated_comparisons(self):
+    def test_validation_report_keeps_membership_calibration_and_raw_vote_family_policy(self):
         membership_metrics = calibration.probability_metrics_binary(
             [1, 0], [.8, .2], [.7, .3], n_bins=2)
-        family_metrics = calibration.probability_metrics_multiclass(
-            ['A', 'B'], [[.8, .2], [.2, .8]], ['A', 'B'],
-            raw_probabilities=[[.7, .3], [.3, .7]], n_bins=2)
         report = {
             'note': 'Validation is evaluation only.',
             'class_counts': {'specific': 2},
             'membership': {
                 'records': 2, 'positive_precision': 1.0, 'positive_recall': 1.0,
                 'positive_f1': 1.0,
-                'precalibration_policy_comparison': {
-                    'positive_precision': .5, 'positive_recall': .5, 'positive_f1': .5,
-                    'confusion_matrix': [[1, 0], [1, 0]]},
                 'probability_calibration': membership_metrics},
             'family': {
                 'labelled_positives': 2, 'unmapped_positives': 0,
                 'correct_accepted': 2, 'accepted': 2, 'strict_recall': 1.0,
                 'top_candidate_correct': 2, 'top_three_contains_truth': 2,
-                'precalibration_policy_comparison': {
-                    'macro_precision': .5, 'macro_recall': .5, 'macro_f1': .5,
-                    'confusion_matrix': [[1, 0], [1, 0]]},
-                'probability_calibration': {
-                    'family_labelled_records': 2, 'scored_records': 2,
-                    'unavailable_true_family_records': 0, 'coverage': 1.0,
-                    'calibration_availability_by_family': {}, 'metrics': family_metrics},
+                'selected_family_call_policy': {
+                    'family_compatible_correct_in_scope': 2,
+                    'score_interpretation': 'Raw vote fraction is an evidence-gated decision score, not a probability.',
+                    'version': 'raw_vote_evidence_gated_v1',
+                    'in_scope_labelled_family_controls': 2,
+                    'selected_family_calls': 2,
+                    'exact_correct_in_scope': 2,
+                    'incorrect_or_unlabelled_family_calls': 0,
+                    'negative_control_family_calls': 0,
+                    'scope_precision_family_compatible': 1.0,
+                    'scope_recall_family_compatible': 1.0,
+                    'overall_labelled_exact_recall': 1.0,
+                    'tiers': {}},
+                'raw_vote_threshold_sensitivity': {
+                    'enabled': True,
+                    'reason': 'Threshold grid is diagnostic only.',
+                    'baseline': {'vote_fraction_cutoff': .3, 'minimum_margin': .3,
+                                 'family_calls': 2, 'precision': 1.0, 'recall': 1.0, 'f1': 1.0},
+                    'grid': []},
                 'per_family': {
-                    'A': {'records': 1, 'correct': 1, 'precalibration_correct': 0},
-                    'B': {'records': 1, 'correct': 1, 'precalibration_correct': 0}}}}
+                    'A': {'records': 1, 'correct': 1},
+                    'B': {'records': 1, 'correct': 1}}}}
         with tempfile.TemporaryDirectory() as temp:
             family_gate.write_validation_report(Path(temp), report)
             html = (Path(temp) / 'internal_validation_report.html').read_text(encoding='utf-8')
             report_json = json.loads((Path(temp) / 'internal_validation_report.json').read_text(encoding='utf-8'))
-        self.assertIn('Previous versus calibrated-policy calls', html)
         self.assertIn('Membership probability calibration', html)
-        self.assertIn('Family probability calibration', html)
+        self.assertIn('Raw-vote family threshold sensitivity', html)
+        self.assertNotIn('Family probability calibration', html)
+        self.assertNotIn('Previous versus calibrated-policy calls', html)
         self.assertEqual(report_json['membership']['records'], 2)
 
 

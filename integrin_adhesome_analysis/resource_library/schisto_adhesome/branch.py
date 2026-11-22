@@ -293,7 +293,7 @@ def _target_orthogroup_calibrator_analysis(branch,orthology,inputs,contract,targ
     """Run initial strict calibrator RBH on the saved target-candidate orthogroups."""
     calibration=contract.get('datasets',{}).get('calibration')
     if not calibration:
-        stages['orthogroup_calibrator_annotation']=dict(status='skipped',reason='Calibration FASTA/labels are unavailable; provide them to enable positive-control recovery analysis')
+        stages['orthogroup_calibrator_annotation']=dict(status='skipped',execution='skipped',reason='Calibration FASTA/labels are unavailable; provide them to enable positive-control recovery analysis')
         print('STAGE ORTHOGROUP_CALIBRATOR_ANNOTATION SKIPPED; calibration controls unavailable',flush=True)
         return None
     targets=json.loads(_layout_resource(target_config).read_text(encoding='utf-8'))
