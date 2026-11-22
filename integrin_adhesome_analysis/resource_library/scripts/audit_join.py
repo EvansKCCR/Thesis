@@ -24,6 +24,36 @@ def read(path):
     with _layout_resource(path).open(encoding='utf-8-sig',newline='') as handle:return list(csv.DictReader(handle,delimiter='\t'))
 
 
+def iter_motif_annotations(motifs):
+    """Stream indexed family tables; read legacy combined inputs only if no index exists."""
+    directory=motifs/'adhesion_motif_annotations_by_family'
+    index=directory/'index.tsv'
+    if index.is_file():
+        seen=set()
+        for entry in read(index):
+            name=entry.get('file','')
+            if not name or Path(name).name!=name or name in seen or name=='index.tsv':
+                raise ValueError('Invalid or duplicate motif family filename: '+name)
+            seen.add(name)
+            path=directory/name
+            if not path.is_file():raise ValueError('Missing motif family file: '+str(path))
+            count=0
+            with path.open(encoding='utf-8-sig',newline='') as handle:
+                for row in csv.DictReader(handle,delimiter='\t'):
+                    if row.get('family')!=entry['family']:
+                        raise ValueError('Motif family/index mismatch: '+name)
+                    count+=1
+                    yield row
+            if count!=int(entry['annotation_rows']):raise ValueError('Motif family row-count mismatch: '+name)
+        return
+    for name in ('motif_annotations.tsv','adhesion_motif_annotations.tsv'):
+        path=motifs/name
+        if path.is_file():
+            with path.open(encoding='utf-8-sig',newline='') as handle:
+                yield from csv.DictReader(handle,delimiter='\t')
+            return
+
+
 def integer(value):
     return max([int(n) for n in re.findall(r'\d+',str(value or ''))],default=0)
 
@@ -60,7 +90,9 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
     supplied=read(_layout_resource(motifs/'site_evidence.tsv'))
     evidence=defaultdict(list)
     for item in supplied:evidence[item['sequence_id'],item['motif_id']].append(item)
-    annotations=read(_layout_resource(motifs/'motif_annotations.tsv')) or read(_layout_resource(motifs/'adhesion_motif_annotations.tsv'))
+    family_index=motifs/'adhesion_motif_annotations_by_family/index.tsv'
+    sharded=family_index.is_file()
+    annotations=iter_motif_annotations(motifs)
     sites=defaultdict(dict);ignored=defaultdict(int)
     priority={'context_conflict':3,'context_supported_candidate':2,'sequence_only_candidate':1}
     updated_annotations=[]
@@ -70,7 +102,8 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
         matching=[r for r in evidence[pid,mid] if int(r['start'])<=int(item['start'])<=int(item['end'])<=int(r['end']) and r.get('source') and r.get('criterion')]
         old=item.get('candidate_tier','sequence_only_candidate')
         tier='context_conflict' if old=='context_conflict' or any(r['status']=='contradicted' for r in matching) else 'context_supported_candidate' if 'context_supported' in old or any(r['status']=='supported' for r in matching) else 'sequence_only_candidate'
-        item.update(reported_candidate_tier=old,candidate_tier=tier);updated_annotations.append(item)
+        item.update(reported_candidate_tier=old,candidate_tier=tier)
+        if not sharded:updated_annotations.append(item)
         key=(mid,item['start'],item['end'],item.get('peptide',''))
         if key not in sites[pid] or priority[tier]>priority[sites[pid][key]['candidate_tier']]:sites[pid][key]=item
     joined=[];topology=[]
@@ -133,6 +166,6 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
     direct_orthologues=(read(_layout_resource(orthology/'candidates/direct_orthologues.tsv'))
                         if orthology is not None else [])
     support=dict(reference_species=references,target_species=targets,benchmark=benchmark,tables=dict(
-        Motif_annotations=updated_annotations,Orthology_candidate_report=report,Orthology_HOGs=hogs,
+        **({'Motif_annotation_files':[dict(r,directory=str(family_index.parent.resolve())) for r in read(family_index)]} if sharded else {'Motif_annotations':updated_annotations}),Orthology_candidate_report=report,Orthology_HOGs=hogs,
         Direct_orthologues=direct_orthologues,NCBI_CDD_selected_hits=cdds,NCBI_CDD_all_hits=read(_layout_resource(motifs/'CDD_hits.tsv')) if (_layout_resource(motifs/'CDD_hits.tsv')).is_file() else cdds,Topology_predictions=topology))
     return joined,support

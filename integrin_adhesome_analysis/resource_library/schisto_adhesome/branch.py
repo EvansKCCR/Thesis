@@ -17,6 +17,7 @@ import html
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import traceback
 import time
@@ -187,120 +188,175 @@ def _posthoc_refinement(branch, audit, kind, inputs, stages):
     return saved
 
 
-def _target_ml_shortcut(branch, args, contract, stages, stage):
-    """Classify Stage 1 candidate sequences and stop before the expensive audit path."""
-    branch=_layout_resource(branch).resolve()
-    candidate_fasta=_layout_resource(branch/'handoff/external_candidates.faa')
-    if not _layout_resource(candidate_fasta).is_file():
-        raise ValueError('Stage 1 did not produce handoff/external_candidates.faa')
-    selected=contract.get('target_classifier') or {}
-    model=_layout_resource(Path(selected.get('model_path',''))).resolve()
-    if not model.is_file() or sha(model)!=selected.get('model_sha256'):
-        raise ValueError('Target ML classifier model is missing or differs from the frozen run contract')
-    if _layout_resource(Path(args.ml_model)).resolve()!=model:
-        raise ValueError('Target ML classifier path differs from the frozen run contract')
-    expected_context=selected.get('returned_evidence_directory')
-    if expected_context and (not args.context_dir or _layout_resource(args.context_dir).resolve()!=_layout_resource(Path(expected_context)).resolve()):
-        raise ValueError('Target classifier returned-evidence directory differs from the frozen run contract')
-    if args.context_dir and not expected_context:
-        raise ValueError('Returned evidence was not frozen for this target ML classifier run')
-    output=_layout_resource(branch/'ml_classifier')
-    predictions=_layout_resource(output/'predictions.tsv')
-    sensitivity_report=_layout_resource(output/'predictions.raw_vote_family_threshold_sensitivity.tsv')
-    script=_layout_resource(ROOT/'resource_library/adhesome_ml/classifier.py')
-    stage1_evidence=_layout_resource(branch/'handoff/detection')
+def _candidate_orthogroup_fastas(branch, orthology, target_species, output):
+    """Extract only candidate-containing OrthoFinder groups as OG*/input.faa."""
+    branch=_layout_resource(branch);orthology=_layout_resource(orthology);output=_layout_resource(output)
+    receipt=_layout_resource(orthology/'inference_complete.json')
+    candidate_table=_layout_resource(orthology/'candidates/candidate_HOGs.tsv')
+    if not receipt.is_file() or not candidate_table.is_file():
+        raise ValueError('Completed orthology receipt or candidate_HOGs.tsv is missing')
+    inference=json.loads(receipt.read_text(encoding='utf-8'))
+    results=_layout_resource(Path(inference.get('results',''))).resolve()
+    if not results.is_dir():
+        raise ValueError('Saved OrthoFinder result directory is missing: '+str(results))
+    sequence_dirs=[_layout_resource(results/name) for name in
+                   ('Orthogroup_Sequences','Orthogroups/Orthogroup_Sequences')]
+    sequence_root=next((path for path in sequence_dirs if path.is_dir()),None)
+    if sequence_root is None:
+        raise ValueError('OrthoFinder result has no Orthogroup_Sequences directory: '+str(results))
+    rows=read(candidate_table)
+    wanted=set()
+    for row in rows:
+        candidates=str(row.get('Matched_candidates') or '')
+        matched=[item.strip() for item in candidates.replace(';',',').split(',') if item.strip()]
+        if not matched:
+            for species in target_species:
+                matched.extend(item.strip() for item in str(row.get(species) or '').replace(';',',').split(',')
+                               if item.strip())
+        wanted.update(matched)
+    wanted={ident for ident in wanted if any(ident.startswith(code+'__') for code in target_species)}
+    if output.exists():
+        if any(output.iterdir()):raise ValueError('Candidate orthogroup output exists without a reusable checkpoint: '+str(output))
+    else:output.mkdir(parents=True)
+    source_groups=sorted(path for path in sequence_root.iterdir() if path.is_file()
+                         and path.suffix.lower() in {'.fa','.faa','.fasta'}
+                         and path.name.startswith('OG'))
+    found=set();selected=[]
+    for source in source_groups:
+        ids=[]
+        with source.open(encoding='utf-8-sig') as handle:
+            for line in handle:
+                if line.startswith('>'):
+                    ident=line[1:].strip().split()[0]
+                    ids.append(ident)
+        matched=set(ids)&wanted
+        if not matched:continue
+        group=source.stem
+        group_dir=_layout_resource(output/group)
+        group_dir.mkdir()
+        destination=_layout_resource(group_dir/'input.faa')
+        shutil.copyfile(source,destination)
+        found.update(matched)
+        selected.append(dict(orthogroup=group,source=str(source),source_sha256=sha(source),
+                             input_sha256=sha(destination),target_candidate_members=len(matched)))
+    missing=sorted(wanted-found)
+    if missing:raise ValueError(f'{len(missing)} target candidates from candidate_HOGs.tsv were not found in saved OrthoFinder group FASTAs; examples: {missing[:10]}')
+    summary=dict(status='complete',source_results=str(results),source_results_receipt_sha256=sha(receipt),
+        candidate_hogs_sha256=sha(candidate_table),orthogroup_sequences_directory=str(sequence_root),
+        target_species=list(target_species),target_candidate_members=len(wanted),
+        selected_candidate_orthogroups=len(selected),groups=selected,
+        selection='Full OrthoFinder OG FASTAs containing at least one Stage 1 candidate listed in candidate_HOGs.tsv; all group members are retained.')
+    dump(_layout_resource(output/'preparation.json'),summary)
+    return summary
 
-    def action():
-        with _layout_resource(candidate_fasta).open(encoding='utf-8-sig') as handle:
-            candidate_count=sum(1 for line in handle if line.lstrip().startswith('>'))
-        if candidate_count:
-            command=[sys.executable,'-B',str(script),'predict','--model',str(model),
-                '--fasta',str(candidate_fasta),'--evidence-dir',str(stage1_evidence),
-                '--batch','--out',str(predictions)]
-            profile=selected.get('family_similarity_profile')
-            if profile and profile!='model_default':
-                command+=['--family-similarity-profile',str(profile)]
-            if selected.get('family_vote_fraction_cutoff') is not None:
-                command+=['--family-vote-fraction-cutoff',str(selected['family_vote_fraction_cutoff'])]
-            if selected.get('family_vote_margin') is not None:
-                command+=['--family-vote-margin',str(selected['family_vote_margin'])]
-            if args.context_dir:
-                command+=['--returned',str(_layout_resource(args.context_dir).resolve())]
-            for stale_output in (predictions,sensitivity_report):
-                if stale_output.exists():stale_output.unlink()
-            core.execute(command,_layout_resource(branch/'logs/ml_classifier'),label='target ML classifier batch prediction')
+
+def _empty_target_recovery_outputs(output,labels_path,target_species):
+    """Write a denominator-aware zero-recovery report when no candidate OG exists."""
+    from openpyxl import load_workbook
+    book=load_workbook(_layout_resource(labels_path),read_only=True,data_only=True)
+    try:
+        sheet=book.active
+        iterator=iter(sheet.values);fields=[str(value or '').strip() for value in next(iterator)]
+        if 'class' not in fields:raise ValueError('Calibration labels require a class column')
+        class_index=fields.index('class')
+        positive=sum(str(row[class_index] or '').strip().casefold()=='positive control'
+                     for row in iterator if class_index<len(row))
+    finally:book.close()
+    if positive<1:raise ValueError('Calibration labels contain no positive controls for recovery denominator')
+    by_species=[dict(species=species,positive_controls_total=positive,positive_controls_recovered=0,
+        recovery_fraction=0.0,recovery_percent=0.0,orthogroups_with_positive_rbh=0,
+        recovered_calibrator_ids='',orthogroups='') for species in target_species]
+    combined=dict(species='ANY_CONFIGURED_TARGET',positive_controls_total=positive,
+        positive_controls_recovered=0,recovery_fraction=0.0,recovery_percent=0.0,
+        orthogroups_with_positive_rbh=0,recovered_calibrator_ids='',orthogroups='')
+    table(_layout_resource(output/'target_recovery_by_species.tsv'),by_species+[combined])
+    (output/'calibrator_species_matches.tsv').write_text(
+        'calibrator_id\tcontrol_role\tclass\tprotein_name\tspecies\torthogroup\tmember_id\tstatus\tpositive_identity_support\tnegative_control_flag\n',encoding='utf-8')
+    (output/'orthogroup_annotations.tsv').write_text(
+        'orthogroup\tmembers\tspecies\tannotation_status\tpositive_calibrators\tpositive_protein_names\tpositive_family_labels\tnegative_calibrators\tpositive_reciprocal_pairs\tnegative_reciprocal_pairs\tambiguous_pairs\n',encoding='utf-8')
+    summary=dict(status='complete',analysis_status='no_candidate_orthogroups',candidate_orthogroups=0,target_species=list(target_species),
+        positive_calibrators=positive,positive_calibrators_recovered=0,recovery_fraction=0.0,recovery_percent=0.0,
+        by_species=by_species,definition='No Stage 1 candidate-containing orthogroups were available, so no positive calibrator was recovered. This is a workflow recovery count, not evidence that the target proteomes lack adhesome homologues.')
+    dump(_layout_resource(output/'target_recovery_summary.json'),summary)
+    lines=['<!doctype html><html><head><meta charset="utf-8"><title>Target adhesome calibrator recovery</title></head><body>',
+        '<h1>Target positive-control homolog recovery</h1>',
+        '<p>No Stage 1 candidate-containing orthogroups were available. The measured recovery is zero for this run; that does not establish biological absence from target proteomes.</p>',
+        '<table><thead><tr><th>Target</th><th>Positive controls recovered</th><th>Recovery</th></tr></thead><tbody>']
+    lines.extend('<tr><td>'+html.escape(row['species'])+'</td><td>0/'+str(positive)+'</td><td>0.0%</td></tr>' for row in by_species+[combined])
+    lines.append('</tbody></table></body></html>\n')
+    _layout_resource(output/'target_recovery_report.html').write_text('\n'.join(lines),encoding='utf-8')
+    dump(_layout_resource(output/'summary.json'),dict(status='complete',groups=0,members=0,
+        analysis_launched=False,target_recovery=summary,annotation_policy='initial_strict_reciprocal_best_hit'))
+
+
+def _target_orthogroup_calibrator_analysis(branch,orthology,inputs,contract,target_config,threads,stages,stage):
+    """Run initial strict calibrator RBH on the saved target-candidate orthogroups."""
+    calibration=contract.get('datasets',{}).get('calibration')
+    if not calibration:
+        stages['orthogroup_calibrator_annotation']=dict(status='skipped',reason='Calibration FASTA/labels are unavailable; provide them to enable positive-control recovery analysis')
+        print('STAGE ORTHOGROUP_CALIBRATOR_ANNOTATION SKIPPED; calibration controls unavailable',flush=True)
+        return None
+    targets=json.loads(_layout_resource(target_config).read_text(encoding='utf-8'))
+    target_species=[entry['code'] for entry in targets.get('proteomes',[])]
+    if not target_species:raise ValueError('Target config has no proteome codes for recovery reporting')
+    parent=_layout_resource(branch/'posthoc_orthogroups')
+    prepared=_layout_resource(parent/'candidate_orthogroup_fastas')
+    annotated=_layout_resource(parent/'calibrator_annotation')
+
+    def prepare_action():
+        summary=_candidate_orthogroup_fastas(branch,orthology,target_species,prepared)
+        core.seal(prepared,'candidate_orthogroup_fastas',source_results=summary['source_results'],
+            source_results_receipt_sha256=summary['source_results_receipt_sha256'],
+            candidate_hogs_sha256=summary['candidate_hogs_sha256'])
+    stage('candidate_orthogroup_fastas',prepared,prepare_action,'candidate_orthogroup_fastas')
+    preparation=json.loads(_layout_resource(prepared/'preparation.json').read_text(encoding='utf-8'))
+    labels_path=_layout_resource(Path(calibration['labels_file']))
+    fasta_path=_layout_resource(Path(calibration['protein_file']))
+
+    def annotate_action():
+        if preparation.get('selected_candidate_orthogroups',0)==0:
+            if annotated.exists() and any(annotated.iterdir()):
+                raise ValueError('Empty-result destination exists without a reusable checkpoint: '+str(annotated))
+            annotated.mkdir(parents=True,exist_ok=True)
+            _empty_target_recovery_outputs(annotated,labels_path,target_species)
         else:
-            output.mkdir(parents=True,exist_ok=True)
-            for stale_output in (predictions,sensitivity_report):
-                if stale_output.exists():stale_output.unlink()
-            predictions.write_text('protein_id\tclassifier_call\n',encoding='utf-8')
-            classifier_config=json.loads(_layout_resource(ROOT/'config/ml_classifier/classifier.json').read_text(encoding='utf-8'))
-            family_policy=classifier_config['family_assignment_policy']
-            thresholds=family_policy['raw_vote_thresholds']
-            sensitivity=family_policy.get('raw_vote_threshold_sensitivity',{})
-            lines=['top_family_raw_vote_fraction_cutoff\tminimum_margin\tfamily_calls\tfamily_call_counts_json\tis_configured_output_threshold']
-            for vote_cutoff in sorted({float(x) for x in sensitivity.get('top_family_vote_fraction_cutoffs',[])}):
-                for margin_cutoff in sorted({float(x) for x in sensitivity.get('minimum_margin_cutoffs',[])}):
-                    is_default=(abs(vote_cutoff-float(thresholds['specific_family_vote_fraction_cutoff']))<1e-9 and
-                                abs(margin_cutoff-float(thresholds['specific_family_vote_margin']))<1e-9)
-                    lines.append(f'{vote_cutoff:.3f}\t{margin_cutoff:.3f}\t0\t{{}}\t{str(is_default).lower()}')
-            sensitivity_report.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-        rows=read(predictions)
-        counts={}
-        for row in rows:
-            category=row.get('classifier_call','unresolved')
-            counts[category]=counts.get(category,0)+1
-        context_files={}
-        if args.context_dir:
-            context=_layout_resource(args.context_dir).resolve()
-            for path in sorted([*context.rglob('*.tsv'),*context.rglob('*.csv')]):
-                if path.is_file():context_files[path.relative_to(context).as_posix()]=sha(path)
-        handoff_manifest=_layout_resource(branch/'handoff/workflow_manifest.json')
-        classifier_summary={}
-        classifier_summary_path=_layout_resource(predictions.with_suffix('.summary.json'))
-        if classifier_summary_path.is_file():
-            classifier_summary=json.loads(classifier_summary_path.read_text(encoding='utf-8'))
-        dump(_layout_resource(output/'summary.json'),dict(status='complete',classifier_version=classifier_summary.get('classifier_version','unknown'),
-            feature_schema=classifier_summary.get('feature_schema'),
-            route='target_stage1_ml_shortcut',classification_only=True,records=len(rows),
-            batches=(len(rows)+249)//250,batch_size=250,class_counts=counts,
-            stage1_candidates_fasta=str(candidate_fasta),stage1_candidates_sha256=sha(candidate_fasta),
-            stage1_evidence_directory=str(stage1_evidence),
-            handoff_manifest_sha256=sha(handoff_manifest) if handoff_manifest.is_file() else None,
-            model_path=str(model),model_sha256=sha(model),
-            returned_evidence_directory=str(_layout_resource(args.context_dir).resolve()) if args.context_dir else None,
-            returned_evidence_hashes=context_files,
-            exact_sequence_match_used=False,
-            interpretation='Classifier uses Stage 1 motif, domain architecture/copy/order and forward/reverse homology evidence. Predictions are hypotheses; Stage 2/audit assignment, orthology, benchmark and phylogeny were skipped.'))
-        report_rows=''.join('<tr><td>'+html.escape(str(category))+'</td><td>'+str(number)+'</td></tr>'
-            for category,number in sorted(counts.items()))
-        report='<!doctype html><html><head><meta charset="utf-8"><title>Target ML classifier report</title></head><body>'
-        report+='<h1>Target ML classifier shortcut</h1><p>Stage 1 candidates were classified in batches of at most 250. '
-        report+='This is an ML hypothesis report; no Stage 2 family audit, orthology, benchmark, or phylogeny was run.</p>'
-        report+='<p>Predictions: <a href="../ml_classifier/predictions.tsv">predictions.tsv</a></p>'
-        report+='<table><thead><tr><th>Classifier call</th><th>Count</th></tr></thead><tbody>'+report_rows+'</tbody></table></body></html>\n'
-        (_layout_resource(output/'report.html')).write_text(report,encoding='utf-8')
-        core.seal(output,'target_ml_classifier',
-            handoff_manifest_sha256=sha(_layout_resource(branch/'handoff/workflow_manifest.json')),
-            candidate_fasta_sha256=sha(candidate_fasta),model_sha256=sha(model),
-            returned_evidence_hashes=context_files,records=len(rows),batch_size=250)
+            script=_layout_resource(ROOT/'maintenance/annotate_orthogroups_calibrators.py')
+            command=[sys.executable,'-B',str(script),'--groups-dir',str(prepared),
+                '--calibrators',str(fasta_path),'--labels',str(labels_path),
+                '--out',str(annotated),'--threads',str(threads),'--initial-rbh-only']
+            for species in target_species:command.extend(['--target-species',species])
+            if _layout_resource(annotated/'contract.json').is_file():command.append('--resume')
+            core.execute(command,_layout_resource(branch/'logs/orthogroup_calibrator'),
+                label='candidate orthogroup calibrator annotation')
+        core.seal(annotated,'calibrator_orthogroup_annotation',
+            candidate_orthogroup_preparation_sha256=sha(_layout_resource(prepared/'preparation.json')),
+            calibrator_fasta_sha256=sha(fasta_path),calibrator_labels_sha256=sha(labels_path),
+            target_species=target_species,algorithm='initial_strict_reciprocal_best_hit')
+    stage('orthogroup_calibrator_annotation',annotated,annotate_action,'calibrator_orthogroup_annotation')
+    summary=json.loads(_layout_resource(annotated/'target_recovery_summary.json').read_text(encoding='utf-8'))
+    stages['orthogroup_calibrator_annotation'].update(
+        positive_calibrators=summary.get('positive_calibrators'),
+        positive_calibrators_recovered=summary.get('positive_calibrators_recovered'),
+        recovery_percent=summary.get('recovery_percent'),
+        report=str(_layout_resource(annotated/'target_recovery_report.html')))
+    return summary
 
-    stage('ml_classifier',output,action,'target_ml_classifier')
-    branch_report=_layout_resource(branch/'reports/report.html')
-    branch_report.parent.mkdir(parents=True,exist_ok=True)
-    branch_report.write_text(_layout_resource(output/'report.html').read_text(encoding='utf-8'),encoding='utf-8')
-    saved=json.loads(_layout_resource(output/'summary.json').read_text(encoding='utf-8'))
-    stages['stage2_annotation']=dict(status='skipped',reason='Target ML shortcut selected after Stage 1')
-    stages['orthology_audit']=dict(status='skipped',reason='Target ML shortcut does not launch orthology or downstream audit')
-    stages['ml_classifier']=dict(status='complete',execution=stages.get('ml_classifier',{}).get('execution','reused'),
-        predictions=str(predictions),records=saved.get('records',0),batches=saved.get('batches',0),
-        class_counts=saved.get('class_counts',{}),manifest_sha256=sha(_layout_resource(output/'workflow_manifest.json')))
-    result=dict(status='complete',route='target_stage1_ml_shortcut',classification_only=True,
-        report=str(_layout_resource(branch/'reports/report.html')),
-        predictions=str(predictions),summary=str(_layout_resource(output/'summary.json')),
-        skipped_stages=['annotation/Stage 2','orthology and audit','benchmark','phylogeny'],stages=stages)
-    dump(_layout_resource(branch/'branch_status.json'),result)
-    return result
+
+def _append_target_recovery_report(reports,analysis_dir,summary):
+    report=_layout_resource(reports/'report.html')
+    if not report.is_file():return
+    if 'posthoc_orthogroups/calibrator_annotation/target_recovery_report.html' in report.read_text(encoding='utf-8'):return
+    detail='../posthoc_orthogroups/calibrator_annotation/target_recovery_report.html'
+    denominator=summary.get('positive_calibrators','n.a.')
+    recovered=summary.get('positive_calibrators_recovered','n.a.')
+    percent=summary.get('recovery_percent')
+    pct='n.a.' if percent is None else f'{float(percent):.1f}%'
+    with report.open('a',encoding='utf-8') as handle:
+        handle.write('<h2>Post-hoc calibrator recovery across target orthogroups</h2>'
+            '<p>Strict reciprocal sequence matches recovered '+html.escape(str(recovered))+'/'+html.escape(str(denominator))+
+            ' positive calibrator identities ('+html.escape(pct)+') among candidate orthogroups containing Stage 1 target candidates. '
+            'These are sequence-based identity hypotheses, not experimentally confirmed target identities. '
+            '<a href="'+detail+'">Open per-species recovery report</a>.</p>\n')
 
 
 def _stage_performance_report(branch, kind, stages):
@@ -433,9 +489,6 @@ def _execute(args):
         def invoke(command):
             if core.main(command):raise ValueError('Core stage failed: '+' '.join(command[:2]))
         stage('detection',_layout_resource(branch/'handoff'),lambda:invoke(cmd),'handoff')
-        if args.kind=='target' and getattr(args,'ml_model',None):
-            _target_ml_shortcut(branch,args,contract,stages,stage)
-            return 0
         # A first run remains useful without externally returned topology/CDD.
         if not args.context_dir and not args.allow_missing_context and not (_layout_resource(branch/'annotation/workflow_manifest.json')).exists():
             result=dict(status='awaiting_external_evidence',
@@ -478,9 +531,19 @@ def _execute(args):
         stage('orthology_audit',downstream,lambda:invoke(cmd),'completed_workflow')
         audit=_layout_resource(downstream/'final');reports=_layout_resource(branch/'reports')
         _posthoc_refinement(branch,audit,args.kind,inputs,stages)
+        recovery_summary=None
+        if args.kind=='target':
+            recovery_summary=_target_orthogroup_calibrator_analysis(branch,downstream,inputs,contract,config,args.threads,stages,stage)
         dump(state_path,stages)
         if args.kind=='target':
             summary=target_report(audit,reports)
+            if recovery_summary is not None:
+                _append_target_recovery_report(reports,branch/'posthoc_orthogroups/calibrator_annotation',recovery_summary)
+                summary['positive_calibrator_recovery']=dict(
+                    recovered=recovery_summary.get('positive_calibrators_recovered'),
+                    denominator=recovery_summary.get('positive_calibrators'),
+                    percent=recovery_summary.get('recovery_percent'),
+                    report=str(_layout_resource(branch/'posthoc_orthogroups/calibrator_annotation/target_recovery_report.html')))
         else:
             manifest=read(_layout_resource(branch/'inputs/sequence_manifest.tsv'))
             cal_path=_layout_resource(run/'calibration/inputs/sequence_manifest.tsv')
@@ -529,7 +592,6 @@ def main():
     parser.add_argument('--phylogeny',action='store_true',help='Target branch: request optional candidate phylogenies')
     parser.add_argument('--phylogeny-grouping',choices=['orthogroup','family'],default='orthogroup')
     parser.add_argument('--context-dir',type=Path);parser.add_argument('--allow-missing-context',action='store_true')
-    parser.add_argument('--ml-model',type=Path,help='Target-only: classify Stage 1 candidates and skip annotation/Stage 2 and downstream analysis')
     parser.add_argument('--reuse-detection',type=Path)
     parser.add_argument('--compare-report',type=Path)
     try:return execute(parser.parse_args())

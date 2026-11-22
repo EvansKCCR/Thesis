@@ -411,15 +411,15 @@ negative exclusions are retained. See the
 and the `refine-unresolved` command in the workflow guide.
 
 
-## Provisional family gate (rule_anchored_provisional_v1)
+## Standalone classifier provisional family gate (rule_anchored_provisional_v1)
 
-The default family policy now enables `direct_rule_provisional` in `config/ml_classifier/classifier.json`. Both existing membership cutoffs and configured sequence exclusions precede family assignment. Unique complete sequence identity rules can emit provisional specific calls despite RF disagreement; duplicate aliases collapse, conflicting children resolve only to a unique allowed common parent, and unrelated conflicts abstain. RF-only resolution retains its existing evidence and scope checks. These calls do not establish orthology or replace complete Stage 2 resolution.
+The standalone classifier policy enables `direct_rule_provisional` in `config/ml_classifier/classifier.json`. The main workflow does not invoke this random-forest or provisional classifier gate; its target path continues through Stage 2, orthology and the evidence-based audit. When run independently, configured membership cutoffs and sequence exclusions precede family assignment. Unique complete sequence identity rules can emit provisional specific calls despite RF disagreement; duplicate aliases collapse, conflicting children resolve only to a unique allowed common parent, and unrelated conflicts abstain. RF-only resolution retains its evidence and scope checks. These calls do not establish orthology or replace complete Stage 2 resolution.
 
 Rescue-only rules and rules requiring curated NCBI-specific hits cannot directly assign from inferred CDD-fragment similarity. The classifier currently has no configured sequence exclusions: `sequence_exclusions` is empty. Explicit sequence-feature predicates can be supplied as objects with `id` and `all_features` (feature-to-minimum-value mapping). Expected negative-control labels are never exclusion inputs.
 
 New fields record provisional status, direct-rule calls, rescues, previous RF assignment, RF disagreement and per-rule observed features/unmet constraints. Rule calls have no assignment RF score; top RF votes remain diagnostics. Existing membership predictions and feature schema are preserved; output schema is `provisional_family_v1`. Setting `direct_rule_provisional` to false restores RF-only routing. No threshold was selected using validation.
 
-From the bundle root, train into a fresh directory and generate independent evaluation:
+From the bundle root, train this separate classifier into a fresh directory and generate independent evaluation:
 
 ```bash
 python -B resource_library/adhesome_ml/classifier.py train --calibration runs/isolated_validation/calibration --validation runs/isolated_validation/validation --out runs/ml_rule_provisional_v1/model --jobs 4

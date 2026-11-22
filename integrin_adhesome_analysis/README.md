@@ -28,12 +28,12 @@ Use `python -B main/adhesome_workflow.py --help` or
 `python -B main/run_pipeline.py --help` from this bundle. The two small root
 Python files are compatibility loaders, not duplicate implementations.
 
-An optional [machine-learning classifier](docs/WORKFLOW.md#optional-machine-learning-classifier)
-can train from saved calibration outputs and evaluate on a separate validation
-branch. It can classify unknown FASTA files independently, or run after Stage 1
-in target mode in 250-sequence batches when `--target-ml-model` is specified;
-that shortcut skips Stage 2 and downstream audit/orthology analysis and produces
-ML hypotheses rather than audited assignments. The v5.3 gate learns named families
+The [machine-learning classifier](docs/WORKFLOW.md#standalone-machine-learning-family-classifier)
+is an independent analysis tool. It can train from saved calibration outputs,
+evaluate on a separate validation branch, or classify unknown FASTA files. The
+main workflow does not invoke random-forest classification; target runs proceed
+through annotation, orthology, audit and the post-hoc calibrator recovery report.
+The v5.3 gate learns named families
 from calibration reference labels and ranks all learned families for every candidate.
 It verifies the saved Pfam scans against their FASTAs and rescans sequence motifs;
 features include Pfam identity, copy number, score, E-value, coverage and domain order, plus

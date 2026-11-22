@@ -708,7 +708,12 @@ ready, run `recover --run runs/annotation/validation/downstream --phylogeny` to
 start or resume the optional phylogeny without repeating completed orthology or
 audit stages.
 
-## Optional machine-learning family classifier
+## Standalone machine-learning family classifier
+
+This classifier is an independent tool. The main workflow does not invoke its
+random-forest model or use it to replace Stage 2, the audit, or orthology. Use the
+commands in this section only when you explicitly want a separate classifier
+analysis and its outputs.
 
 The v5.8 classifier learns adhesome membership and named protein families from the
 calibration branch. It verifies prepared FASTAs against saved Pfam scans and labelled
@@ -886,18 +891,15 @@ For the standalone classifier, pass the profile explicitly when predicting:
 ```bash
 python -B resource_library/adhesome_ml/classifier.py predict \
   --model runs/ml_family_v5_8/model \
-  --fasta runs/target_ml_shortcut/target/handoff/external_candidates.faa \
-  --evidence-dir runs/target_ml_shortcut/target/handoff/detection \
+  --fasta runs/target/handoff/external_candidates.faa \
+  --evidence-dir runs/target/handoff/detection \
   --family-similarity-profile sensitive --batch \
-  --out runs/target_ml_shortcut/target/ml_classifier/predictions_family_sensitive.tsv
+  --out runs/standalone_classifier/predictions_family_sensitive.tsv
 ```
 
-The target workflow shortcut accepts the same choice with
-`--target-ml-family-similarity-profile sensitive`. Family calling defaults to a top raw-
-vote fraction and minimum margin of `0.30` each. Standalone prediction can override them
-with `--family-vote-fraction-cutoff` and `--family-vote-margin`; target workflow runs use
-`--target-ml-family-vote-fraction-cutoff` and `--target-ml-family-vote-margin`. The
-selected pair is recorded in each prediction row and run summary. Prediction also writes
+Family calling defaults to a top raw-vote fraction and minimum margin of `0.30` each.
+Standalone prediction can override them with `--family-vote-fraction-cutoff` and
+`--family-vote-margin`. The selected pair is recorded in each prediction row and run summary. Prediction also writes
 a `*.raw_vote_family_threshold_sensitivity.tsv` sidecar; it lists counts and family distributions
 for all tested pairs, without claiming precision/recall on an unlabelled target set.
 
@@ -946,9 +948,9 @@ scanned sequences. A FASTA without saved scan evidence must first pass Stage 1.
 ```bash
 python -B resource_library/adhesome_ml/classifier.py predict \
   --model runs/ml_family_v5_8/model \
-  --fasta runs/target_ml_shortcut/target/handoff/external_candidates.faa \
-  --evidence-dir runs/target_ml_shortcut/target/handoff/detection \
-  --batch --out runs/target_ml_shortcut/target/ml_classifier/predictions_family_v5_8.tsv
+  --fasta runs/target/handoff/external_candidates.faa \
+  --evidence-dir runs/target/handoff/detection \
+  --batch --out runs/standalone_classifier/predictions_family_v5_8.tsv
 ```
 
 Earlier v1-v5.2 models must be retrained. Existing predictions are not overwritten.
@@ -971,11 +973,9 @@ Prediction TSVs include `family_signature_evidence_json` for observed accession/
 combinations. The model freezes the crosswalk and family-rule configuration hashes;
 retrain after changing either resource to use the revised signature definitions.
 
-For future target runs add --target-ml-model runs/ml_family_v5_8/model to
-main/run_pipeline.py --mode target. This selects the classifier immediately after
-Stage 1 and skips Stage 2/audit/orthology/phylogeny. Without that option the standard
-adhesome workflow is used. Completed shortcut summaries describe their original
-model; standalone reclassification writes a separate prediction table.
+Use the standalone `predict` command above for FASTA classification. The main
+target workflow has no `--target-ml-model` option and cannot skip its evidence-based
+annotation, orthology and audit path.
 
 
 ## Integrated context-aware motif resume
@@ -987,7 +987,117 @@ Resume automatically passes `HANDOFF/Stage_1_output.xlsx` when present. Use `--s
 Exploratory k-mer discovery is disabled by default; standalone `family_motifs.py --discover` enables it.
 
 ```bash
-python -B main/adhesome_workflow.py resume --handoff runs/target_ml_shortcut/target/handoff --context-dir returned/context --annotation-only --scope adhesion_associated --out runs/annotation_context_v2 --threads 4
+python -B main/adhesome_workflow.py resume --handoff runs/target/handoff --context-dir returned/context --annotation-only --scope adhesion_associated --out runs/annotation_context_v2 --threads 4
 ```
 
 The Stage 1 workbook is discovered from that handoff; no machine-specific path is needed. This command performs annotation only.
+
+
+### Adhesion annotation exports by family
+
+New motif runs write only `motifs/adhesion_motif_annotations_by_family/<family>.<hash>.tsv` plus `index.tsv` for adhesion annotation details. The index records family, filename and row count; families without hits have header-only tables. Neither `motif_annotations.tsv` nor `adhesion_motif_annotations.tsv` is generated.
+
+The audit streams the indexed files and exports `Motif_annotation_files` as its supporting index instead of reconstructing a combined motif-detail sheet/JSON table. Existing combined inputs remain readable for legacy runs when the family index is absent. If the index exists, missing files, family mismatches and incorrect counts stop the audit. Existing run files are not deleted. Compact motif feature summaries and optional regulatory outputs keep their existing formats.
+
+## Post-hoc calibrator annotation of candidate orthogroups
+
+`maintenance/annotate_orthogroups_calibrators.py` does not rerun clustering,
+phylogeny, or the audit. A target run now automatically reads its saved
+OrthoFinder result, selects full orthogroups containing a Stage 1 candidate from
+`candidate_HOGs.tsv`, and prepares `posthoc_orthogroups/candidate_orthogroup_fastas/OG*/input.faa`.
+It then runs the initial strict reciprocal-best-hit annotator against the
+configured calibration controls. These supplementary identity hypotheses do not
+modify Stage 2 or the audited family calls. The standalone annotator also accepts
+flat `OG*.fa`, `.faa`, `.fasta` files. Use original **unaligned** sequences.
+
+Supply the complete calibrator FASTA and its matching label table. The current `validation/calibration.faa` and `validation/calibration_set.xlsx` provide 581 controls (234 positive and 347 negative). Labels are joined using exact FASTA IDs or unique pipe-delimited accession tokens; they are not used to rank BLAST hits. Workbook `class`, `accession`, `genes` and `protein_name` fields are retained. An optional `family`/`expected_family` label is exported when present; no family label is invented from a protein name. XLSX labels require openpyxl; searches require NCBI BLAST+ (`blastp`, `makeblastdb`).
+
+The current transferred assessment is deliberately limited to **629 groups, 13,099 proteins, and 22 species** under `Test_workflow/integrin_adhesome_analysis/runs/main_run/species_phylogeny/groups`. These are selected species-phylogeny groups, not the full orthogroup library. A missing hit cannot establish absence from the original proteome or all orthogroups.
+
+Forward searches compare each calibrator with **all available group members of each species together**, avoiding a forced best match within every orthogroup. Reverse searches compare those member sequences with **all calibrators**, including negative controls. Species are parsed from `species__protein` IDs; other layouts need `--species-map` with `protein_id` and `species` columns. Identical duplicate IDs within a group collapse; conflicting sequences or IDs assigned to multiple groups stop the assessment. Different IDs with identical sequences remain competitors and may produce ties.
+
+Default thresholds in both directions are E-value <= 1e-5, identity >= 25%, query coverage >= 50%, and subject coverage >= 50%. Coverage uses each sequence's coordinate span divided by its full length, with one HSP per pair. These are configurable similarity screens, not guarantees of identical function. Raw best bit scores are ranked **before** coverage filtering; a weak best hit is not silently replaced with a lower-ranking passing hit. Equal-score ties and hits within `--min-bit-gap` (default 0) are ambiguous. BLAST's reporting limit spans the entire relevant database, retaining competition; sequence identity is separately recorded by full-length sequence equality.
+
+`reciprocal_unique` means a unique reciprocal best match in the supplied target and calibrator panels. It does **not** establish one-to-one evolutionary orthology: missing competitors, paralogy and candidate-group selection remain limitations. Positive-control reciprocal pairs are identity hypotheses; negative-control reciprocal pairs are exclusion/review flags. A member's identity is not automatically transferred to every protein in its orthogroup. The post-hoc use of calibrator labels is annotation, not an independent accuracy test.
+
+Target runs produce `posthoc_orthogroups/calibrator_annotation/orthogroup_annotations.tsv`,
+`calibrator_species_matches.tsv`, `target_recovery_by_species.tsv`,
+`target_recovery_summary.json` and `target_recovery_report.html`. Recovery is the
+percentage of labelled positive calibrator identities with a strict reciprocal
+match among the candidate orthogroup members for each target proteome and across
+all configured targets. The report denominator is the positive-control count.
+Treat the percentage as recovery of known control homologues in the selected
+candidate orthogroups, not as confirmed biological identity or an unbiased
+population sensitivity estimate. The main target report links to the detailed
+recovery report. Calibration FASTA/labels and BLAST+ (`blastp`, `makeblastdb`)
+must be available; without calibration controls the post-hoc stage is recorded as
+skipped.
+
+From WSL, run the implementation in the Thesis workspace against the transferred results:
+
+```bash
+cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Test_workflow/integrin_adhesome_analysis
+
+python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+  --groups-dir runs/main_run/species_phylogeny/groups \
+  --calibrators validation/calibration.faa \
+  --labels validation/calibration_set.xlsx \
+  --out runs/main_run_calibrator_rbh \
+  --threads 4
+```
+
+Add `--check-inputs` for read-only verification (no BLAST or file writes). Add `--resume` to the same command after interruption. Completed searches/databases are reused only when their hashes, inputs, code, thresholds, and tool versions remain compatible. Changed scientific settings require a new output directory. Timestamped command/species progress is printed; detailed BLAST output goes to command logs.
+
+Outputs stay separate from the transferred results:
+
+- `orthogroup_annotations.tsv`: all groups; primary `annotation_status` now describes homology support, with positive and negative names separated. `reciprocal_annotation_status` preserves the previous strict status and reciprocal counts. Human-representative evidence has separate columns.
+- `member_calibrator_homology.tsv`: every pair returned in either BLAST direction, its thresholds, identity/coverage/scores, exact equality, control role, and independent reciprocal status. Weak hits remain visible with support=false.
+- `human_representative_annotations.tsv`: every group, its human IDs, qualifying positive and negative calibrator names, and explicit missing/weak/conflicting evidence. Human IDs are identified by `homo_sapiens` in the species label (use that spelling in custom species maps). Default `--human-min-identity 70` means BLAST **percent identity**, not percent positive substitutions; the ordinary coverage/E-value criteria also apply. This threshold supplements, rather than replaces, the default 25% screen for other species. The maximum observed identity column is diagnostic and may include short alignments that fail coverage.
+- `calibrator_species_matches.tsv`: every calibrator/species combination, including no hits, competing top IDs, reciprocal status, exact sequence equality, forward/reverse identity, coverage, E-value, scores and score gaps.
+- `calibrator_map.tsv`, `member_map.tsv`: safe BLAST identifiers mapped back to original IDs, group, species, and trusted labels.
+- `forward_*.tsv`, `reverse_all.tsv`: raw search evidence; normalized FASTAs, databases, command logs and hash-verified checkpoints support recovery.
+- `summary.json`, `contract.json`, `tool_versions.json`: scope, counts, settings, input/code hashes and tool provenance.
+
+No existing results are renamed, overwritten or used as a destination for this assessment. There are no automatic changes to main audit calls.
+
+### Reannotate the completed searches without repeating BLAST
+
+The original method scanned every group's `input.faa`, but exported only the best member for each calibrator/species and required a unique reciprocal hit for annotation. Version 1.1 preserves all returned member/calibrator pairs and adds a human-anchored homology report. Searching pooled species sequences retains every input record; orthogroup membership is restored from the original FASTAs rather than restricting every search to one small group.
+
+Read-only inspection of the November 19 transferred run found human representatives in all 629 groups. The saved member sequences match all 13,099 original `input.faa` records. Existing reverse BLAST results contain 16 human/calibrator pairs with >=70% identity and >=50% coverage of both proteins: one positive control (KEAP1, OG0006301) and 15 negatives. Fourteen pairs are full-length identical (one positive and 13 negatives). The calibration panel is not a complete human proteome; human representation alone cannot guarantee a match to a control. These observations describe existing searches, not new inference.
+
+From the Test_workflow bundle, reuse those searches into a **new** report directory:
+
+```bash
+python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+  --groups-dir runs/main_run/species_phylogeny/groups \
+  --calibrators validation/calibration.faa \
+  --labels validation/calibration_set.xlsx \
+  --reuse-searches runs/main_run_calibrator_rbh \
+  --human-min-identity 70 \
+  --out runs/main_run_calibrator_homology_v1_1
+```
+
+This verifies input hashes, sequence IDs, species membership, saved search completion/hashes and reporting limits before generating reports. It launches no BLAST and creates no duplicate sequence databases. Source files remain unchanged. Tightening thresholds is supported; a looser E-value than the original search requires a fresh search, because absent hits cannot be reconstructed from saved results. Raw HSP output uses the original one-HSP-per-pair search and coverage calculation; reannotation does not change alignment sensitivity.
+
+### Candidate-driven per-orthogroup FASTAs
+
+For candidate runs, `maintenance/prepare_candidate_orthogroup_fastas.py` materializes each row in `runs/main_run/candidates/candidate_HOGs.tsv` as `OG.../input.faa`. It resolves Schistosoma and outgroup IDs against the run's raw proteomes and benchmark representative IDs through `benchmark/identifier_mapping.tsv`. When a group uses a `gene=` ID with transcript IDs in its source FASTA, the longest isoform is selected with a stable transcript-ID tie-break; `sequence_source_map.tsv` records each source protein and selection rule. `index.tsv` gives group membership and file hashes. `--check-only` validates every ID mapping before creating files.
+
+For the prepared Test_workflow bundle, the candidate table resolves to 1,267 groups, 47,233 sequences and 1,079 groups with a human representative. The generated files are under `runs/main_run/candidate_orthogroup_fastas/`. These inputs cover more groups than the separate 629-group species-phylogeny subset.
+
+To run the **initial strict reciprocal-best-hit annotation** over this candidate-driven panel, use a new output directory and `--initial-rbh-only`. The older `runs/main_run_calibrator_rbh` searches cover the 629-group phylogeny subset and cannot be reused for this expanded panel.
+
+```bash
+python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+  --groups-dir runs/main_run/candidate_orthogroup_fastas \
+  --calibrators validation/calibration.faa \
+  --labels validation/calibration_set.xlsx \
+  --initial-rbh-only \
+  --out runs/main_run_candidate_rbh_initial \
+  --threads 4
+```
+
+The preparation step only constructs FASTAs; this command is the separate reciprocal BLAST analysis and has not been run here.
+
+The post-hoc annotator applies the same stop-marker normalization as reference preparation: remove one terminal `*`, mask any remaining internal `*` as `X`, and records affected protein IDs/counts in `sequence_qc.tsv`. It does this on normalized in-memory/working FASTA copies; source orthogroup FASTAs remain unchanged. Use `--check-inputs` on the same command to validate all groups and calibrator labels without launching BLAST or creating output files.

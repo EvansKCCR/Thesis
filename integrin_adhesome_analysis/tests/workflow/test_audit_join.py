@@ -64,5 +64,21 @@ class EvidenceJoinTests(unittest.TestCase):
             self.assertEqual(len(support['tables']['Motif_annotations']),3)
             self.assertEqual(support['reference_species'],['RefA','RefB'])
 
+            # New exports must retain counts while avoiding a combined support table.
+            combined=ann/'motifs/motif_annotations.tsv'
+            with combined.open() as handle:
+                shards=[dict(r,family='profilin') for r in csv.DictReader(handle,delimiter='\t')]
+            folder=ann/'motifs/adhesion_motif_annotations_by_family'
+            self.write(folder/'profilin.tsv',shards)
+            self.write(folder/'index.tsv',[dict(family='profilin',file='profilin.tsv',annotation_rows=4)])
+            combined.write_text('stale combined file must not be read')
+            sharded_result,sharded_support=join(ann,root,panel,ort,rows,{'Orthology_benchmark_weight':.5})
+            self.assertEqual(sharded_result,result)
+            self.assertNotIn('Motif_annotations',sharded_support['tables'])
+            self.assertEqual(sharded_support['tables']['Motif_annotation_files'][0]['file'],'profilin.tsv')
+            (folder/'profilin.tsv').unlink()
+            with self.assertRaisesRegex(ValueError,'Missing motif family file'):
+                join(ann,root,panel,ort,rows,{})
+
 
 if __name__=='__main__':unittest.main()

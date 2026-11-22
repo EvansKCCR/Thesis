@@ -154,9 +154,17 @@ def scan(snapshot,families,regions,evidence,out,write_tsv,sequence_context=None,
                         functional_hypothesis=rule['interpretation'],context_filter_status=context_status,evidence_basis=rule.get('evidence_basis',''),evidence_status=rule.get('evidence_status',''),
                         source_class_ids=rule.get('source_class_ids',''),source_row_ids=rule.get('source_row_ids',''),source_url=rule.get('source_url',''),
                         scan_scope=rule['scan_scope'],site_evidence=';'.join(f"{r['criterion']}:{r['status']}:{r['source']}" for r in relevant)))
-    annotations=adhesion+regulatory
-    write_tsv(_layout_resource(out/'motif_annotations.tsv'),adhesion,fields)
-    write_tsv(_layout_resource(out/'adhesion_motif_annotations.tsv'),adhesion,fields)
+    family_dir=_layout_resource(out/'adhesion_motif_annotations_by_family')
+    family_dir.mkdir(parents=True,exist_ok=True)
+    index=[]
+    for family in sorted(families):
+        slug=re.sub(r'[^A-Za-z0-9_.-]+','_',str(family)).strip('._') or 'family'
+        suffix=hashlib.sha256(str(family).encode()).hexdigest()[:8]
+        name=f'{slug}.{suffix}.tsv'
+        records=[row for row in adhesion if row['family']==family]
+        write_tsv(family_dir/name,records,fields)
+        index.append({'family':family,'file':name,'annotation_rows':len(records)})
+    write_tsv(_layout_resource(family_dir/'index.tsv'),index,['family','file','annotation_rows'])
     write_tsv(_layout_resource(out/'general_regulatory_motifs.tsv'),regulatory,fields)
     core_ids={r['rule_id'] for r in snapshot['rules'] if r['scan_scope']=='adhesion_associated'}
     feats=[dict(family=f,sequence_id=i,motif_id=m,occurrence_count=len(v),copy_number=len(v),positions_1based_inclusive=';'.join(f'{a}-{b}' for a,b,_ in v),matched_peptides=';'.join(x[2] for x in v)) for (f,i,m),v in sorted(feature_counts.items())]
@@ -166,8 +174,8 @@ def scan(snapshot,families,regions,evidence,out,write_tsv,sequence_context=None,
     write_tsv(_layout_resource(out/'site_evidence.tsv'),evidence,['family','sequence_id','motif_id','start','end','criterion','status','source'])
     serial=[{k:v for k,v in r.items() if k!='compiled'} for r in snapshot['rules']]
     write_tsv(_layout_resource(out/'current_motif_rules.tsv'),serial,list(serial[0]))
-    return dict(master_records=len(serial),sequence_annotation_rows=len(annotations),adhesion_core_rows=len(adhesion),regulatory_rows=len(regulatory),
+    return dict(master_records=len(serial),sequence_annotation_rows=len(adhesion)+len(regulatory),adhesion_core_rows=len(adhesion),regulatory_rows=len(regulatory),
         generic_hit_rows=len(regulatory),
         context_filters_implemented=True,context_suppressed_rows=suppressed,redundant_rows_removed=redundant,supplied_site_context_evidence_used=bool(evidence),
-        context_supported_rows=sum(r['candidate_tier']=='context_supported_candidate' for r in annotations),
+        context_supported_rows=sum(r['candidate_tier']=='context_supported_candidate' for rows in (adhesion,regulatory) for r in rows),
         warning='Sequence-only matches retain partial support; supplied verified site-context evidence is reported separately.',summary_discrepancies=[])

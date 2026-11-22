@@ -17,6 +17,17 @@ import master_library as ml
 import family_motifs as fm
 
 
+def family_rows(directory):
+    root=Path(directory)/'adhesion_motif_annotations_by_family'
+    rows=[]
+    with (root/'index.tsv').open(encoding='utf-8') as handle:
+        entries=list(csv.DictReader(handle,delimiter='\t'))
+    for entry in entries:
+        with (root/entry['file']).open(encoding='utf-8') as handle:
+            rows.extend(csv.DictReader(handle,delimiter='\t'))
+    return rows
+
+
 class MasterTests(unittest.TestCase):
     def test_supplied_site_context_support_is_preserved_in_annotation_tier(self):
         with tempfile.TemporaryDirectory() as td:
@@ -27,7 +38,9 @@ class MasterTests(unittest.TestCase):
             evidence=[dict(family='fibronectin_like',sequence_id='p',motif_id=rule['rule_id'],start=3,end=6,
                 status='supported',criterion='compatible extracellular context',source='verified context fixture')]
             ml.scan(snapshot,family,defaultdict(list),evidence,_layout_resource(Path(td)),fm.write_tsv)
-            with (_layout_resource(Path(td)/'adhesion_motif_annotations.tsv')).open() as handle:rows=list(csv.DictReader(handle,delimiter='\t'))
+            rows=family_rows(td)
+            self.assertFalse((Path(td)/'adhesion_motif_annotations.tsv').exists())
+            self.assertFalse((Path(td)/'motif_annotations.tsv').exists())
             self.assertEqual(rows[0]['candidate_tier'],'context_supported_candidate')
 
     def test_current_scopes_and_workbook_parity(self):
@@ -61,8 +74,14 @@ class MasterTests(unittest.TestCase):
             data['rules']=[r];path.write_text(json.dumps(data));snapshot=ml.load(path)
             family={'fibronectin_like':[dict(id='x',sequence='PPPPAPPXPAPPPP')]}
             ml.scan(snapshot,family,defaultdict(list),[],_layout_resource(Path(td)),fm.write_tsv)
-            with (_layout_resource(Path(td)/'adhesion_motif_annotations.tsv')).open() as h:rows=list(csv.DictReader(h,delimiter='\t'))
+            rows=family_rows(td)
             self.assertEqual(len(rows),1);self.assertEqual(rows[0]['peptide'],'PPPP')
+            family_dir=_layout_resource(Path(td)/'adhesion_motif_annotations_by_family')
+            family_files=list(family_dir.glob('*.tsv'))
+            self.assertEqual(len(family_files),2)
+            exported_rows=family_rows(td)
+            self.assertEqual(len(exported_rows),1)
+            self.assertEqual(exported_rows[0]['sequence_id'],'x')
             self.assertEqual(rows[0]['end'],'14')
             self.assertEqual(rows[0]['candidate_tier'],'sequence_only_candidate')
             self.assertNotIn('confidence_score',rows[0])

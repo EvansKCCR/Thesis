@@ -31,7 +31,7 @@ class MotifTests(unittest.TestCase):
                                'unassigned_domain_candidate\tone\tPF00041\t1\t8\n')
             out=_layout_resource(root/'out')
             with patch.object(fm,'discover',wraps=fm.discover) as discovery,patch.object(fm,'external',wraps=fm.external) as external:
-                self.assertEqual(fm.main(['--input-dir',str(inputs),'--regions',str(regions),'--out',str(out)]),0)
+                self.assertEqual(fm.main(['--input-dir',str(inputs),'--regions',str(regions),'--out',str(out),'--discover']),0)
             self.assertEqual(set(discovery.call_args.args[0]),{'fibronectin_like_candidate'})
             self.assertEqual(set(external.call_args.args[0]),{'fibronectin_like_candidate'})
             def rows(name):
@@ -40,7 +40,7 @@ class MotifTests(unittest.TestCase):
             domain=next(row for row in rows('domain_inspection') if row['family']=='unassigned_domain_candidate' and row['sequence_id']=='one')
             self.assertEqual(domain['state'],'not_configured_screening_hypothesis')
             self.assertIn('PF00041',domain['observed'])
-            self.assertTrue(any(row['family']=='unassigned_domain_candidate' for row in rows('motif_annotations')))
+            self.assertTrue(any(row['family']=='unassigned_domain_candidate' for row in rows('adhesion_motif_annotations_by_family/index')))
             self.assertEqual({row['family'] for row in rows('external_stages') if row['stage']=='family_discovery'},
                              {'unassigned_domain_candidate','component_reference_candidate'})
 
@@ -105,7 +105,7 @@ class MotifTests(unittest.TestCase):
             manifest=json.loads((_layout_resource(out/'manifest.json')).read_text())
             self.assertTrue(manifest['completed'])
             self.assertIn('executable unavailable',(_layout_resource(out/'external_stages.tsv')).read_text())
-            self.assertIn('MOTIF_',(_layout_resource(out/'motif_annotations.tsv')).read_text())
+            self.assertTrue(any('MOTIF_' in p.read_text() for p in (out/'adhesion_motif_annotations_by_family').glob('*.tsv') if p.name!='index.tsv'))
             with self.assertRaises(SystemExit):
                 fm.main(['--input-dir',str(inputs),'--out',str(out)])
 

@@ -485,7 +485,7 @@ def main(argv=None):
         'PINCH_Parvin_identity_review.tsv retains original labels and lists architecture triage and missing identity evidence.',
         f'Sequence context: {sum(r["verification"]=="exact_topology_sequence" for r in sequence_context.values())} family records have exact topology sequences; {len(cdd_hits)} CDD domain predictions are retained; the scoring export preserves the previous specific-hit selection.',
         'DeepLoc, SignalP and CDD are predictions. Their joins and coordinates are in sequence_context.tsv and CDD_specific_hits.tsv; they do not establish orthology or motif function.',
-        'motif_annotations.tsv contains current definition matches; adhesion_motif_annotations.tsv is the adhesion subset. All hits remain sequence candidates; context requirements and external evidence are recorded without assigning functional confidence.',
+        'adhesion_motif_annotations_by_family/index.tsv lists the per-family adhesion annotation files; no combined adhesion annotation table is generated. All hits remain sequence candidates; context requirements and external evidence are recorded without assigning functional confidence.',
         'Pathway links are class-reference associations, not candidate pathway assignments. Disabled legacy records are retained in legacy_review_catalogue.tsv and never scanned.',
         '', 'See [curated findings](CURATED_FINDINGS.md) for confidence tiers, evidence gaps and output interpretation.',
         '', 'The current XLSX is the sole motif source. No deleted ELM resource or previous motif panel is needed.',
