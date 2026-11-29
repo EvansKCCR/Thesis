@@ -35,6 +35,24 @@ def verify(out, baseline=None):
         'evaluated_no_match_not_labelled_unevaluated':all(r['confidence']=='No qualifying match' for r in observations if r.get('evaluation_status')=='no_qualifying_match'),
         'output_schema_policy_compliant':all('experiment' not in k for r in observations+edges for k in r),
     }
+    evolution_path=out/'evolutionary_observations.json'
+    if evolution_path.is_file():
+        evolution=json.loads(evolution_path.read_text())
+        checks.update(
+            evolutionary_coordinates_match=all(seq[r['protein_id']][r['start_aa']-1:r['end_aa']]==r['matched_sequence']
+                for r in evolution if r['start_aa']),
+            evolutionary_alias_coordinates_match=all(seq[r['protein_id']][h['start']-1:h['end']]==h['residues']
+                for r in evolution for h in r['regex_hits']),
+            evolutionary_scores_unchanged=all(r['score_application']=='none_additive_review' for r in evolution),
+            evolutionary_support_requires_alignment=all(any(s['status']=='ALIGNED_PATTERN_SUPPORT' and s['anchors'] and
+                len(s['matched_species'])>=2 for s in r['alignment_support']) for r in evolution
+                if r['motif_conservation_status']=='ALIGNED_PATTERN_SUPPORT'),
+            evolutionary_eligibility_requires_all_context=all(all(v=='pass' for v in r['context_checks'].values()) and
+                r['motif_conservation_status']=='ALIGNED_PATTERN_SUPPORT' and not r['exploratory_metal_site_variant']
+                for r in evolution if r['scoring_eligible']),
+            alignment_rescues_are_traceable_proposals=all(not proposal['scoring_eligible'] and proposal['anchor']['source'] and
+                proposal['pattern_bearing_members'] and seq[r['protein_id']][proposal['start_aa']-1:proposal['end_aa']]==proposal['residues']
+                for r in evolution for proposal in r['alignment_rescue_proposals']))
     if not all(checks.values()):raise ValueError('Export verification failed: '+str([k for k,v in checks.items() if not v]))
     templates=defaultdict(list)
     for edge in edges:templates[edge['template']].append(edge)
@@ -62,6 +80,15 @@ def verify(out, baseline=None):
     for r in examples:
         if r['template'] in ('ET002','ET003','ET004','ET007','ET008','ET012'):
             lines.append(f"| {r['template']} | {r['mechanism']} | {r['pairs']} | {r['confidence_counts']} |")
+    if 'evolutionary' in summary:
+        evo=summary['evolutionary'];report['evolutionary']=evo
+        lines+=['','## Evolutionary context','',
+            f"Library: {evo['patterns']} patterns across {evo['parent_rules']} existing rules. Matched loci: {evo['unique_loci']}; raw aliases: {evo['raw_pattern_hits']}.",
+            f"Sequence/context statuses: {evo['status_counts']}. Alignment statuses: {evo['conservation_counts']}.",
+            f"Divergent aligned-site review proposals: {evo['alignment_rescue_proposals']}. Context/alignment-eligible loci: {evo['scoring_eligible_loci']}.",
+            'Evolutionary evidence is additive review evidence. Canonical node/edge scores and protein identities are unchanged.',
+            'Missing alignments are not evaluated. Pattern agreement in a supplied subgroup is not evidence of ancestral state, duplication timing or physical binding.',
+            'See families/*/evolutionary_motifs.tsv for positions, aliases, subgroup evidence and provenance.']
     if baseline:
         baseline=Path(baseline)
         if dict(fasta(baseline/'candidates.faa'))!=seq:raise ValueError('Comparison requires the same candidate sequences')

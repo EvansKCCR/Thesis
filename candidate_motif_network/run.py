@@ -14,6 +14,7 @@ from io_utils import context, digest, fasta, table
 from context import confidence, intervals, validate
 from verification import verify
 from feature_evaluation import evaluate_feature, SUPPORTED
+import evolutionary
 
 ROOT=Path(__file__).resolve().parent
 AA=set('ACDEFGHIKLMNPQRSTVWYBXZJUO')
@@ -169,16 +170,25 @@ def pair_evidence(spec, observations, sequences, contexts, reviewed=(), weights=
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--atlas',type=Path,required=True);p.add_argument('--fasta-dir',type=Path,action='append',required=True)
+    p.add_argument('--atlas',type=Path,default=ROOT/'schistosoma_adhesome_motif_pipeline_spec_evolutionary.json');p.add_argument('--fasta-dir',type=Path,action='append',required=True)
     p.add_argument('--context-dir',type=Path,required=True);p.add_argument('--policy',type=Path,default=ROOT/'policy.json')
     p.add_argument('--evidence',type=Path,help='Optional reviewed component evidence JSON with sequence hashes and provenance')
     p.add_argument('--compare-to',type=Path,help='Previous output directory; same-cohort reporting comparison only')
+    p.add_argument('--variant-register',type=Path,help='Optional TSV checked against the atlas variant library; bundled TSV checked automatically with bundled atlas')
+    p.add_argument('--evolutionary-alignments',type=Path,help='Manifest of existing, sequence-verified orthogroup/subgroup alignments and mapped site anchors')
     p.add_argument('--out',type=Path,required=True);p.add_argument('--resume',action='store_true')
     p.add_argument('--stop-after',choices=['prepare','context','scan','network'],default='network')
     args=p.parse_args(argv);logging.basicConfig(level=logging.INFO,format='%(asctime)s | %(message)s')
     for x in [args.atlas,args.policy,args.context_dir,*args.fasta_dir]:
         if not x.exists():p.error('Missing input: '+str(x))
-    source_files=[args.atlas,args.policy,*ROOT.glob('*.py')]
+    spec=json.loads(args.atlas.read_text(encoding='utf-8-sig'));policy=json.loads(args.policy.read_text(encoding='utf-8-sig'))
+    register=args.variant_register
+    if register is None and args.atlas.resolve()==(ROOT/'schistosoma_adhesome_motif_pipeline_spec_evolutionary.json').resolve():
+        register=ROOT/'schistosoma_evolutionary_motif_variants.tsv'
+    variants=evolutionary.validate_library(spec,policy,register)
+    alignment_groups,alignment_files=evolutionary.alignment_inputs(args.evolutionary_alignments)
+    source_files=[args.atlas,args.policy,*[x for x in ROOT.glob('*.py') if not x.name.startswith('test_')],*alignment_files]
+    if register:source_files.append(register)
     if args.evidence:source_files.append(args.evidence)
     if args.compare_to:source_files.extend(args.compare_to/n for n in ('candidates.faa','cytoscape_edges.tsv','execution_summary.json'))
     source_files.extend(x for root in args.fasta_dir for x in root.rglob('*') if x.suffix.lower() in ('.fa','.faa','.fasta'))
@@ -199,7 +209,6 @@ def main(argv=None):
         logging.info('%s START',name);action();saved['stages'].append(name)
         saved['outputs']={str(x.relative_to(out)):digest(x) for x in out.rglob('*') if x.is_file() and x!=receipt}
         receipt.write_text(json.dumps(saved,indent=2),encoding='utf-8');logging.info('%s COMPLETE',name)
-    spec=json.loads(args.atlas.read_text(encoding='utf-8-sig'));policy=json.loads(args.policy.read_text())
     weights=policy.get('component_weights',{})
     if any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in weights.values()):
         raise ValueError('Component weights must be finite positive numbers')
@@ -237,10 +246,25 @@ def main(argv=None):
         table(out/'failed_context.tsv',[r for r in rows if r.get('context_status')=='contradicted'],fields)
         table(out/'domain_catalytic_assessment.tsv',[r for r in rows if r.get('evidence_class') not in ('CONTEXT_SLIM','GENERIC_SLIM')],fields)
     stage('scan',annotate)
+    def evolutionary_scan():
+        items=evolutionary.evaluate(spec,seq,ctx,mapping,policy,alignment_groups,reviewed)
+        (out/'evolutionary_observations.json').write_text(json.dumps(items),encoding='utf-8')
+        by_family=defaultdict(list)
+        for item in items:by_family[item['family'] or 'unassigned'].append(item)
+        for family,records in sorted(by_family.items()):
+            folder=out/'families'/re.sub(r'[^a-zA-Z0-9_-]+','_',family);folder.mkdir(parents=True,exist_ok=True)
+            table(folder/'evolutionary_motifs.tsv',records,evolutionary.FIELDS)
+        (out/'evolutionary_summary.json').write_text(json.dumps(evolutionary.summary(items,variants),indent=2),encoding='utf-8')
+    stage('evolutionary',evolutionary_scan)
     if args.stop_after=='scan':return 0
     rows=json.loads((out/'observations.json').read_text())
+    evolutionary_rows=json.loads((out/'evolutionary_observations.json').read_text())
     def network():
         edges=pair_evidence(spec,rows,seq,ctx,reviewed,weights)
+        for edge in edges:
+            edge['evolutionary_locus_ids']=[r['locus_id'] for r in evolutionary_rows if r['locus_id'] and
+                r['protein_id'] in (edge['source'],edge['target']) and edge['template'] in r['edge_template_ids']]
+            edge['evolutionary_score_application']='none_additive_review'
         table(out/'cytoscape_edges.tsv',edges,list(edges[0]) if edges else ['edge_id','source','target','confidence'])
         nodes=[]
         for m in mapping:
@@ -258,6 +282,8 @@ def main(argv=None):
                 orthology_evidence='atlas_orthogroup_label_only',
                 observed_motifs=sum(r.get('detection')=='observed' for r in items),
                 context_failures=sum(r.get('context_status')=='contradicted' for r in items),
+                evolutionary_locus_ids=[r['locus_id'] for r in evolutionary_rows if r['protein_id']==m['protein_id'] and r['locus_id']],
+                evolutionary_score_application='none_additive_review',
                 confidence=tier,observed_component_score=score,evaluated_fraction=coverage,
                 evidence_components=components,reviewed_evidence=provenance))
         table(out/'cytoscape_nodes.tsv',nodes,list(nodes[0]))
@@ -272,6 +298,7 @@ def main(argv=None):
                 unavailable_reason=settings.get('unavailable_reason','') if not available else ''))
         table(out/'rule_coverage.tsv',rule_coverage,list(rule_coverage[0]))
         summary=dict(status='complete',policy_version=policy['version'],atlas_candidates=len(mapping),
+            evolutionary=json.loads((out/'evolutionary_summary.json').read_text()),
             atlas_rules=len(spec['rules']),
             extracted_candidates=len(seq),pairs=len(edges),candidate_rule_evaluations=len({(r['protein_id'],r['rule_id']) for r in rows}),
             motif_occurrences=sum(r.get('detection')=='observed' for r in rows),

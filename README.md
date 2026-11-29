@@ -1,6 +1,6 @@
 # Schistosoma integrin-adhesome analysis
 
-I developed this repository to support the evidence-based reconstruction and annotation of adhesome-associated proteins in schistosomes. The aim is to retain informative candidates while distinguishing specific protein-family assignments from broader domain evidence and unresolved hypotheses.
+This repository was developed to support the evidence-based reconstruction and annotation of adhesome-associated proteins in schistosomes. The aim is to retain informative candidates while distinguishing specific protein-family assignments from broader domain evidence and unresolved hypotheses.
 
 The main workflow combines candidate recruitment, contextual annotation, family assignment and post hoc review. Related tools support homologue retrieval, independent family phylogeny, functional motif interpretation and sequence-based machine learning. Each tool has a defined input and output, so analyses can be run independently and reconciled when required.
 
@@ -12,7 +12,7 @@ The main workflow combines candidate recruitment, contextual annotation, family 
 | Homology retrieval | Discover homologues and evaluate reciprocal BLASTP support | [Homology guide](homology_retrieval/RBH_README.md) |
 | Independent family phylogeny | Prepare and run MAFFT–trimAl–IQ-TREE analyses | [Phylogeny guide](independent_family_phylogeny/README.md) |
 | Post hoc family refinement | Reassess unresolved assignments and flag conflicting domain evidence | [Refinement guide](schisto_pfam_cdd_reclassify/README_local_Pfam_CDD_reclassification.md) |
-| Candidate motif evidence | Interpret motifs using candidate domains, sequence regions and topology | [Motif guide](candidate_motif_network/README.md) |
+| Candidate motif evidence | Interpret motifs using domains, sequence regions, topology and optional evolutionary alignment context | [Motif guide](candidate_motif_network/README.md) |
 | Standalone classifier | Predict adhesome membership and provisional families from raw protein FASTA | [Classifier guide](integrin_adhesome_analysis/resource_library/adhesome_ml/README.md) |
 
 The [reconciliation adapter](reconciliation/docs/WORKFLOW.md) connects completed homology and audit outputs to independent phylogenetic inputs while preserving their source decisions.
@@ -44,6 +44,6 @@ This repository contains the maintained source code, configuration, reusable sci
 
 Scientific calibration resources used by the workflow are distinct from software test fixtures. Keep the supplied resource provenance when updating them. Raw proteomes, returned predictions and generated results must be supplied or produced in your own workspace; cloning the repository does not reproduce a completed analysis.
 
-For questions or reproducible problems, please [open an issue](https://github.com/EvansKCCR/Thesis/issues) with the command, software versions and relevant log excerpt. I welcome corrections that improve the biological interpretation and reproducibility of the workflow.
+For questions or reproducible problems, please [open an issue](https://github.com/EvansKCCR/Thesis/issues) with the command, software versions and relevant log excerpt. We welcome corrections that improve the biological interpretation and reproducibility of the workflow.
 
 See the [license](LICENSE) for the repository terms. External databases and programs retain their respective terms and citation requirements.

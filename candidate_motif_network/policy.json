@@ -1,6 +1,6 @@
 {
-  "version": "1.1",
-  "domain_max_evalue": 0.00001,
+  "version": "1.2",
+  "domain_max_evalue": 1e-05,
   "component_weights": {},
   "interpretation": "Deterministic atlas-directed screens. Specific, non-specific and superfamily CDD evidence are separate. Overlapping profile aliases do not add copies. Domain/region support is distinct from exact site/interface resolution. Scores do not depend on experimental availability.",
   "rules": {
@@ -270,7 +270,33 @@
       "pending_requirements": [
         "seven_repeat_propeller_resolution",
         "ligand_binding_architecture"
-      ]
+      ],
+      "evolutionary_variant_ids": [
+        "EVO_001",
+        "EVO_003",
+        "EVO_004",
+        "EVO_005",
+        "EVO_006",
+        "EVO_007",
+        "EVO_008",
+        "EVO_009",
+        "EVO_010",
+        "EVO_012",
+        "EVO_013",
+        "EVO_014",
+        "EVO_015",
+        "EVO_016",
+        "EVO_017",
+        "EVO_018",
+        "EVO_019",
+        "EVO_021",
+        "EVO_022",
+        "EVO_023",
+        "EVO_024",
+        "EVO_026",
+        "EVO_027"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
     },
     "ITGB_BETA_I": {
       "domains": [
@@ -280,7 +306,11 @@
       "pending_requirements": [
         "PSI_hybrid_EGF_order",
         "beta_I_structural_alignment"
-      ]
+      ],
+      "evolutionary_variant_ids": [
+        "EVO_034"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
     },
     "ITGB_MIDAS": {
       "domains": [
@@ -291,7 +321,13 @@
         "MIDAS_position_alignment",
         "ADMIDAS_LIMBS_positions"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "evolutionary_variant_ids": [
+        "EVO_029",
+        "EVO_030",
+        "EVO_037"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
     },
     "TLN_VBS": {
       "domains": [
@@ -643,7 +679,11 @@
       ]
     },
     "ITGB_TM_TAIL": {
-      "pending_requirements": []
+      "pending_requirements": [],
+      "evolutionary_variant_ids": [
+        "EVO_033"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
     },
     "ITGB_ST": {
       "evaluator": "intermotif_st",
@@ -692,6 +732,82 @@
         "phosphosite_position",
         "SH2_ligand_specificity"
       ]
+    },
+    "ITGA_GFFKR": {
+      "evolutionary_variant_ids": [
+        "EVO_002",
+        "EVO_011",
+        "EVO_020",
+        "EVO_025",
+        "EVO_035"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+    },
+    "ECM_RGD": {
+      "evolutionary_variant_ids": [
+        "EVO_028"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+    },
+    "ITGB_NPXY_PROX": {
+      "evolutionary_variant_ids": [
+        "EVO_031",
+        "EVO_032"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+    },
+    "ITGB_NXXY_DIST": {
+      "evolutionary_variant_ids": [
+        "EVO_036"
+      ],
+      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+    }
+  },
+  "evolutionary_runtime": {
+    "alpha_juxtamembrane_max_offset": 20,
+    "score_application": "none_additive_review",
+    "alignment_rescue": "anchored_divergent_site_review_only"
+  },
+  "evolutionary_variation_policy": {
+    "spec_extension_key": "evolutionary_motif_library",
+    "preserve_existing_evaluators": true,
+    "preserve_original_component_weights": true,
+    "preserve_original_scoring_assumptions": true,
+    "variants_are_candidate_patterns_not_observations": true,
+    "variant_evaluation_order": [
+      "family_and_orthogroup",
+      "protein_sequence",
+      "domain_architecture",
+      "topology_and_region",
+      "regex_or_alignment_rescue",
+      "homologous_site_conservation",
+      "partner_interface",
+      "existing_node_edge_weight_model"
+    ],
+    "region_specific_scanning": true,
+    "paralog_subgroup_specific": true,
+    "require_alignment_for_conservation_claim": true,
+    "alignment_absent_status": "NOT_EVALUATED",
+    "missing_context_status": "UNRESOLVED",
+    "variant_found_without_context": "PRESCREEN_ONLY",
+    "overlap_rule": "one locus per parent feature family; no double-counting of alternative regexes",
+    "structural_signatures_not_slimes": [
+      "STRUCTURAL_REPEAT_SIGNATURE",
+      "CALCIUM_LOOP_REGION_SIGNATURE",
+      "ECTODOMAIN_SEGMENT_SIGNATURE",
+      "TOPOLOGY_JUNCTION_SIGNATURE",
+      "STRUCTURAL_CYSTEINE_PRESCREEN"
+    ],
+    "caution": "Never promote an interaction edge solely from variant matching; require both template endpoints and complementary interface evidence.",
+    "special_handling": {
+      "ITGA_GFFKR": "permit GFFxR-like observed variants only in short cytosolic juxtamembrane alpha tail after a verified single TM",
+      "ITGA_FG_GAP": "seven-blade alpha integrin beta-propeller plus family-specific architecture; ectodomain region signatures do not act as independent SLiM interactions",
+      "ITGB_MIDAS": "D.S.S is canonical screen; D.S.T is exploratory only pending validated beta-I metal-site alignment",
+      "ITGB_NPXY_PROX": "NP.Y, NP.F and NP.[YF] are overlapping aliases; one proximal feature, not cumulative",
+      "ITGB_NXXY_DIST": "confirm second cytosolic motif downstream of proximal one and an intact F3 reader in partner",
+      "ITGB_TM_TAIL": "do not treat broad membrane-proximal HDXR regex as a subtype-identification sequence",
+      "ITGB_BETA_I": "Cys pattern is only an EGF-region prescreen and not a beta-integrin identifier",
+      "ECM_RGD": "extracellular accessibility and compatible integrin ligand class mandatory"
     }
   }
 }

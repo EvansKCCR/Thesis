@@ -20,6 +20,7 @@ def source_files(root=ROOT):
         selected.update(p for p in (main/folder).rglob('*') if p.is_file())
     for folder in ['homology_retrieval','independent_family_phylogeny','reconciliation','schisto_pfam_cdd_reclassify','candidate_motif_network','.github']:
         selected.update(p for p in (root/folder).rglob('*') if p.is_file() and p.suffix.lower() in ('.py','.md','.json','.yml','.yaml'))
+    selected.update((root/'candidate_motif_network').glob('*.tsv'))
     for folder in (root,main):
         selected.update(p for p in folder.iterdir() if p.is_file() and p.name in
                         ('README.md','LICENSE','VERSION','.gitattributes','.gitignore','Makefile','adhesome_workflow.py','pipeline_paths.py'))

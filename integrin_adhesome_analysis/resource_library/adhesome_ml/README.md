@@ -1,6 +1,6 @@
 # Standalone adhesome protein-family classifier
 
-This classifier provides an independent sequence-based route for predicting adhesome membership and provisional protein-family assignments. It accepts raw protein FASTA without Stage 1 recruitment. I have retained the distinction between membership and family identity so that strong evidence for adhesome association does not automatically become an exact family call.
+This classifier provides an independent sequence-based route for predicting adhesome membership and provisional protein-family assignments. It accepts raw protein FASTA without Stage 1 recruitment. It retain the distinction between membership and family identity so that strong evidence for adhesome association does not automatically become an exact family call.
 
 ## Features and interpretation
 
