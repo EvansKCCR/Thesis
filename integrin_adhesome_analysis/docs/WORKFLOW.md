@@ -715,6 +715,49 @@ random-forest model or use it to replace Stage 2, the audit, or orthology. Use t
 commands in this section only when you explicitly want a separate classifier
 analysis and its outputs.
 
+### Raw FASTA without Stage 1
+
+`predict --fasta` accepts unknown sequences directly when `--evidence-dir` is
+omitted. Every sequence is scanned, with no Stage 1 recruitment filter.
+Package the existing calibration evidence and matching model resources once:
+
+```bash
+python -B resource_library/adhesome_ml/classifier.py prepare-raw \
+  --model runs/ml_family_v6_3/model \
+  --calibration runs/isolated_validation/calibration \
+  --out resource_library/adhesome_ml/contextual_evidence
+```
+
+Preparation copies and verifies existing resources without searches or fitting.
+The local ML directory holds raw calibration evidence (including no-hit records),
+motif definitions, model feature names, matching Pfam HMM splits, forward/reverse
+reference FASTAs, and the model's frozen calibration-only CDD bank. The manifest
+records checksums, feature builders and provenance. Validation data, audit decisions
+and Stage 1 family assignments are excluded. Existing packages are never overwritten;
+choose a new directory after changing the model, feature code or resources.
+Generated packages are local resources excluded from Git.
+
+```bash
+python -B resource_library/adhesome_ml/classifier.py predict \
+  --model runs/ml_family_v6_3/model \
+  --fasta /path/to/unknown_proteins.faa \
+  --raw-features resource_library/adhesome_ml/contextual_evidence \
+  --out runs/raw_sequence_prediction/predictions.tsv --threads 4
+```
+
+HMMER (`hmmpress`, `hmmscan`), BLAST+ (`blastp`) and the existing ML Python
+dependencies are required. Up to 250 proteins are accepted per invocation; add
+`--batch` for larger inputs in sequential batches of at most 250. Each batch
+measures Pfam, motif, directional homology and CDD evidence, then uses the existing
+models and evidence gates. No-hit queries remain in predictions. Calibration
+annotations are not transferred by exact sequence lookup; reference topology and
+localization are not copied to unknown proteins. Temporary search files are cleaned
+after use; predictions retain the feature-source and library-checksum provenance.
+Progress is printed live. BLAST E-values can vary with batch search space, as in
+the existing scans. Existing validation results do not establish raw-FASTA recall;
+evaluate this route on withheld sequences before claiming improvements. The main
+adhesome workflow remains independent of the standalone classifier.
+
 The v5.8 classifier learns adhesome membership and named protein families from the
 calibration branch. It verifies prepared FASTAs against saved Pfam scans and labelled
 sequence manifests, rescans every sequence against the motif library, and searches
@@ -1036,9 +1079,9 @@ skipped.
 From WSL, run the implementation in the Thesis workspace against the transferred results:
 
 ```bash
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Test_workflow/integrin_adhesome_analysis
+cd /path/to/Thesis/integrin_adhesome_analysis
 
-python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+python -B /path/to/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
   --groups-dir runs/main_run/species_phylogeny/groups \
   --calibrators validation/calibration.faa \
   --labels validation/calibration_set.xlsx \
@@ -1069,7 +1112,7 @@ Read-only inspection of the November 19 transferred run found human representati
 From the Test_workflow bundle, reuse those searches into a **new** report directory:
 
 ```bash
-python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+python -B /path/to/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
   --groups-dir runs/main_run/species_phylogeny/groups \
   --calibrators validation/calibration.faa \
   --labels validation/calibration_set.xlsx \
@@ -1089,7 +1132,7 @@ For the prepared Test_workflow bundle, the candidate table resolves to 1,267 gro
 To run the **initial strict reciprocal-best-hit annotation** over this candidate-driven panel, use a new output directory and `--initial-rbh-only`. The older `runs/main_run_calibrator_rbh` searches cover the 629-group phylogeny subset and cannot be reused for this expanded panel.
 
 ```bash
-python -B /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
+python -B /path/to/Thesis/integrin_adhesome_analysis/maintenance/annotate_orthogroups_calibrators.py \
   --groups-dir runs/main_run/candidate_orthogroup_fastas \
   --calibrators validation/calibration.faa \
   --labels validation/calibration_set.xlsx \

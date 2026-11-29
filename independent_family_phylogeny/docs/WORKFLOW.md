@@ -9,7 +9,7 @@ for recovery and quality diagnostics. No guide command runs automatically.
 Run commands in WSL from this directory:
 
 ```bash
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/independent_family_phylogeny
+cd /path/to/Thesis/independent_family_phylogeny
 ```
 
 Use an existing environment if Python, MAFFT, trimAl and IQ-TREE 2 or later are
@@ -132,7 +132,7 @@ second WSL terminal in the same original environment:
 
 ```bash
 conda activate adhesome-workflow-v1
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/independent_family_phylogeny
+cd /path/to/Thesis/independent_family_phylogeny
 python -B run_queued_families.py --execute --wait
 ```
 
@@ -188,7 +188,7 @@ Run locally from this bundle:
 ```bash
 python -B annotate_branches.py \
   --run-dir results/proteome_panels_only \
-  --orthofinder-results /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17 \
+  --orthofinder-results /path/to/Thesis/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17 \
   --out branch_annotations/proteome_panels_only \
   --skip-incomplete
 ```

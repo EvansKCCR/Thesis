@@ -1,10 +1,14 @@
 # Post hoc refinement of unresolved Stage 2 annotations — version 1.0
 
-This independent step reads **Stage_2_output.xlsx produced by the family audit**,
-using its `Audited_family_assignment` worksheet. It reinterprets existing Pfam
-and NCBI CDD annotations for unresolved, ambiguous and provisional proteins.
-It also screens supported calls for possible conflicts between the audited
-family and the post hoc Pfam/CDD rules.
+This module revisits unresolved, ambiguous and provisional protein-family
+assignments using existing Pfam and NCBI CDD evidence. I keep its proposals
+separate from the original audit so that each suggested revision can be reviewed
+against its supporting architecture. Supported calls are also checked for
+conflicting domain evidence.
+
+The module reads **Stage_2_output.xlsx produced by the family audit**, using its
+`Audited_family_assignment` worksheet, or the equivalent supported table formats
+described below.
 Original audit assignments, names, support, grades, probabilities, motifs and
 benchmark evidence remain in their original columns. Proposals are exported
 in separate `posthoc_*` columns and a separate review table.
@@ -12,8 +16,9 @@ in separate `posthoc_*` columns and a separate review table.
 Python 3.10+ is sufficient for the standalone script, which uses only the
 standard library. The main workflow entry point requires its usual Python 3.11+
 environment. No domain search, BLAST, OrthoFinder, alignment or phylogeny is
-launched. This optional step does not change audit acceptance or performance
-metrics automatically.
+launched. The main isolated workflow invokes proposal-only refinement after its
+audit; the same module can also run independently. Proposals do not automatically
+replace audit acceptance or the original performance metrics.
 
 ## Run after a completed audit
 
@@ -284,8 +289,8 @@ Example from the validation installation in WSL (set `KIND=calibration` and
 the corresponding branch when testing calibration instead):
 
 ```bash
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis
-SCRIPT=/mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/schisto_pfam_cdd_reclassify/blind_orthogroup_test.py
+cd /path/to/Thesis/integrin_adhesome_analysis
+SCRIPT=/path/to/Thesis/schisto_pfam_cdd_reclassify/blind_orthogroup_test.py
 KIND=validation
 BRANCH="runs/isolated_validation/$KIND"
 BLIND="runs/blind_reference_only/$KIND"

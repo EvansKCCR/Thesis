@@ -1,9 +1,12 @@
 # General protein homologue discovery and reciprocal BLASTP
 
-`reciprocal_blast.py` recursively discovers reference FASTAs, matches each
-reference query to its corresponding complete source proteome, and searches
-any number of target proteomes. It uses Python's standard library and NCBI
-BLAST+ (`blastp`, `makeblastdb`).
+I use this workflow to identify protein homologues across user-selected proteomes
+and retain the forward and reverse evidence supporting each candidate.
+`reciprocal_blast.py` reads reference FASTAs recursively, assigns each query to
+its corresponding source proteome, and searches any number of target proteomes.
+It uses Python's standard library and NCBI BLAST+ (`blastp`, `makeblastdb`).
+Reciprocal best-hit support is reported separately from broader homology; neither
+is treated as sufficient evidence for an exact protein-family assignment.
 
 ## Directory layout
 
@@ -86,7 +89,7 @@ Reuse your BLAST+ environment, such as `parvin-rbh`, or create the optional
 general-purpose environment once:
 
 ```bash
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/homology_retrieval
+cd /path/to/Thesis/homology_retrieval
 conda env create -f environment.yml
 conda activate homology-retrieval
 ```
@@ -194,7 +197,7 @@ proteins are silently discarded or residues replaced.
 
 | File | Content |
 | --- | --- |
-| `homology_audit.tsv` | Every reference-query Ãƒâ€” target-proteome pair, including failures/no hits; source assignment and both BLAST directions |
+| `homology_audit.tsv` | Every reference-query × target-proteome pair, including failures/no hits; source assignment and both BLAST directions |
 | `all_forward_hits.tsv` | All reported forward hits, ranks and quality flags |
 | `all_forward_qualifying.faa` | Unique passing target proteins across all reference sets |
 | `rbh_candidates.faa` | Unique target proteins with accepted RBH/provisional support |
@@ -218,6 +221,9 @@ are rejected rather than overwriting another input's outputs.
 
 ## Synthetic tests
 
+The regression suite is retained in the internal development workspace and is
+not included in the public release. Maintainers with that workspace can run:
+
 ```bash
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
@@ -232,7 +238,7 @@ Reference: [NCBI BLAST+ documentation](https://www.ncbi.nlm.nih.gov/books/NBK279
 
 Use the [reconciliation guide](../reconciliation/docs/WORKFLOW.md) to compare a
 completed `results/homology_run/rbh_candidates.faa` with the selected completed
-main adhesome audit and prepare independent MAFFTâ€“trimAlâ€“IQ-TREE inputs. The
+main adhesome audit and prepare independent MAFFT–trimAl–IQ-TREE inputs. The
 adapter checks saved hashes and original target sequences, preserves RBH status
 and main classification, and honors explicit negative exclusions. It does not
 launch BLAST, re-audit candidates or start phylogeny. Existing RBH result

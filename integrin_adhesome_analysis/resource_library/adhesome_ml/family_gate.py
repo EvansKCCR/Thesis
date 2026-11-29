@@ -1608,8 +1608,10 @@ def evaluate_family_gate(args, c):
 
 def predict_family_gate(args, c):
     print('[classifier] Starting family prediction; loading model and checking inputs',flush=True)
-    if not args.fasta or not args.evidence_dir:
-        raise ValueError('Family prediction requires --fasta and --evidence-dir for verified sequence-derived features')
+    if not args.fasta:
+        raise ValueError('Family prediction requires --fasta')
+    raw_path = None
+    raw_receipt = None
     sensitivity_path=args.out.with_name(args.out.stem+'.raw_vote_family_threshold_sensitivity.tsv')
     if sensitivity_path.exists():
         raise ValueError(f'Choose a new sensitivity-report path; existing file is never overwritten: {sensitivity_path}')
@@ -1626,19 +1628,27 @@ def predict_family_gate(args, c):
     if len(records)>250 and not args.batch:
         raise ValueError('Maximum 250 sequences; specify --batch for consecutive 250-record batches')
     print(f'[classifier] Model ready; {len(records)} sequences queued',flush=True)
-    sequences, _ = verified_sequences(args.evidence_dir,c)
-    for index,row in enumerate(records,1):
-        if sequences.get(row['protein_id']) != row['sequence']:
-            raise ValueError(f"Candidate sequence differs from its scanned FASTA: {row['protein_id']}")
-        if index%100==0 or index==len(records):
-            print(f'[classifier] Verified Stage 1 sequence evidence: {index}/{len(records)}',flush=True)
+    if args.evidence_dir:
+        sequences, _ = verified_sequences(args.evidence_dir,c)
+        for row in records:
+            if sequences.get(row['protein_id']) != row['sequence']:
+                raise ValueError(f"Candidate sequence differs from its scanned FASTA: {row['protein_id']}")
+        cached = c.read_stage1_evidence(args.evidence_dir)
+    else:
+        import raw_sequence_features as raw_features
+        raw_path = getattr(args,'raw_features',None) or c._BUNDLE/'resource_library/adhesome_ml/contextual_evidence'
+        if not (raw_path/'manifest.json').is_file():
+            raise ValueError('Missing raw FASTA contextual evidence; run classifier.py prepare-raw first')
+        raw_receipt = raw_features.load(raw_path,args.model,saved,c)
+        sequences = {r['protein_id']:r['sequence'] for r in records}
+        cached = None
     output = []
-    cached = c.read_stage1_evidence(args.evidence_dir)
     posthoc_script=c._BUNDLE.parent/'schisto_pfam_cdd_reclassify/schisto_pfam_cdd_reclassify.py'
     current_posthoc_sha,_,_,_=load_posthoc_rules(str(posthoc_script))
     if current_posthoc_sha != saved.get('provenance',{}).get('posthoc_sequence_rules_sha256'):
         raise ValueError('Post-hoc sequence-rule source differs from the one used to train this model')
     bank_path=args.model if args.model.is_dir() else args.model.parent
+    if raw_path is not None: bank_path=raw_path
     bank_fasta=bank_path/'cdd_calibration_references.faa'; meta_path=bank_path/'cdd_calibration_references.json'
     manifest_path=bank_path/'cdd_calibration_references.manifest.json'
     if not bank_fasta.is_file() or not meta_path.is_file() or not manifest_path.is_file(): raise ValueError('Model lacks its frozen, verified calibration-only CDD reference bank; retrain v5.4')
@@ -1649,18 +1659,21 @@ def predict_family_gate(args, c):
     if bank_manifest.get('validation_reference_records_included') is not False:
         raise ValueError('CDD bank contains validation-origin references; refusing to use it')
     hypotheses = defaultdict(set)
-    hypothesis_file = args.evidence_dir.parent/'hypotheses.tsv'
-    if hypothesis_file.is_file():
+    hypothesis_file = args.evidence_dir.parent/'hypotheses.tsv' if args.evidence_dir else None
+    if hypothesis_file is not None and hypothesis_file.is_file():
         for hypothesis in c.read_tsv(hypothesis_file):
             hypotheses[hypothesis.get('protein_id','')].add(hypothesis.get('family',''))
     total_batches=(len(records)+249)//250
     for batch_index,start in enumerate(range(0,len(records),250),1):
         chunk=records[start:start+250]
+        if raw_path is not None:
+            cached=raw_features.scan(chunk,raw_path,raw_receipt,c,getattr(args,'threads',1))
         batch_end=start+len(chunk)
         print(f'[classifier] Batch {batch_index}/{total_batches} ({start+1}-{batch_end}/{len(records)}): comparing CDD domain profiles',flush=True)
         cdd=similarity_features(chunk,bank_fasta,bank_meta,
             search_evalue=similarity_settings['search_max_evalue'],
-            base_feature_evalue=similarity_settings['legacy_model_feature_max_evalue'])
+            base_feature_evalue=similarity_settings['legacy_model_feature_max_evalue'],
+            threads=getattr(args,'threads',1))
         print(f'[classifier] Batch {batch_index}/{total_batches}: extracting motif, domain, identity-rule, post-hoc-rule and homology features',flush=True)
         data,_ = extract(chunk,sequences,args.evidence_dir,saved['motifs'],set(saved['config_vocab']),c,cached,cdd)
         print(f'[classifier] Batch {batch_index}/{total_batches}: assigning adhesome membership and family calls',flush=True)
@@ -1672,7 +1685,9 @@ def predict_family_gate(args, c):
     if len(output)!=len(records):
         raise ValueError('Prediction cohort accounting failed')
     for prediction in output:
+        prediction['feature_source'] = 'raw_fasta' if raw_path is not None else 'verified_stage1_evidence'
         prediction['stage1_hypotheses_context_only'] = ';'.join(sorted(hypotheses[prediction['protein_id']] - {''}))
+    args.out.parent.mkdir(parents=True,exist_ok=True)
     c.write_tsv(args.out,output)
     family_call_policy=_effective_family_assignment_policy(c,saved,
         getattr(args,'family_vote_fraction_cutoff',None),getattr(args,'family_vote_margin',None))
@@ -1680,6 +1695,9 @@ def predict_family_gate(args, c):
         fields=['top_family_raw_vote_fraction_cutoff','minimum_margin','family_calls',
             'family_call_counts_json','is_configured_output_threshold'])
     receipt = {'classifier_version':'5.8','model_version':saved.get('version','unknown'),
+               'feature_source':'raw_fasta' if raw_path is not None else 'verified_stage1_evidence',
+               'contextual_evidence_manifest_sha256':c.sha(raw_path/'manifest.json') if raw_path is not None else None,
+               'stage1_required':raw_path is None,
                'rule_fallback_policy_version':'5.5_identity_rule_fallback_v1',
                'family_assignment_policy_version':(c._SETTINGS.get('family_assignment_policy') or saved.get('family_assignment_policy',{})).get('version',''),
                'family_assignment_policy_sha256':_policy_digest(c._SETTINGS.get('family_assignment_policy') or saved.get('family_assignment_policy',{})),

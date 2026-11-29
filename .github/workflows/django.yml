@@ -1,5 +1,4 @@
-
-name: Integrin Adhesome Analysis CI
+name: Public pipeline checks
 
 on:
   workflow_dispatch:
@@ -8,46 +7,63 @@ on:
   pull_request:
     branches: ["main"]
 
-jobs:
-  test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+permissions:
+  contents: read
 
+jobs:
+  verify-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
-
-    defaults:
-      run:
-        working-directory: integrin_adhesome_analysis
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: integrin_adhesome_analysis/config/requirements.txt
-
-      - name: Install dependencies
+      - name: Install runtime Python dependencies
+        run: python -m pip install -r integrin_adhesome_analysis/config/requirements.txt
+      - name: Check published source and resource integrity
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r config/requirements.txt
-          python -m pip install pytest
-
-      - name: Verify dependencies
+          python -B - <<'PY'
+          import ast, json, subprocess, sys
+          from pathlib import Path
+          root = Path.cwd()
+          sys.path.insert(0, str(root/'integrin_adhesome_analysis/resource_library/scripts'))
+          from input_dependencies import deployment_source_digest
+          paths = subprocess.check_output(['git','ls-files'], text=True).splitlines()
+          forbidden = {'tests','test','fixtures','testdata','runs','results','returned','__pycache__','contextual_evidence'}
+          for name in paths:
+              p = Path(name)
+              assert not (set(p.parts) & forbidden), f'Internal artifact published: {name}'
+              assert not (p.name.startswith('test_') and p.suffix == '.py'), name
+              if p.suffix == '.py':
+                  ast.parse(p.read_text(encoding='utf-8-sig'), filename=name)
+          for line in Path('release_manifest.sha256').read_text().splitlines():
+              if not line.strip() or line.startswith('#'):
+                  continue
+              expected, name = line.split(None, 1)
+              assert name in paths, f'Inventory entry is not published: {name}'
+              assert deployment_source_digest(root/name) == expected, f'Checksum changed: {name}'
+          bundle = root/'integrin_adhesome_analysis'
+          layout = json.loads((bundle/'config/layout_paths.json').read_text())
+          for name in layout['file_map'].values():
+              if 'cache' not in Path(name).parts:
+                  assert (bundle/name).is_file(), f'Missing runtime resource: {name}'
+          print('Public source, inventory and runtime resource paths verified')
+          PY
+      - name: Check public command-line entry points
         run: |
-          python --version
-          python -c "import Bio, openpyxl; print('Dependencies OK')"
-
-      - name: Run workflow tests
-        run: |
-          python -m pytest tests/ -v
-
-      - name: Test post hoc Stage 2 refinement
-        run: python -B -m unittest discover -s ../schisto_pfam_cdd_reclassify/tests -v
- 
+          python -B integrin_adhesome_analysis/main/run_pipeline.py --help
+          python -B integrin_adhesome_analysis/main/adhesome_workflow.py --help
+          python -B integrin_adhesome_analysis/resource_library/adhesome_ml/classifier.py --help
+          python -B homology_retrieval/reciprocal_blast.py --help
+          python -B independent_family_phylogeny/run_phylogeny.py --help
+          python -B schisto_pfam_cdd_reclassify/schisto_pfam_cdd_reclassify.py --help
+          python -B candidate_motif_network/run.py --help

@@ -1,0 +1,16 @@
+# Internal development files remain on the maintainer's machine.
+**/tests/
+**/test/
+**/fixtures/
+**/testdata/
+**/test_*.py
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+*.joblib
+# User datasets, model packages and generated analyses are not public releases.
+**/runs/
+**/results/
+**/returned/
+**/validation_reports/
+integrin_adhesome_analysis/resource_library/adhesome_ml/contextual_evidence/

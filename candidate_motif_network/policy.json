@@ -1,0 +1,697 @@
+{
+  "version": "1.1",
+  "domain_max_evalue": 0.00001,
+  "component_weights": {},
+  "interpretation": "Deterministic atlas-directed screens. Specific, non-specific and superfamily CDD evidence are separate. Overlapping profile aliases do not add copies. Domain/region support is distinct from exact site/interface resolution. Scores do not depend on experimental availability.",
+  "rules": {
+    "TLN_FERM_F3": {
+      "domains": [
+        "^FERM_C_Talin"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "F3_binding_surface_residues"
+      ]
+    },
+    "KINDLIN_FERM": {
+      "domains": [
+        "^FERM_F1_kindlin",
+        "^PH_fermitin",
+        "^FERM_C_fermitin"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "F3_tail_recognition_residues"
+      ]
+    },
+    "VCL_HEAD": {
+      "domains": [
+        "^Vinculin"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "head_D1_boundaries",
+        "VBS_binding_groove"
+      ]
+    },
+    "ILK_ANK": {
+      "domains": [
+        "^(ANKYR|Ank_|ankyrin)",
+        "^(PK_ILK|PKc_like)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "ankyrin_PINCH_binding_surface"
+      ]
+    },
+    "ILK_PSEUDOK": {
+      "domains": [
+        "^PK_ILK"
+      ],
+      "support_scope": "pseudokinase_domain",
+      "pending_requirements": [
+        "parvin_binding_surface"
+      ]
+    },
+    "PINCH_LIM1": {
+      "domains": [
+        "^LIM1_PINCH",
+        "^LIM2_PINCH"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "LIM1_zinc_site_alignment",
+        "ILK_interface_residues"
+      ]
+    },
+    "PINCH_LIM4": {
+      "domains": [
+        "^LIM1_PINCH",
+        "^LIM2_PINCH",
+        "^LIM3_PINCH",
+        "^LIM4_PINCH"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "LIM4_interface_orientation"
+      ]
+    },
+    "PARVIN_CH2": {
+      "domains": [
+        "^CH_PARV.*rpt1",
+        "^CH_PARV.*rpt2"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "CH2_ILK_interface_residues"
+      ]
+    },
+    "SRC_SH2": {
+      "domains": [
+        "^SH2"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "SH2_binding_pocket",
+        "partner_phosphosite"
+      ]
+    },
+    "SRC_SH3": {
+      "domains": [
+        "^SH3"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "SH3_binding_pocket",
+        "ligand_flanking_specificity"
+      ]
+    },
+    "SRC_KIN": {
+      "domains": [
+        "^(PTKc|STKc|PKc|PK_Tyr|TyrKc|S_TKc|STYKc|kinase)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "kinase_site_alignment",
+        "Src_regulatory_architecture"
+      ]
+    },
+    "ROCK_KIN": {
+      "domains": [
+        "^(STKc_ROCK|PKc_like)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "kinase_site_alignment",
+        "ROCK_regulatory_architecture"
+      ]
+    },
+    "RAF_KIN": {
+      "domains": [
+        "^(STKc_.*Raf|STKc_Raf|PKc_like)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "kinase_site_alignment",
+        "MAP3K_substrate_resolution"
+      ]
+    },
+    "ERK_KIN": {
+      "domains": [
+        "^(STKc_ERK|STKc_MAPK|PKc_like)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "kinase_site_alignment",
+        "TXY_activation_segment_state"
+      ]
+    },
+    "KIN_LYS": {
+      "domains": [
+        "^(PTKc|STKc|PKc|PK_Tyr|TyrKc|S_TKc|STYKc|kinase)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "beta3_lysine_alignment"
+      ],
+      "inside_domain": true
+    },
+    "KIN_HRD": {
+      "domains": [
+        "^(PTKc|STKc|PKc|PK_Tyr|TyrKc|S_TKc|STYKc|kinase)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "catalytic_loop_alignment"
+      ],
+      "inside_domain": true
+    },
+    "KIN_DFG": {
+      "domains": [
+        "^(PTKc|STKc|PKc|PK_Tyr|TyrKc|S_TKc|STYKc|kinase)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "activation_segment_alignment"
+      ],
+      "inside_domain": true
+    },
+    "PAX_LD": {
+      "domains": [
+        "^LIM"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "LD_helix_structure",
+        "LD2_LD4_alignment"
+      ],
+      "before_domains": [
+        "^LIM"
+      ]
+    },
+    "SRC_FAMILY_REG": {
+      "domains": [
+        "^SH3",
+        "^SH2",
+        "^(PTKc|PKc_like)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "Src_specific_regulatory_tail_alignment"
+      ]
+    },
+    "FAK_FERM_KIN_FAT": {
+      "domains": [
+        "^FERM",
+        "^(PTKc_FAK|PKc_like)",
+        "^(Focal_AT|FAT)( |$)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "FAK_specific_interface_alignment"
+      ]
+    },
+    "FAK_FAT": {
+      "domains": [
+        "^(Focal_AT|FAT)( |$)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "FAT_LD_binding_groove"
+      ]
+    },
+    "PAX_LIM": {
+      "domains": [
+        "^LIM",
+        "^LIM"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "paxillin_repeat_subtype_alignment"
+      ]
+    },
+    "ACTIN_FOLD": {
+      "domains": [
+        "^(ASKHA_NBD_actin|ACTIN)(_| |$)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "actin_vs_ARP_resolution",
+        "filament_binding_surface"
+      ]
+    },
+    "GEF_DH_PH": {
+      "domains": [
+        "^RhoGEF",
+        "^PH"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "DH_exchange_surface",
+        "substrate_resolution"
+      ]
+    },
+    "PIX_DH_PH": {
+      "domains": [
+        "^RhoGEF",
+        "^PH"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "DH_exchange_interface",
+        "substrate_resolution"
+      ]
+    },
+    "ITGA_FG_GAP": {
+      "domains": [
+        "^(FG-GAP|Int_alpha)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "seven_repeat_propeller_resolution",
+        "ligand_binding_architecture"
+      ]
+    },
+    "ITGB_BETA_I": {
+      "domains": [
+        "^(INB|Integrin_beta)( |$)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "PSI_hybrid_EGF_order",
+        "beta_I_structural_alignment"
+      ]
+    },
+    "ITGB_MIDAS": {
+      "domains": [
+        "^(INB|Integrin_beta|vWFA)( |$)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "MIDAS_position_alignment",
+        "ADMIDAS_LIMBS_positions"
+      ],
+      "inside_domain": true
+    },
+    "TLN_VBS": {
+      "domains": [
+        "^(talin-RS|Talin_middle)"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "VBS_helix_mapping",
+        "force_dependent_exposure"
+      ]
+    },
+    "TLN_PIP2": {
+      "domains": [
+        "^FERM_M",
+        "^FERM_C_Talin"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "basic_surface_geometry",
+        "lipid_accessibility"
+      ]
+    },
+    "VCL_TAIL_ACTIN": {
+      "domains": [
+        "^Vinculin"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "tail_boundaries",
+        "actin_binding_surface"
+      ]
+    },
+    "ACTN_CH1_CH2": {
+      "domains": [
+        "^CH",
+        "^CH",
+        "^(SPEC|Spectrin)",
+        "^EF"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "CH_interface_residues",
+        "repeat_rod_completeness"
+      ]
+    },
+    "NCK_SH3_3": {
+      "domains": [
+        "^SH3_Nck.*_1$",
+        "^SH3_Nck.*_2$",
+        "^SH3_Nck.*_3$"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "third_SH3_noncanonical_binding_surface"
+      ]
+    },
+    "SYK_SH2_TANDEM": {
+      "domains": [
+        "^SH2",
+        "^SH2",
+        "^(PTKc_Syk|PKc_like)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "Syk_specific_alignment",
+        "tandem_SH2_binding_residues"
+      ]
+    },
+    "GIT_PAX_BD": {
+      "domains": [
+        "^GIT1_C"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "GIT_LD_binding_groove"
+      ]
+    },
+    "GIT_SHD": {
+      "domains": [
+        "^(GIT_SHD|GIT)( |$)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "coiled_coil_contact",
+        "PIX_binding_pocket"
+      ]
+    },
+    "PIX_GIT_BD": {
+      "domains": [
+        "^SH3_.*PIX",
+        "^RhoGEF",
+        "^PH"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "C_terminal_GIT_binding_region",
+        "coiled_coil_architecture"
+      ]
+    },
+    "DOCK_DHR2": {
+      "domains": [
+        "^DHR2_DOCK"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "DHR2_specificity_loop",
+        "substrate_resolution"
+      ]
+    },
+    "RHO_GTPASE": {
+      "domains": [
+        "^(Rho|RHO|Rac|Cdc42)(_| |$|[0-9])"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "G1_G5_site_alignment",
+        "switch_region_resolution"
+      ]
+    },
+    "RHO_RHOA": {
+      "domains": [
+        "^RhoA_like"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "RhoA_specific_alignment",
+        "GTP_loaded_state",
+        "ROCK_contact_surface"
+      ]
+    },
+    "ROCK_RBD": {
+      "domains": [
+        "^STKc_ROCK",
+        "^PH_ROCK"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "RBD_boundaries",
+        "Rho_binding_surface"
+      ]
+    },
+    "MYOII_HEAVY": {
+      "domains": [
+        "^(MYSc|Myosin_head)",
+        "^Myosin_tail"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "class_II_motor_alignment",
+        "coiled_coil_tail_architecture"
+      ]
+    },
+    "COFILIN_ADFH": {
+      "domains": [
+        "^(ADF_cofilin|Cofilin_ADF|ADF)(_| |$)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "ADF_H_binding_surface",
+        "Ser3_equivalent_alignment"
+      ]
+    },
+    "CORT_F_ACTIN": {
+      "domains": [
+        "^HS1_rep",
+        "^SH3_Cortactin"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "actin_binding_repeat_architecture"
+      ]
+    },
+    "ARP2_ARP3": {
+      "domains": [
+        "^ASKHA_NBD_Arp[23]"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "ARP2_ARP3_subunit_resolution",
+        "complex_binding_surface"
+      ]
+    },
+    "WASP_VCA": {
+      "domains": [
+        "^EVH1_WASP",
+        "^WH2"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "C_terminal_VCA_boundaries",
+        "central_acidic_segment",
+        "actin_binding_helix"
+      ]
+    },
+    "VASP_EVH2": {
+      "domains": [
+        "^EVH1_Ena_VASP",
+        "^VASP_tetra"
+      ],
+      "support_scope": "scaffold_context",
+      "pending_requirements": [
+        "EVH2_G_F_actin_modules",
+        "tetramerization_geometry"
+      ]
+    },
+    "PIPK_KIN": {
+      "domains": [
+        "^(PIPKc|PIP5K)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "PIP5K_PIP4K_subtype_resolution",
+        "catalytic_site_alignment"
+      ]
+    },
+    "PI3K_P110": {
+      "domains": [
+        "^PI3Kc"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "p110_subtype_resolution",
+        "catalytic_site_alignment"
+      ]
+    },
+    "AKT_PH": {
+      "domains": [
+        "^PH",
+        "^(STKc_PKB|PKc_like)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "PH_PIP3_pocket"
+      ]
+    },
+    "GRB2_SH3": {
+      "domains": [
+        "^SH3",
+        "^SH2",
+        "^SH3"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "GRB2_SH3_specificity"
+      ]
+    },
+    "SOS_REM_CDC25": {
+      "domains": [
+        "^(REM|RasGEF_N)",
+        "^(RasGEF|Cdc25)"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "Ras_recognition_surface"
+      ]
+    },
+    "RAS_GTPASE": {
+      "domains": [
+        "^(H_N_K_Ras|M_R_Ras|RAS|Ras)(_| |$)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "G1_G5_site_alignment",
+        "switch_state"
+      ]
+    },
+    "RAF_RBD": {
+      "domains": [
+        "^RBD",
+        "^C1"
+      ],
+      "support_scope": "domain_architecture",
+      "pending_requirements": [
+        "Ras_GTP_effector_surface"
+      ]
+    },
+    "CALPAIN_CYS": {
+      "domains": [
+        "^(CysPc|Peptidase_C2)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Cys_His_Asn_alignment",
+        "isoform_activation_context"
+      ]
+    },
+    "TENSIN_PTB": {
+      "domains": [
+        "^PTB_tensin"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "PTB_tail_recognition_surface"
+      ]
+    },
+    "PTP_CYS": {
+      "domains": [
+        "^(PTP|DSP)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "PTP_WPD_Q_loop_alignment"
+      ],
+      "inside_domain": true
+    },
+    "PTEN_HCK": {
+      "domains": [
+        "^(PTP_PTEN|PTEN)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "PTEN_C2_architecture",
+        "lipid_binding_surface"
+      ],
+      "inside_domain": true
+    },
+    "GAP_ARG_FINGER": {
+      "domains": [
+        "^(RhoGAP|RasGAP|GAP_Ras)"
+      ],
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "catalytic_arginine_alignment",
+        "pseudo_GAP_resolution"
+      ]
+    },
+    "RHO_P_LOOP": {
+      "domains": [
+        "^(Rho|Ras|RHO|RAS|small_GTPase|P-loop_NTPase)"
+      ],
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "switch_region_alignment"
+      ],
+      "inside_domain": true
+    },
+    "PAX_Y_SUB": {
+      "before_domains": [
+        "^LIM"
+      ],
+      "pending_requirements": [
+        "aligned_regulatory_tyrosine",
+        "phosphorylation_state"
+      ]
+    },
+    "ITGA_TM": {
+      "pending_requirements": [
+        "alpha_integrin_ectodomain_identity"
+      ]
+    },
+    "ITGB_TM_TAIL": {
+      "pending_requirements": []
+    },
+    "ITGB_ST": {
+      "evaluator": "intermotif_st",
+      "pending_requirements": [
+        "conserved_ST_position_alignment",
+        "regulatory_state"
+      ]
+    },
+    "ITGB_SYK_SITE": {
+      "evaluator": "cytoplasmic_tail",
+      "pending_requirements": [
+        "Syk_binding_region_alignment",
+        "binding_site_resolution"
+      ]
+    },
+    "TLN_CALPAIN_SITE": {
+      "unavailable_reason": "no_aligned_cleavage_site_or_junction_coordinates",
+      "pending_requirements": [
+        "head_rod_junction_alignment",
+        "cleavage_site_accessibility"
+      ]
+    },
+    "FAK_PY_SITE": {
+      "unavailable_reason": "Y397_equivalent_position_not_mapped",
+      "pending_requirements": [
+        "Y397_equivalent_alignment",
+        "phosphorylation_state"
+      ]
+    },
+    "MLC_REG": {
+      "unavailable_reason": "aligned_regulatory_light_chain_site_not_supplied",
+      "pending_requirements": [
+        "T18_S19_equivalent_alignment",
+        "phosphorylation_state"
+      ]
+    },
+    "PIPK_TALIN_TAIL": {
+      "unavailable_reason": "isoform_specific_terminal_binding_sequence_not_defined",
+      "pending_requirements": [
+        "isoform_specific_tail_alignment"
+      ]
+    },
+    "SH2_PY_GENERIC": {
+      "unavailable_reason": "phosphotyrosine_position_and_state_not_supplied",
+      "pending_requirements": [
+        "phosphosite_position",
+        "SH2_ligand_specificity"
+      ]
+    }
+  }
+}

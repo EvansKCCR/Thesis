@@ -43,7 +43,8 @@ outside the bundle root. Neither performs biological analysis. Resource auditing
 reports stale reference-label/calibration provenance honestly; complete HMM rule
 coverage alone does not imply every other resource is current.
 
-Synthetic tests are separate from real runs:
+Synthetic tests are retained in the internal development workspace and are not
+shipped in the public release. Maintainers with those files can run:
 
 ```bash
 python -B -m unittest discover -s tests -p 'test_*.py'

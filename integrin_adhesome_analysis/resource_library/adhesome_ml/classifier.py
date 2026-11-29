@@ -596,7 +596,8 @@ def apply_scan_status(rows: list[dict], scan_status: list[dict]) -> list[dict]:
         row = dict(source)
         ident = row_id(row)
         for status in scan_status:
-            if ident.startswith(status["species"] + "__"):
+            if (ident in status['protein_ids'] if 'protein_ids' in status
+                    else ident.startswith(status["species"] + "__")):
                 for field in ("domain_tested", "motif_tested", "forward_tested", "reverse_tested"):
                     row[f"ml_{field}"] = str(bool(status[field])).lower()
                 break
@@ -804,9 +805,18 @@ def main(argv=None) -> int:
     fit.add_argument("--out", type=Path, required=True, help="New model output directory")
     fit.add_argument("--jobs", type=int, default=-1)
     fit.set_defaults(func=train)
-    pred = commands.add_parser("predict", help="Predict families from FASTA and verified Stage 1 evidence; 250 proteins per batch")
+    raw = commands.add_parser('prepare-raw', help='Freeze calibration contextual evidence for standalone raw FASTA prediction; no analysis')
+    raw.add_argument('--model', type=Path, required=True)
+    raw.add_argument('--calibration', type=Path, required=True)
+    raw.add_argument('--pfam-library', type=Path)
+    raw.add_argument('--out', type=Path, default=_BUNDLE/'resource_library/adhesome_ml/contextual_evidence')
+    from raw_sequence_features import prepare as prepare_raw
+    raw.set_defaults(func=lambda args: prepare_raw(args, sys.modules[__name__]))
+    pred = commands.add_parser("predict", help="Predict from raw FASTA or verified Stage 1 evidence; 250 proteins per batch")
     pred.add_argument("--model", type=Path, required=True, help="Saved adhesome_ml.joblib or its model directory")
-    pred.add_argument("--fasta", type=Path, help="Protein FASTA for sequence motif scans; must match the verified Stage 1 scan")
+    pred.add_argument("--fasta", type=Path, help="Protein FASTA; Stage 1 is optional")
+    pred.add_argument('--raw-features', type=Path, help='Frozen calibration contextual evidence directory; defaults to the ML contextual_evidence directory when --evidence-dir is omitted')
+    pred.add_argument('--threads', type=int, default=1, help='Threads per raw feature/CDD search')
     pred.add_argument("--input-tsv", type=Path, help="Legacy option; unsupported by the sequence family gate")
     pred.add_argument("--evidence-dir", type=Path, help="Stage 1 detection directory with per-species domains, motif observations and forward/reverse BLAST tables")
     pred.add_argument("--returned", type=Path, help="Legacy option: returned CDD hits are not used as query features")
@@ -849,9 +859,13 @@ def main(argv=None) -> int:
                 raise ValueError("Baseline predictions TSV does not exist")
         elif args.command == "predict":
             if args.input_tsv is not None:
-                raise ValueError("The current family gate requires --fasta and --evidence-dir; --input-tsv is unsupported")
+                raise ValueError("The current family gate requires --fasta; --input-tsv is unsupported")
             if args.input_tsv is None and args.returned is None and args.fasta is None:
-                raise ValueError("Supply candidate proteins with --fasta and --evidence-dir")
+                raise ValueError("Supply proteins with --fasta")
+            if args.threads < 1:
+                raise ValueError('--threads must be positive')
+            if args.raw_features is not None and args.evidence_dir is not None:
+                raise ValueError('Choose --raw-features or --evidence-dir, not both')
             if args.evidence_dir is not None and not args.evidence_dir.is_dir():
                 raise ValueError("--evidence-dir must be an existing Stage 1 detection directory")
             if not 0.0 < args.threshold < 1.0:

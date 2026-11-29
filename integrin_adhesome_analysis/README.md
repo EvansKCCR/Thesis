@@ -1,46 +1,52 @@
-Thesis# Integrin-adhesome workflow 1.0
+# Integrin-adhesome workflow 1.0
 
-The maintained main profile is **calibrated_v1** with the current expanded family
-and identity libraries. All operational documentation is in docs/:
+This workflow supports the evidence-based identification and annotation of adhesome-associated proteins. I have kept the analysis modular so that candidate recruitment, external evidence, family assignment and downstream analyses can be inspected and resumed separately.
 
-- [Manual](docs/MANUAL.md): scientific scope, resources, evidence rules and outputs.
-- [Workflow](docs/WORKFLOW.md): setup, handoffs, external return, audits and reports.
-- [Maintenance](docs/MAINTENANCE.md): recovery, resource updates, diagnostics and tests.
+The maintained Stage 2 profile is **`calibrated_v1`**, using the expanded family and family-identity libraries. Target proteomes and reference panels are user-specified; the workflow is not restricted to a fixed set of schistosome species.
 
-Run commands from this directory. On Linux/WSL, use `make info` to inspect the
-detected host and `make prepare` to provision/check the pinned environment and
-run a no-analysis preflight. On module-managed HPC, load the site's environment
-and use `make prepare USE_ACTIVE_ENV=1`. Start with the workflow guide; do not
-change into a component directory for normal analysis. Inputs,
-returned evidence and stored runs retain their recorded locations. The separate
-[family phylogeny bundle](../../independent_family_phylogeny/README.md) has its own
-documentation and is not automatically part of this pipeline.
+## Analysis pathway
 
-The organized bundle has three code areas: `main/` for workflow and report entry
-points, `maintenance/` for maintenance and explicit diagnostics, and
-`resource_library/` for component implementations, shared modules and data.
-Editable settings, family/identity rules, motif rules, benchmark policy and
-installation specifications are centralized in `config/`. Labelled inputs and
-learned calibration resources remain in `validation/`; run manifests and resource
-provenance stay alongside their data.
+1. **Recruit candidates.** Stage 1 combines domain and homology evidence, retains supported and provisional family hypotheses, and exports FASTA files for external analysis.
+2. **Return contextual evidence.** Resume with matching CDD, topology and localization results. Motif annotation uses compatible family, domain and regional context, with per-family exports.
+3. **Assign and audit families.** Evidence gates resolve specific or broad assignments and retain unresolved cases with their reasons. Post hoc refinement reassesses unresolved candidates and flags conflicting supported assignments; proposals remain separate from the original audit.
+4. **Extend target analysis.** Target runs support orthology and the post hoc orthogroup calibrator assessment. Candidate phylogeny is optional. Calibration and validation branches complete their audits and reports without mainstream orthology or phylogeny.
 
-Use `python -B main/adhesome_workflow.py --help` or
-`python -B main/run_pipeline.py --help` from this bundle. The two small root
-Python files are compatibility loaders, not duplicate implementations.
+Supported calls depend on the available sequence and contextual evidence, not on experimental annotation. Missing evidence, failed evidence gates and no qualifying match remain distinct.
 
-The [machine-learning classifier](docs/WORKFLOW.md#standalone-machine-learning-family-classifier)
-is an independent analysis tool. It can train from saved calibration outputs,
-evaluate on a separate validation branch, or classify unknown FASTA files. The
-main workflow does not invoke random-forest classification; target runs proceed
-through annotation, orthology, audit and the post-hoc calibrator recovery report.
-The v5.3 gate learns named families
-from calibration reference labels and ranks all learned families for every candidate.
-It verifies the saved Pfam scans against their FASTAs and rescans sequence motifs;
-features include Pfam identity, copy number, score, E-value, coverage and domain order, plus
-forward/reverse BLAST similarity and coverage evidence. Exact sequence lookup,
-sequence hashes, k-mer neighbors and sequence composition are not classifier
-features; records without informative evidence remain unresolved. Validation reports
-separate membership performance from family recovery, including abstentions and
-sequence-overlap strata. Calibration CDD domain fragments add class, family, accession,
-similarity, coverage, order and copy-number features. Validation fragments stay out
-of the reference bank. Stage 2 identity-rule features are evaluated from sequence data only: required domain groups, specific CDD patterns, group order, copy/maximum constraints and length ranges. The v5.3 feature set also parses boolean conditions and individual Pfam/CDD signatures from the post-hoc rules. It excludes post-hoc family proposals, rescue/final decisions, orthogroup context, topology, localization and signal peptide. Calibration fits the model; validation remains evaluation-only. Existing models must be retrained when changing feature schema.
+## Prepare the environment
+
+Run commands from this directory:
+
+```bash
+make info
+make prepare
+conda activate adhesome-workflow-v1
+python -B main/run_pipeline.py --help
+python -B main/adhesome_workflow.py --help
+```
+
+On module-managed HPC, load the required environment and run `make prepare USE_ACTIVE_ENV=1`. Use the scheduler allocation for the thread budget. Preparation checks the installation without launching analysis.
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Manual](docs/MANUAL.md) | Scientific scope, evidence policies, resources and interpretation |
+| [Workflow](docs/WORKFLOW.md) | Input preparation, commands, external handoffs, audits and reports |
+| [Maintenance](docs/MAINTENANCE.md) | Recovery, resource updates and diagnostics |
+| [Standalone classifier](resource_library/adhesome_ml/README.md) | Raw FASTA prediction using calibration-derived features |
+
+## Repository layout
+
+| Directory | Role |
+| --- | --- |
+| `main/` | Workflow and reporting entry points |
+| `maintenance/` | Explicit maintenance and recovery utilities |
+| `config/` | Family rules, motif rules, input registration and environment specifications |
+| `resource_library/` | Shared implementations and reusable scientific resources |
+| `validation/` | Labelled controls and calibration resources used by the analysis |
+| `docs/` | Operating documentation |
+
+The two root Python entry points are compatibility loaders. For normal use, follow the commands under `main/` rather than entering component directories. Raw inputs, returned evidence and generated runs retain their configured paths and are not release outputs.
+
+The Random Forest classifier remains a **standalone tool**. It can scan raw FASTA without Stage 1 using a locally prepared calibration context package. It does not replace the main audit. The separate [family phylogeny bundle](../independent_family_phylogeny/README.md) and [candidate motif library](../candidate_motif_network/README.md) also have their own execution and evidence policies.

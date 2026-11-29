@@ -35,7 +35,7 @@ Commands below are for WSL/Linux. Use the environment containing Python, MAFFT,
 trimAl and IQ-TREE (the phylogeny bundle's `environment.yml` defines it).
 
 ```bash
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis
+cd /path/to/Thesis
 
 # Read-only integrity checks; source workflow folders are not needed.
 python -B reconciliation/reconcile_candidates.py --check
@@ -121,7 +121,7 @@ The main handoff is read from the audit's annotation provenance. If that
 installation has moved, supply its actual location explicitly:
 
 ```bash
-  --handoff /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis/runs/handoff
+  --handoff /path/to/Thesis/integrin_adhesome_analysis/runs/handoff
 ```
 
 This folder must contain `detection/<species>/prepared/<species>.id_map.csv`,

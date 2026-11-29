@@ -98,7 +98,7 @@ def build_calibration_bank(library_dir, calibration_branch, out_dir, family_labe
 
 
 def similarity_features(records, bank_fasta, bank_meta, blastp="blastp", exclude_self=False,
-                        workdir=None, search_evalue=1e-3, base_feature_evalue=1e-3):
+                        workdir=None, search_evalue=1e-3, base_feature_evalue=1e-3, threads=1):
     """Search calibration CDD fragments broadly while preserving legacy model features.
 
     The ``cdd:*`` features retain their historical E-value ceiling so membership
@@ -106,6 +106,7 @@ def similarity_features(records, bank_fasta, bank_meta, blastp="blastp", exclude
     ``family_similarity:*`` evidence and raw HSP summaries are available only to
     named-family resolution.
     """
+    if threads < 1: raise ValueError('CDD search threads must be positive')
     if not records: return {}
     search_evalue=float(search_evalue); base_feature_evalue=float(base_feature_evalue)
     if search_evalue<=0 or base_feature_evalue<=0 or search_evalue<base_feature_evalue:
@@ -118,7 +119,7 @@ def similarity_features(records, bank_fasta, bank_meta, blastp="blastp", exclude
                 seq=row["sequence"]
                 for i in range(0,len(seq),60): fh.write(seq[i:i+60]+"\n")
         cmd=[blastp,"-query",str(query),"-subject",str(bank_fasta),"-seg","yes","-evalue",f"{search_evalue:g}",
-            "-max_target_seqs","500","-num_threads","1","-outfmt",f"6 {BLAST_FIELDS}","-out",str(output)]
+            "-max_target_seqs","500","-num_threads",str(threads),"-outfmt",f"6 {BLAST_FIELDS}","-out",str(output)]
         print(f"[CDD] BLASTP started: {len(records)} protein queries against {len(bank_meta)} verified calibration fragments",flush=True)
         started=time.monotonic()
         process=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,

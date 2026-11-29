@@ -8,22 +8,24 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'integrin_adhesome_analysis/resource_library/scripts'))
 from input_dependencies import deployment_source_digest
-EXCLUDED={'__pycache__','.git','cache','results','runs','input','inputs','validation','validation_reports'}
+EXCLUDED={'__pycache__','.git','cache','results','runs','input','inputs','validation','validation_reports',
+          'test','tests','fixtures','testdata','contextual_evidence','.pytest_cache'}
 
 
 def source_files(root=ROOT):
     root=Path(root).resolve()
     main=root/'integrin_adhesome_analysis'
     selected=set()
-    for folder in ['config','main','maintenance','resource_library','tests','docs']:
+    for folder in ['config','main','maintenance','resource_library','docs']:
         selected.update(p for p in (main/folder).rglob('*') if p.is_file())
-    for folder in ['homology_retrieval','independent_family_phylogeny','reconciliation','schisto_pfam_cdd_reclassify','.github']:
+    for folder in ['homology_retrieval','independent_family_phylogeny','reconciliation','schisto_pfam_cdd_reclassify','candidate_motif_network','.github']:
         selected.update(p for p in (root/folder).rglob('*') if p.is_file() and p.suffix.lower() in ('.py','.md','.json','.yml','.yaml'))
     for folder in (root,main):
         selected.update(p for p in folder.iterdir() if p.is_file() and p.name in
-                        ('README.md','LICENSE','VERSION','.gitattributes','.gitignore','adhesome_workflow.py','pipeline_paths.py'))
+                        ('README.md','LICENSE','VERSION','.gitattributes','.gitignore','Makefile','adhesome_workflow.py','pipeline_paths.py'))
     return sorted(p for p in selected if not EXCLUDED.intersection(p.relative_to(root).parts) and
-                  p.suffix not in ('.pyc','.lock') and not p.name.endswith('.complete.json') and 'reference_fasta' not in p.relative_to(root).parts)
+                  p.suffix not in ('.pyc','.lock') and not p.name.startswith('test_')
+                  and not p.name.endswith('.complete.json') and 'reference_fasta' not in p.relative_to(root).parts)
 
 
 def main(argv=None):

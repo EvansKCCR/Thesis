@@ -4,6 +4,7 @@ runs/
 inputs/
 returned/
 results/
+resource_library/adhesome_ml/contextual_evidence/
 validation_reports/
 resource_library/detection/proteome_fasta_files/
 resource_library/orthology_phylogeny/01_raw_proteomes/

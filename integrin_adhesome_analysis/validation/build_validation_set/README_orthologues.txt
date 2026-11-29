@@ -1,55 +1,55 @@
 LOCAL ORTHOLOGUE RETRIEVAL
 
-Python 3.9+ and requests required.
+This utility retrieves database-supported one-to-one orthologues for a panel of
+human source accessions. I retain the mapping and sequence checks so that each
+accepted record can be traced to its source accession and target protein.
 
-Install:
+Run from integrin_adhesome_analysis/ with Python 3.9+ and requests installed:
+
   python -m pip install requests
-Run:
-  python retrieve_orthologues.py --input candidates.tsv --out orthologue_results
-Stricter confidence flag:
-  python retrieve_orthologues.py --input candidates.tsv --out orthologue_high_confidence --require-high-confidence
-Custom species:
-  python retrieve_orthologues.py --input candidates.tsv --out mouse_rat --species mus_musculus rattus_norvegicus
+  python -B resource_library/build_validation_set/retrieve_orthologues.py \
+    --input validation/build_validation_set/candidates.tsv \
+    --out runs/orthologue_results
 
-Defaults: mouse, rat, zebrafish, chicken, Xenopus tropicalis; vertebrates Compara.
-This is a defined panel, NOT all model organisms. Invertebrates and yeast are not
-covered by the default panel/database. Changing species alone does not guarantee
-coverage: use a server/compara dataset containing both human and target species.
-The --server and --compara options allow explicit database selection.
+Add --require-high-confidence to require the database high-confidence flag.
+Use --species mus_musculus rattus_norvegicus to select a smaller target panel.
 
-Input: headered TSV with accession (or input_accession). Other columns optional.
-All 235 source accessions from the supplied table are included in candidates.tsv.
-No gene symbols are used as rescue mappings. UniProt accession mapping is required;
-ambiguous mappings and failed validations are excluded, never guessed.
+The default panel is mouse, rat, zebrafish, chicken and Xenopus tropicalis in
+vertebrates Compara. These defaults do not cover all model organisms. For other
+lineages, select a server and Compara dataset containing both source and target
+species using --server and --compara.
 
-Acceptance: ortholog_one2one, unique target gene/protein, target species confirmed,
-protein -> transcript -> target gene linkage checked, sequence ID and length checked.
-The optional high-confidence flag requires is_high_confidence=1; absent flags fail.
-One-to-one means gene-level orthology, not 100% identity, functional proof, or
-isoform equivalence. FASTA contains the target protein reported by Compara.
-Source UniProt accession redirects are recorded, not silently hidden.
+INPUT AND ACCEPTANCE
 
-Outputs:
-  all_one2one_proteins.fasta : unique target proteins
-  by_species/*.fasta : one file per requested species (may be empty)
-  by_candidate/*.fasta : accepted nonhuman sequences per source accession
-  source_mapping.tsv : accession-to-human-gene mapping audit
-  pair_audit.tsv : every candidate x requested species, including errors/exclusions
-  accepted_manifest.tsv : accepted rows linked to FASTA IDs and sequence SHA256
-  raw_cache/*.json : raw successful API responses, URLs, headers, retrieval times
-  run_metadata.json : input hash, API versions/releases if available, status counts
+The input is a headered TSV containing accession or input_accession. The supplied
+candidate table contains 235 source accessions. UniProt mapping is required;
+ambiguous mappings are excluded rather than replaced by gene-symbol guesses.
 
-NO_ORTHOLOGUE_REPORTED means none reported by the selected dataset, not proof
-of biological absence. Errors remain distinct from missing orthology.
-Exit code 2 means at least one unresolved mapping/query/sequence validation error;
-partial accepted output is still written. Inspect pair_audit.tsv.
-Existing run directories are rejected to prevent stale FASTA contamination.
-For a fresh retry choose a new --out; cached successful responses can be copied
-into its raw_cache directory beforehand. --refresh ignores cache.
+Acceptance requires ortholog_one2one, a unique target gene/protein, confirmed
+species, protein-to-transcript-to-gene linkage, and sequence ID/length checks.
+The optional high-confidence policy requires is_high_confidence=1; missing flags
+fail that additional gate. Gene-level one-to-one orthology does not establish
+identical sequence, equivalent isoforms or conserved function.
 
-Validation: Python syntax and six offline control-flow checks passed. Synthetic
-metadata was used only for offline tests. Live API execution could not be tested
-in this chat environment. No biological sequences or orthology calls fabricated.
+OUTPUTS
+
+  all_one2one_proteins.fasta  Unique accepted target proteins
+  by_species/*.fasta        Sequences grouped by requested species
+  by_candidate/*.fasta      Accepted nonhuman sequences per source accession
+  source_mapping.tsv        Source accession-to-human-gene mapping audit
+  pair_audit.tsv            Every source/species pair, including exclusions
+  accepted_manifest.tsv     Accepted records and sequence SHA-256 hashes
+  raw_cache/*.json          Successful API responses and retrieval provenance
+  run_metadata.json         Input hash, available release information and counts
+
+NO_ORTHOLOGUE_REPORTED means none was reported by the selected dataset; it does
+not establish biological absence. Query and validation errors remain separate.
+Exit code 2 indicates unresolved errors; accepted partial outputs are retained.
+Inspect pair_audit.tsv before interpreting or reusing them.
+
+Existing output directories are rejected. Choose a new --out for a fresh run;
+--refresh ignores cached API responses. Generated datasets and internal software
+tests are not included public-release outputs.
 
 API documentation:
 https://rest.ensembl.org/documentation/info/homology_species_gene_id

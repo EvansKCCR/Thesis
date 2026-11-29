@@ -1,0 +1,91 @@
+"""Independent checks of exported sequence/coordinate and network invariants."""
+from collections import Counter, defaultdict
+import csv
+import json
+from pathlib import Path
+
+from io_utils import fasta, table
+
+
+def verify(out, baseline=None):
+    out=Path(out)
+    mapping=json.loads((out/'prepared.json').read_text())['mapping']
+    seq=dict(fasta(out/'candidates.faa'))
+    observations=json.loads((out/'observations.json').read_text())
+    contexts=json.loads((out/'context.json').read_text())
+    with (out/'cytoscape_edges.tsv').open(encoding='utf-8',newline='') as f:
+        edges=list(csv.DictReader(f,delimiter='\t'))
+    wanted=set(seq); source_matches=defaultdict(set)
+    for source in sorted({p for m in mapping for p in m['source_fasta'].split(';') if p}):
+        for ident,sequence in fasta(source):
+            if ident in wanted:source_matches[ident].add(sequence)
+    checks={
+        'all_exported_sequences_equal_original_sources':all(source_matches[i]=={s} for i,s in seq.items()),
+        'all_resolved_candidates_exported':set(seq)=={m['protein_id'] for m in mapping if m['status']=='resolved'},
+        'all_occurrence_coordinates_and_residues_match':all(
+            seq[r['protein_id']][r['start']-1:r['end']]==r['residues']
+            for r in observations if r.get('start')),
+        'all_domain_coordinates_in_sequence_bounds':all(
+            1<=d['start']<=d['end']<=len(seq[i]) for i,c in contexts.items() for d in c['domains']),
+        'failed_context_not_promoted':all(r['confidence']=='Unsupported' for r in observations if r.get('context_status')=='contradicted'),
+        'edge_contradictions_not_promoted':all(r['confidence']=='Unsupported' for r in edges if 'fail' in json.loads(r['checks']).values()),
+        'all_edge_endpoints_in_atlas_mapping':all(r[k] in {m['protein_id'] for m in mapping} for r in edges for k in ('source','target')),
+        'edge_evidence_scope_explicit':all(r['interpretation']=='deterministic_sequence_context_evidence' for r in edges),
+        'successful_topology_exported_as_support':all(r['detection']=='topology_support' for r in observations if r['checks'].get('single_tm_cytoplasmic_tail')=='pass'),
+        'evaluated_no_match_not_labelled_unevaluated':all(r['confidence']=='No qualifying match' for r in observations if r.get('evaluation_status')=='no_qualifying_match'),
+        'output_schema_policy_compliant':all('experiment' not in k for r in observations+edges for k in r),
+    }
+    if not all(checks.values()):raise ValueError('Export verification failed: '+str([k for k,v in checks.items() if not v]))
+    templates=defaultdict(list)
+    for edge in edges:templates[edge['template']].append(edge)
+    examples=[]
+    for template,rows in sorted(templates.items()):
+        examples.append(dict(template=template,mechanism=rows[0]['mechanism'],pairs=len(rows),
+            confidence_counts=dict(Counter(r['confidence'] for r in rows)),
+            evaluation_counts=dict(Counter(r['evaluation_status'] for r in rows)),
+            endpoints_with_sequences=sum(r['source'] in seq and r['target'] in seq for r in rows),
+            both_endpoint_screens_supported=sum(json.loads(r['checks'])['both_endpoint_feature_screens']=='pass' for r in rows)))
+    table(out/'interaction_template_review.tsv',examples,
+          ['template','mechanism','pairs','confidence_counts','evaluation_counts','endpoints_with_sequences','both_endpoint_screens_supported'])
+    report={'checks':checks,'verified_sequence_count':len(seq),'reviewed_pair_count':len(edges),
+            'templates':examples,'scope':'Computational sequence, domain, topology and pair-evidence checks'}
+    summary=json.loads((out/'execution_summary.json').read_text())
+    lines=['# Candidate motif evidence execution report','',
+        f"Recovered {len(seq)} of {summary['atlas_candidates']} atlas candidates; assessed {len(edges)} proposed pairs.",
+        f"Evaluated {summary['candidate_rule_evaluations']} candidate/rule combinations and observed {summary['motif_occurrences']} literal sequence-pattern occurrences.",
+        f"{summary['failed_context_occurrences']} observations failed context checks; none was promoted.",
+        f"Edge confidence counts: {summary['edge_confidence']}.",
+        f"Automated evidence screens: {summary['rules_with_automated_screen']} of {summary['atlas_rules']} atlas rules. Topology-supported feature rows: {summary['topology_supported']}.",
+        f"Feature evaluation statuses: {summary['feature_evaluation_status']}.",
+        f"All {len(checks)} export consistency checks passed; all source sequences were reread for comparison.",
+        '', '## Representative interactions', '', '| Template | Mechanism | Pairs | Confidence |', '| --- | --- | ---: | --- |']
+    for r in examples:
+        if r['template'] in ('ET002','ET003','ET004','ET007','ET008','ET012'):
+            lines.append(f"| {r['template']} | {r['mechanism']} | {r['pairs']} | {r['confidence_counts']} |")
+    if baseline:
+        baseline=Path(baseline)
+        if dict(fasta(baseline/'candidates.faa'))!=seq:raise ValueError('Comparison requires the same candidate sequences')
+        with (baseline/'cytoscape_edges.tsv').open(encoding='utf-8',newline='') as f:
+            old={r['edge_id']:r for r in csv.DictReader(f,delimiter='\t')}
+        if set(old)!={r['edge_id'] for r in edges}:raise ValueError('Comparison requires the same pair cohort')
+        transitions=[]
+        for edge in edges:
+            previous=old[edge['edge_id']]
+            if (previous['source'],previous['target'])!=(edge['source'],edge['target']):raise ValueError('Comparison endpoint mismatch')
+            transitions.append(dict(edge_id=edge['edge_id'],source=edge['source'],target=edge['target'],template=edge['template'],
+                previous_confidence=previous['confidence'],current_confidence=edge['confidence'],evaluation_status=edge['evaluation_status'],
+                evaluated_rules=edge['evaluated_rule_count'],unevaluated_rules=edge['unevaluated_rule_count']))
+        table(out/'comparison_to_previous.tsv',transitions,list(transitions[0]) if transitions else ['edge_id'])
+        changed=Counter(r['current_confidence'] for r in transitions if r['previous_confidence']=='Not evaluated')
+        report['previous_not_evaluated_transitions']=dict(changed)
+        lines+=['','## Same-cohort comparison','',f"Previously Not evaluated pairs now classify as: {dict(changed)}.",
+                'See comparison_to_previous.tsv for every pair and its evaluated/unevaluated rule counts.']
+    lines+=['','## Interpretation and outstanding evidence','',*['- '+x for x in summary['limitations']],
+            '- Exact topology sequence matching supports identifier reconciliation; it does not independently verify the input sequence used for every CDD/DeepLoc/SignalP prediction.',
+            '- A complete literal motif scan can establish absence of that exact pattern, but cannot exclude functional variants.',
+            '- Confidence scores are evaluated-component fractions, not probabilities. Read the evaluated fraction and individual checks alongside every score.',
+            '- Unevaluated means an evaluator or required input is unavailable. No qualifying match means an implemented screen ran without a passing match. Partial support identifies observed evidence with outstanding requirements.',
+            '- Scaffold-context matches support the protein region or architecture; they are not labelled as resolved binding sites.']
+    (out/'validation_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    (out/'execution_report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+    return report

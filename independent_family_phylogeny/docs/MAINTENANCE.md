@@ -43,7 +43,7 @@ For the existing `proteome_panels_only` run, created in
 
 ```bash
 conda activate adhesome-workflow-v1
-cd /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/independent_family_phylogeny
+cd /path/to/Thesis/independent_family_phylogeny
 python -B run_phylogeny.py --execute --resume \
   --run-name proteome_panels_only --exclude-panel validation \
   --alignment genafpair --trim gappyout \
@@ -83,7 +83,7 @@ after moving between Windows and WSL, supply its local path explicitly:
 
 ```bash
 python -B check_library.py --source-results \
-  /mnt/c/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17
+  /path/to/Thesis/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17
 ```
 
 

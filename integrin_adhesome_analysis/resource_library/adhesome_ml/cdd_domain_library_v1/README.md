@@ -1,6 +1,8 @@
 # CDD domain sequence library v1
 
-Extracted from NCBI CD-Search results in the returned calibration and validation evidence, restricted to labelled positive adhesome controls. Coordinates are 1-based inclusive and fragments are cut from the exact prepared protein FASTAs used by each run.
+This library preserves the amino-acid regions underlying CDD evidence from labelled positive adhesome controls. I retain the source protein, panel origin, domain annotation and coordinates so that a classifier feature can be traced back to its original hit.
+
+Fragments are extracted from returned calibration and validation NCBI CD-Search results. Coordinates are 1-based inclusive, and each fragment is cut from the exact prepared protein FASTA used by its run. The full provenance collection and the calibration-only classifier reference bank have different roles; validation fragments must not enter model fitting.
 
 `cdd_domain_sequences.faa` stores unique amino-acid fragments. Identical fragments share a FASTA ID. `cdd_domain_metadata.tsv` preserves each source hit, including source protein ID, panel origin, accession/PSSM ID, family annotation, CDD hit class, superfamily, coordinates, E-value and bit score. Thus one deduplicated sequence may have multiple provenance rows.
 
