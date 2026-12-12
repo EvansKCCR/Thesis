@@ -80,6 +80,7 @@ remain visible; do not describe skipped parser/inference checks as passed.
 | Changed alignment/tree identifiers | Inspect transport-ID mapping, aliases and membership logs; never invent a successful join |
 | Fewer than four tree taxa | Intentional skip where reported, not a software failure |
 | Optional tree/benchmark failure | Keep the completed audit; inspect status/recovery files rather than requiring successful trees for classification |
+| Preliminary audit input or memory failure | Use the completed annotation directory containing `workflow_manifest.json` and a fresh audit output path. The audit aggregates the family motif tables, keeps the selected CDD hits in its evidence, and records the location and checksum of the full `motifs/CDD_hits.tsv` in `supporting_data.json`. |
 | Label-file checksum mismatch in report generation | Use the original frozen labels. The calibration-only semantic-equivalence flag is narrowly scoped and does not relax validation truth |
 
 Completed targets can be retained with `start --resume`. Use `--exclude-target CODE` only to deliberately omit an unfinished invalid target from the handoff.

@@ -49,8 +49,8 @@ def blank(value):return value is None or isinstance(value,str) and not value.str
 
 
 def prepare_sheet(name,rows):
-    records=[dict(row) for row in rows]
     if name=='Audited_family_assignment':
+        records=[dict(row) for row in rows]
         if not records:
             # An all-negative batch has zero assignments, not a placeholder protein.
             return [],['Specie','protein_id','putative_audited_family','protein_name','assignment_confidence','grade'],{}
@@ -60,7 +60,9 @@ def prepare_sheet(name,rows):
                 Pfam_architecture=row.get('architecture') or row.get('Pfam_architecture',''),
                 stage1_family_hypothesis=row.get('preaudit_family') or row.get('family',''))
         possible=FINAL_COLUMNS
-    else:possible=list(dict.fromkeys(key for row in records for key in row))
+    else:
+        records=rows
+        possible=list(dict.fromkeys(key for row in records for key in row))
     fields=[];removed={}
     for key in possible:
         if re.sub('[^a-z]','',key.lower()).startswith('mulocdeep') or key in UNUSED:

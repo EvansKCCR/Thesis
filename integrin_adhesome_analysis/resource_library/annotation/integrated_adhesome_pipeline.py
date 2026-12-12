@@ -354,12 +354,12 @@ def collapse_rows(rows):
     return sorted(resolved,key=unique_key)
 
 
-def classify_rows(rows,rules):
+def classify_rows(rows,rules,*,compact_trace=False):
     from stage2_evidence import annotation_context
-    with annotation_context(rules):return _classify_rows(rows,rules)
+    with annotation_context(rules):return _classify_rows(rows,rules,compact_trace=compact_trace)
 
 
-def _classify_rows(rows,rules):
+def _classify_rows(rows,rules,*,compact_trace=False):
     grouped=defaultdict(list);original=[]
     for index,raw in enumerate(rows,1):
         row=dict(raw,original_hypothesis_row=index,row_origin='original_stage1')
@@ -377,9 +377,10 @@ def _classify_rows(rows,rules):
                 raise ValueError('CDD hit JSON is incomplete (Excel cells are limited to 32767 characters); supply the full --supporting-data sidecar') from exc
             for hit in records:
                 structured[(hit.get('accession'),hit.get('short_name'),str(hit.get('start')),str(hit.get('end')))]=hit
+        structured_json = json.dumps(list(structured.values()),sort_keys=True) if structured else None
         for row in group:
             row['NCBI_CDD_architecture']=cdd
-            if structured:row['NCBI_CDD_hits']=json.dumps(list(structured.values()),sort_keys=True)
+            if structured_json is not None:row['NCBI_CDD_hits']=structured_json
         existing={general_family(value(row,'family'),rules['families']) for row in group}
         from stage2_evidence import candidate_hypotheses
         recovered.extend(candidate_hypotheses(group[0],existing,rules,domains))
@@ -388,9 +389,23 @@ def _classify_rows(rows,rules):
             probe=dict(group[0],family=family,assigned_family='',row_origin='stage2_recovery',
                 discovery_rule='recovered_'+family+'_complete_architecture',recovered_from_families='; '.join(sorted({value(r,'family') for r in group})))
             if architecture(probe,family,rules)['score']==4:recovered.append(probe)
-    audited=[audit_record(row,rules) for row in original+recovered]
+    cohort=set(grouped)
+    grouped.clear()
+    original.extend(recovered)
+    recovered.clear()
+    # The workbook exports only reached or diagnostically matched rule traces.
+    # Compact after scoring, while each protein's full decision trace is available.
+    for index, row in enumerate(original):
+        audited_row = audit_record(row,rules)
+        if compact_trace:
+            audited_row['_rule_gate_trace'] = [trace for trace in audited_row['_rule_gate_trace']
+                                               if trace.get('reached') or trace.get('diagnostic_cdd_matched')]
+        original[index] = audited_row
+        if compact_trace and (index+1) % 5000 == 0:
+            print(f'Classified {index+1:,}/{len(original):,} hypotheses including recoveries', flush=True)
+    audited=original
     resolved=collapse_rows(audited)
-    if {unique_key(r) for r in resolved}!=set(grouped):raise ValueError('Stage 2 changed the stage 1 protein pool')
+    if {unique_key(r) for r in resolved}!=cohort:raise ValueError('Stage 2 changed the stage 1 protein pool')
     from control_exclusion import apply as exclude_controls
     resolved,excluded=exclude_controls(resolved)
     exclusions={unique_key(row):row for row in excluded}
@@ -399,7 +414,7 @@ def _classify_rows(rows,rules):
         if match:
             for key in ('stage2_excluded','exclusion_gate','exclusion_gates','control_class','control_accession','exclusion_reason','excluded_putative_family','excluded_protein_name'):
                 row[key]=match[key]
-    if {unique_key(row) for row in resolved}|set(exclusions)!=set(grouped):raise ValueError('Retained and excluded protein accounting is incomplete')
+    if {unique_key(row) for row in resolved}|set(exclusions)!=cohort:raise ValueError('Retained and excluded protein accounting is incomplete')
     from identity_probability import annotate as calibrate_probabilities
     calibrate_probabilities(resolved,family_rules_sha256=rules.get('_sha256'),orthogroup_context_weight=rules.get('_orthogroup_context_weight'))
     return audited,resolved
@@ -425,9 +440,11 @@ def _run_xlsx(source,dest,sheet_name,rules,supporting=None):
     cdd_by_id=defaultdict(dict)
     for hit in supporting.get('tables',{}).get('NCBI_CDD_selected_hits',[]):
         cdd_by_id[hit['sequence_id']][(hit.get('accession'),hit.get('short_name'),str(hit['start']),str(hit['end']))]=hit
+    selected_hits={pid:list(hits.values()) for pid,hits in cdd_by_id.items()}
     for row in rows:
-        if row['protein_id'] in cdd_by_id:row['NCBI_CDD_hits']=list(cdd_by_id[row['protein_id']].values())
-    audited,resolved=classify_rows(rows,rules)
+        if row['protein_id'] in selected_hits:row['NCBI_CDD_hits']=selected_hits[row['protein_id']]
+    print(f'Classifying {len(rows):,} audit hypotheses', flush=True)
+    audited,resolved=classify_rows(rows,rules,compact_trace=True)
     from phylogenetic_identity import apply as phylogenetic_resolution
     phylogenetic_status=phylogenetic_resolution(resolved,rules.get('_phylogenetic_identity_evidence'),
         rules.get('_phylogenetic_identity_resolution',False))
@@ -508,11 +525,15 @@ def _run_xlsx(source,dest,sheet_name,rules,supporting=None):
     metrics.append(('Orthogroup context policy',json.dumps(context_configuration(rules.get('_orthogroup_context_weight')),sort_keys=True)))
     if supporting.get('motif_annotation_index'):
         metrics.append(('Context motif file index',supporting['motif_annotation_index']))
+    all_cdd = supporting.get('evidence_files',{}).get('NCBI_CDD_all_hits')
+    if all_cdd:
+        metrics.append(('Full CDD hit table',all_cdd['path']))
     metrics.extend(('Benchmark '+key,value) for key,value in supporting.get('benchmark',{}).items() if not isinstance(value,(dict,list)))
     metrics.extend(('Identity calibration '+key,json.dumps(item,sort_keys=True) if isinstance(item,(dict,list)) else item) for key,item in calibration.items())
     tables['Pipeline_summary']=[dict(Metric=key,Value=item) for key,item in metrics]
     from audit_report import prepare_sheet
-    cleanup={};book=Workbook();book.remove(book.active)
+    print(f'Writing audit workbook: {dest}', flush=True)
+    cleanup={};book=Workbook(write_only=True)
     for spec in schema(2):
         records,fields,removed=prepare_sheet(spec['name'],tables.get(spec['name'],[]))
         cleanup[spec['name']]=removed
@@ -567,7 +588,10 @@ def main():
     from evaluate_family_expansion import validate_pair
     validate_pair(rules,json.loads(_layout_resource(args.identity_rules).read_text()))
     rules['_audit_policy']=json.loads(_layout_resource(args.policy).read_text());rules['_policy_sha256']=checksum(args.policy)
-    support=json.loads(_layout_resource(args.supporting_data).read_text()) if args.supporting_data else None
+    support=None
+    if args.supporting_data:
+        with _layout_resource(args.supporting_data).open(encoding='utf-8') as handle:
+            support=json.load(handle)
     print(json.dumps(run_xlsx(args.input,args.output,args.sheet,rules,support,args.identity_rules),indent=2))
 
 

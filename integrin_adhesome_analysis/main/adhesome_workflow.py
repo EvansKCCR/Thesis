@@ -1272,6 +1272,10 @@ def audit(args):
     if stage2_profile not in stage2_configuration()['profiles']:raise ValueError('Unknown Stage 2 profile')
     selected_rules,selected_identity=audit_configuration(coverage)
     annotation,branch=resolve_artifact(args.annotation,'annotation',getattr(args,'branch',None))
+    out=_layout_resource(args.out).resolve()
+    if out.exists():
+        raise ValueError(f'Audit output already exists: {out}. Choose a new --out directory.')
+    progress(f'Checking annotation checkpoint: {annotation}')
     ann=verify(annotation,'annotation')
     branch=branch or getattr(args,'branch',None)
     orthology_dir=resolve_artifact(args.orthology,'orthology',branch)[0] if getattr(args,'orthology',None) else None
@@ -1302,12 +1306,13 @@ def audit(args):
             if expected is None:continue
             if digest(table)!=expected:raise ValueError('Stage 1 source table changed: '+str(table))
             source_tables[str(_layout_resource(table).resolve())]=expected
-            for index,source_row in enumerate(read(table,','),2):
-                pid=source_row['protein_id'];key=(sp,pid,source_row['family'])
-                if (sp,pid) not in allowed or key in seen:continue
-                seen.add(key)
-                rows.append(dict(source_row,Specie=sp,sequence_sha256=sequence_hashes[pid],
-                    Stage1_source_table=str(table),Stage1_source_row=index,motif_family=source_row['family']))
+            with table.open(encoding='utf-8-sig',newline='') as handle:
+                for index,source_row in enumerate(csv.DictReader(handle),2):
+                    pid=source_row['protein_id'];key=(sp,pid,source_row['family'])
+                    if (sp,pid) not in allowed or key in seen:continue
+                    seen.add(key)
+                    rows.append(dict(source_row,Specie=sp,sequence_sha256=sequence_hashes[pid],
+                        Stage1_source_table=str(table),Stage1_source_row=index,motif_family=source_row['family']))
     if orthology_dir is None:
         benchmark_sha=None
         benchmark_fields=dict(Orthology_benchmark_status='not_run_no_orthology',Orthology_benchmark_scope='',
@@ -1321,10 +1326,11 @@ def audit(args):
             benchmark_folder=next((p for p in (_layout_resource(orthology_dir/'benchmark'),_layout_resource(orthology_dir.parent/'benchmark')) if (_layout_resource(p/'summary.json')).exists()),_layout_resource(orthology_dir/'benchmark'))
         benchmark_fields,benchmark_sha=benchmark_evidence(benchmark_folder,orthology_dir,ort,panel)
     from audit_join import join
+    progress(f'Joining motif and selected CDD evidence for {len(rows):,} hypotheses')
     rows,support=join(annotation,handoff,panel,orthology_dir,rows,benchmark_fields)
     if {(r.get('Specie') or r['protein_id'].split('__',1)[0],r['protein_id']) for r in rows}!=allowed:
         raise ValueError('Stage 2 evidence join changed the stage 1 protein pool')
-    out=_layout_resource(args.out).resolve();out.mkdir(parents=True,exist_ok=False)
+    out.mkdir(parents=True,exist_ok=False)
     configuration=_layout_resource(out/'configuration');configuration.mkdir()
     dump(_layout_resource(configuration/'orthogroup_context.json'),context_configuration(context_weight))
     shutil.copyfile(stage2_config,_layout_resource(configuration/'stage2_evidence_rules.json'))
@@ -1332,15 +1338,25 @@ def audit(args):
     shutil.copyfile(selected_rules,rules);shutil.copyfile(selected_identity,identities)
     print(f"Audit family coverage: {coverage} ({len(json.loads(_layout_resource(rules).read_text())['families'])} family configurations; "
           f"{len(json.loads(_layout_resource(identities).read_text())['rules'])} identity rules).",flush=True)
+    progress(f'Writing audit inputs for {len(rows):,} hypotheses: {out}')
     write(_layout_resource(out/'joined_evidence.tsv'),rows)
-    dump(_layout_resource(out/'supporting_data.json'),support)
+    raw_cdd = support.get('evidence_files',{}).get('NCBI_CDD_all_hits')
+    if raw_cdd is not None:
+        raw_cdd['sha256'] = ann['files'].get('motifs/CDD_hits.tsv', ann['files'].get('motifs\\CDD_hits.tsv'))
+    with _layout_resource(out/'supporting_data.json').open('w', encoding='utf-8') as handle:
+        json.dump(support, handle, indent=2)
+        handle.write('\n')
     dump(_layout_resource(out/'stage1_join_provenance.json'),dict(handoff_hypotheses=original_count,retained_hypotheses=len(rows),
         selected_species_proteins=len(allowed),source_tables=source_tables,protein_pool_preserved=True))
     from openpyxl import Workbook
-    book=Workbook();sheet=book.active;sheet.title='candidates'
+    from classification_contract import EXCEL_ROW_LIMIT
+    if len(rows) + 1 > EXCEL_ROW_LIMIT:
+        raise ValueError(f'Audit hypotheses exceed the Excel row limit. See {out}/joined_evidence.tsv.')
+    book=Workbook(write_only=True);sheet=book.create_sheet('candidates')
     fields=list(dict.fromkeys(key for row in rows for key in row if key!='NCBI_CDD_hits'));sheet.append(fields)
     for row in rows:sheet.append([row.get(key) for key in fields])
     book.save(_layout_resource(out/'audit_input.xlsx'))
+    del rows, support
     audit_command=[sys.executable,AUDIT,_layout_resource(out/'audit_input.xlsx'),_layout_resource(out/'Stage_2_output.xlsx'),'--rules',rules,
              '--identity-rules',identities,'--supporting-data',_layout_resource(out/'supporting_data.json')]
     if context_weight is not None:audit_command+=['--orthogroup-context-weight',context_weight]

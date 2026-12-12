@@ -15,6 +15,7 @@ from pathlib import Path
 import json
 
 ROOT=_LAYOUT_BUNDLE_ROOT
+EXCEL_ROW_LIMIT = 1_048_576
 
 
 def general_family(name,families):
@@ -68,15 +69,16 @@ def write_sheet(book,stage,name,rows,reference_species=None,target_species=None,
     """Production Python export follows the uploaded tabular templates."""
     from openpyxl.styles import Font,PatternFill,Alignment
     from openpyxl.utils import get_column_letter
+    from openpyxl.cell import WriteOnlyCell
+    if len(rows) + 1 > EXCEL_ROW_LIMIT:
+        raise ValueError(f'{name} exceeds the Excel limit of {EXCEL_ROW_LIMIT:,} rows including the header')
     sheet=book.create_sheet(name)
     columns=fields or fields_for(stage,name,rows,reference_species,target_species)
     if not columns:columns=['protein_id','evidence_status']
-    sheet.append(columns)
-    for row in rows:sheet.append([row.get(key) for key in columns])
     spec=next((x for x in schema(stage) if x['name']==name),{})
-    for cell in sheet[1]:
-        cell.font=Font(name='Arial',size=10,bold=True,color='FFFFFF')
-        cell.fill=PatternFill('solid',fgColor='1F4E78');cell.alignment=Alignment(wrap_text=True,vertical='center')
+    font=Font(name='Arial',size=10,bold=True,color='FFFFFF')
+    fill=PatternFill('solid',fgColor='1F4E78')
+    alignment=Alignment(wrap_text=True,vertical='center')
     for i,key in enumerate(columns,1):
         col=get_column_letter(i)
         width=spec.get('widths',{}).get(col,35 if any(x in key.lower() for x in ('architecture','rationale','hypotheses','details')) else 22)
@@ -86,7 +88,20 @@ def write_sheet(book,stage,name,rows,reference_species=None,target_species=None,
         sheet.column_dimensions[col].width=width
     sheet.row_dimensions[1].height=max(spec.get('header_height') or 45,75 if any(len(key)>60 for key in columns) else 45)
     sheet.freeze_panes='C2' if len(columns)>2 else 'A2'
-    sheet.auto_filter.ref=sheet.dimensions;sheet.sheet_view.showGridLines=False
+    sheet.auto_filter.ref=f'A1:{get_column_letter(len(columns))}{len(rows)+1}'
+    sheet.sheet_view.showGridLines=False
+    if book.write_only:
+        headers=[]
+        for column in columns:
+            cell=WriteOnlyCell(sheet,value=column)
+            cell.font=font;cell.fill=fill;cell.alignment=alignment
+            headers.append(cell)
+        sheet.append(headers)
+    else:
+        sheet.append(columns)
+        for cell in sheet[1]:
+            cell.font=font;cell.fill=fill;cell.alignment=alignment
+    for row in rows:sheet.append([row.get(key) for key in columns])
     return sheet
 
 
