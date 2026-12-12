@@ -12,6 +12,8 @@ from pipeline_paths import (activate as _layout_activate, resource_path as _layo
                             default_thread_count as _default_thread_count,
                             warn_slow_wsl_mounts as _warn_slow_wsl_mounts)
 _layout_activate()
+from resource_library.orthology_phylogeny.scripts.orthology_core_assignment import read_group_table
+from resource_library.orthology_phylogeny.scripts.tool_versions import orthofinder_log_error, require_orthofinder, version_number
 
 import argparse
 import csv
@@ -267,17 +269,23 @@ def run(args):
     print('Command:', cmd)
     if args.dry_run:
         return 0
+    tool_version = require_orthofinder()
     help_result = subprocess.run(['orthofinder','-h'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if help_result.returncode:
         raise ValueError('OrthoFinder help/version check failed: '+help_result.stdout)
     logdir = qc/args.name
     logdir.mkdir(exist_ok=False)
     (_layout_resource(logdir/'orthofinder_help.txt')).write_text(help_result.stdout)
-    (_layout_resource(logdir/'run.json')).write_text(json.dumps({'command':cmd,'preparation':manifest},indent=2))
-    with (_layout_resource(logdir/'orthofinder.log')).open('w') as log:
+    (_layout_resource(logdir/'run.json')).write_text(json.dumps({'command':cmd,'preparation':manifest,'tool_version':tool_version},indent=2))
+    logfile = _layout_resource(logdir/'orthofinder.log')
+    with logfile.open('w') as log:
         result = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT)
-    (_layout_resource(logdir/'exit_code.txt')).write_text(str(result.returncode)+'\n')
-    return result.returncode
+    error = orthofinder_log_error(logfile) if result.returncode == 0 else None
+    status = result.returncode or int(bool(error))
+    (_layout_resource(logdir/'exit_code.txt')).write_text(str(status)+'\n')
+    if error:
+        raise ValueError(f'OrthoFinder reported an error despite exit status 0: {error}; inspect {logfile}')
+    return status
 
 
 def members(value):
@@ -291,42 +299,23 @@ def resolve_group_table(result, requested):
     if _layout_resource(traditional).exists():
         return traditional
     log = _layout_resource(result/'Log.txt')
-    version = re.search(r'OrthoFinder version (\d+)\.(\d+)', _layout_resource(log).read_text() if _layout_resource(log).exists() else '')
+    if log.is_file():
+        with log.open(encoding='utf-8', errors='replace') as stream:
+            release = version_number(stream.read(8192), 'OrthoFinder')
+        if release and tuple(map(int, release.split('.')[:2])) < (3, 1):
+            raise ValueError(f'OrthoFinder {release} requires a root HOG N0.tsv for candidate extraction')
     modern = _layout_resource(result/'Orthogroups/Orthogroups.tsv')
-    if version and tuple(map(int, version.groups())) >= (3, 1) and _layout_resource(modern).exists():
+    if _layout_resource(modern).is_file():
         return modern
     native = _layout_resource(result/'Orthogroups/Orthogroups.txt')
-    if version and tuple(map(int, version.groups())) >= (3, 1) and _layout_resource(native).exists():
+    if _layout_resource(native).is_file():
         return native
-    raise ValueError('No root HOG/orthogroup table found. Expected N0.tsv or an OrthoFinder >=3.1 orthogroup output.')
+    raise ValueError('No root HOG/orthogroup table found. Expected N0.tsv, Orthogroups.tsv or Orthogroups.txt.')
 
 
 def read_native_orthogroups(path, species):
-    """Adapt OrthoFinder's OG: member-list output to the TSV rows used by extraction."""
-    observed = set()
-    rows = []
-    with _layout_resource(path).open(encoding='utf-8-sig') as stream:
-        for line_number, line in enumerate(stream, 1):
-            line = line.strip()
-            if not line:
-                continue
-            group, separator, values = line.partition(':')
-            members_in_group = values.split()
-            if not separator or not group.strip().startswith('OG') or not members_in_group:
-                raise ValueError(f'Malformed OrthoFinder orthogroup line {line_number}: {path}')
-            row = {'OG': group.strip()}
-            grouped = defaultdict(list)
-            for protein in members_in_group:
-                matches = [code for code in species if protein.startswith(code+'__')]
-                if len(matches) != 1:
-                    raise ValueError(f'Cannot map OrthoFinder member {protein!r} to one configured species in {path}')
-                grouped[matches[0]].append(protein)
-                observed.add(matches[0])
-            row.update({code:', '.join(grouped.get(code,[])) for code in species})
-            rows.append(row)
-    if not rows:
-        raise ValueError(f'No orthogroups found in {path}')
-    return ['OG', *[code for code in species if code in observed]], rows
+    fields, rows = read_group_table(_layout_resource(path), set(species))
+    return ['OG', *[code for code in species if code in fields]], rows
 
 
 def pairwise_tables(file):

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "resource": "architecture_positive_control_reference.tsv and the 169 positive-control profiles added to protein_family_architecture.tsv",
+  "record_count": 235,
+  "curation_status": "manually curated and reviewed by the user",
+  "source_resource": "The Adhesome: A Focal Adhesion Network",
+  "source_url": "https://adhesome.org/index.html",
+  "publication": "The integrin adhesome network at a glance",
+  "publication_doi": "10.1242/jcs.192054",
+  "publication_url": "https://doi.org/10.1242/jcs.192054",
+  "publication_scope": "Literature-curated adhesome components and associated network context",
+  "architecture_use": "Reviewed architecture-match context and family-profile evidence; unique, family-specific architecture may support a family call with a confidence tier. Shared or generic architectures do not imply a specific family.",
+  "limits": [
+    "This source is not an experimental validation of the inferred Schistosoma protein.",
+    "Generic domain matches do not independently establish a specific family."
+  ]
+}

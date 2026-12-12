@@ -232,12 +232,10 @@ def orthology_score(row,policy,family=None,context_weight=None):
 
 
 def motif_score(row):
+    from site_context import POLICY_VERSION
+    if value(row,'MotifPrediction_context_policy_version')!=POLICY_VERSION:return 0
     if num(value(row,'MotifPrediction_context_supported_count'))>0:return 2
-    tiers=value(row,'MotifPrediction_candidate_tiers','motif_candidate_tiers').lower()
-    if 'context_supported' in tiers and 'context_conflict' not in tiers:return 2
-    if num(value(row,'MotifPrediction_sequence_only_count'))>0:return 1
-    if 'sequence_only' in tiers:return 1
-    if 'context_conflict' not in tiers and num(value(row,'MotifPrediction_priority_site_count'))>0:return 1
+    if num(value(row,'MotifPrediction_context_compatible_count'))>0:return 1
     return 0
 
 
@@ -269,6 +267,9 @@ def unique_key(row,index=0):
 
 def audit_record(row,rules):
     policy=policy_for(rules);baseline=value(row,'family')
+    bearer=value(row,'MotifPrediction_bearer_family')
+    if bearer and general_family(bearer,rules['families']).casefold()!=general_family(baseline,rules['families']).casefold():
+        row={key:item for key,item in row.items() if not key.startswith('MotifPrediction_')}
     result=architecture(row,baseline,rules)
     context_weight=validate_weight(rules.get('_orthogroup_context_weight'))
     raw,orth,ref_count,weight,weight_status=orthology_score(row,policy,result['family'],context_weight)
@@ -505,6 +506,8 @@ def _run_xlsx(source,dest,sheet_name,rules,supporting=None):
         *[(f'Grade {grade}',counts[grade]) for grade in 'ABCD'],('Domain score maximum',4),('Orthology score maximum',3),('Motif score maximum',2),('Localization score maximum',1),
         ('Family/protein probability status',calibration['status'])]
     metrics.append(('Orthogroup context policy',json.dumps(context_configuration(rules.get('_orthogroup_context_weight')),sort_keys=True)))
+    if supporting.get('motif_annotation_index'):
+        metrics.append(('Context motif file index',supporting['motif_annotation_index']))
     metrics.extend(('Benchmark '+key,value) for key,value in supporting.get('benchmark',{}).items() if not isinstance(value,(dict,list)))
     metrics.extend(('Identity calibration '+key,json.dumps(item,sort_keys=True) if isinstance(item,(dict,list)) else item) for key,item in calibration.items())
     tables['Pipeline_summary']=[dict(Metric=key,Value=item) for key,item in metrics]

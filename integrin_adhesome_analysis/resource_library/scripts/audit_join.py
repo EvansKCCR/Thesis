@@ -17,6 +17,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 import re
+from site_context import POLICY_VERSION as MOTIF_CONTEXT_VERSION
 
 
 def read(path):
@@ -82,30 +83,20 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
     cdd_by_id=defaultdict(dict)
     for item in cdds:
         cdd_by_id[item['sequence_id']][(item['accession'],item['start'],item['end'])]=item
-    snapshot=read(_layout_resource(motifs/'current_motif_rules.tsv'))
-    ids={r['rule_id'] for r in snapshot}
-    if not ids:
-        library=_layout_resource(Path(__file__).resolve().parents[1]/'motif_annotation/Motif_library/adhesion_core.json')
-        ids={r['rule_id'] for r in json.loads(_layout_resource(library).read_text())['rules']}
-    supplied=read(_layout_resource(motifs/'site_evidence.tsv'))
-    evidence=defaultdict(list)
-    for item in supplied:evidence[item['sequence_id'],item['motif_id']].append(item)
-    family_index=motifs/'adhesion_motif_annotations_by_family/index.tsv'
-    sharded=family_index.is_file()
-    annotations=iter_motif_annotations(motifs)
     sites=defaultdict(dict);ignored=defaultdict(int)
-    priority={'context_conflict':3,'context_supported_candidate':2,'sequence_only_candidate':1}
-    updated_annotations=[]
-    for raw in annotations:
-        item=dict(raw);pid=item['sequence_id'];mid=item['motif_id']
-        if mid not in ids:ignored[pid]+=1;continue
-        matching=[r for r in evidence[pid,mid] if int(r['start'])<=int(item['start'])<=int(item['end'])<=int(r['end']) and r.get('source') and r.get('criterion')]
-        old=item.get('candidate_tier','sequence_only_candidate')
-        tier='context_conflict' if old=='context_conflict' or any(r['status']=='contradicted' for r in matching) else 'context_supported_candidate' if 'context_supported' in old or any(r['status']=='supported' for r in matching) else 'sequence_only_candidate'
-        item.update(reported_candidate_tier=old,candidate_tier=tier)
-        if not sharded:updated_annotations.append(item)
-        key=(mid,item['start'],item['end'],item.get('peptide',''))
-        if key not in sites[pid] or priority[tier]>priority[sites[pid][key]['candidate_tier']]:sites[pid][key]=item
+    priority={'context_supported_candidate':2,'context_compatible_candidate':1}
+    for item in iter_motif_annotations(motifs):
+        pid=item['sequence_id']
+        tier=item.get('candidate_tier')
+        if (item.get('context_policy_version')!=MOTIF_CONTEXT_VERSION
+                or item.get('context_filter_status')!='context_compatible' or tier not in priority
+                or item.get('scan_scope')!='adhesion_associated'):
+            ignored[pid]+=1
+            continue
+        bucket=sites[pid,item['family'].strip().casefold()]
+        key=item.get('site_group_id') or (item['motif_id'],item['start'],item['end'],item['peptide'])
+        if key not in bucket or priority[tier]>priority[bucket[key]['candidate_tier']]:
+            bucket[key]=item
     joined=[];topology=[]
     for original in rows:
         row=dict(original);pid=row['protein_id'];rep=reports.get(pid,{})
@@ -136,16 +127,23 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
         row['Orthology_reference_support']='; '.join(reference_present)
         row['Orthology_interpretation']=('Reference-species representation in the sampled HOG panel; benchmark weight applies to orthology score only'
             if orthology is not None else 'Orthology not run; this preliminary audit uses available non-orthology evidence')
-        ss=list(sites[pid].values());tiers={r['candidate_tier'] for r in ss}
-        row.update(MotifPrediction_raw_match_count=len(ss),MotifPrediction_distinct_site_count=len({(r['start'],r['end'],r.get('peptide','')) for r in ss}),
+        family=(row.get('motif_family') or row.get('family') or '').strip().casefold()
+        ss=sorted(sites[pid,family].values(),key=lambda r:(int(r['start']),int(r['end']),r['motif_id']))
+        motif_sites=[r for r in ss if r.get('annotation_origin')=='canonical' or
+                     any(kind.startswith('CONTEXT_SLIM') for kind in r.get('feature_types','').split(';'))]
+        tiers={r['candidate_tier'] for r in motif_sites}
+        row.update(MotifPrediction_bearer_family=row.get('family') or row.get('motif_family') or '',
+            MotifPrediction_context_policy_version=MOTIF_CONTEXT_VERSION,
+            MotifPrediction_raw_match_count=len(ss),MotifPrediction_distinct_site_count=len({(r['start'],r['end'],r.get('peptide','')) for r in ss}),
             MotifPrediction_library_ids='; '.join(sorted({r['motif_id'] for r in ss})),MotifPrediction_candidate_tiers=';'.join(sorted(tiers)),
-            MotifPrediction_context_supported_count=sum(r['candidate_tier']=='context_supported_candidate' for r in ss),
-            MotifPrediction_context_conflict_count=sum(r['candidate_tier']=='context_conflict' for r in ss),
-            MotifPrediction_sequence_only_count=sum(r['candidate_tier']=='sequence_only_candidate' for r in ss),
-            MotifPrediction_priority_site_count=sum(r['candidate_tier']!='context_conflict' for r in ss),
-            MotifPrediction_review_only_count=sum(r['candidate_tier']=='context_conflict' for r in ss),
+            MotifPrediction_context_supported_count=sum(r['candidate_tier']=='context_supported_candidate' for r in motif_sites),
+            MotifPrediction_context_compatible_count=sum(r['candidate_tier']=='context_compatible_candidate' for r in motif_sites),
+            MotifPrediction_context_conflict_count=0,MotifPrediction_sequence_only_count=0,
+            MotifPrediction_priority_site_count=len(motif_sites),MotifPrediction_review_only_count=0,
+            MotifPrediction_evolutionary_site_count=sum(bool(r.get('variant_ids')) for r in ss),
+            MotifPrediction_evolutionary_region_count=len(ss)-len(motif_sites),
             MotifPrediction_ignored_superseded_count=ignored[pid],
-            MotifPrediction_priority_sites='; '.join(f"{r['motif_id']}:{r['start']}-{r['end']}" for r in ss[:20])+(' (additional sites in Motif_annotations)' if len(ss)>20 else ''),
+            MotifPrediction_priority_sites='; '.join(f"{r['motif_id']}:{r['start']}-{r['end']}" for r in motif_sites[:20]),
             MotifPrediction_context_summary='; '.join(sorted({r.get('site_evidence','') for r in ss}-{''})))
         ctx=context.get(pid,{});ext=external.get(pid,{})
         row['DeepLoc_2.1']=ext.get('DeepLoc_2_1') or ctx.get('deeploc_localizations','')
@@ -165,7 +163,9 @@ def join(annotation,handoff,panel,orthology,rows,benchmark):
     topology=list({r['protein_id']:r for r in topology}.values())
     direct_orthologues=(read(_layout_resource(orthology/'candidates/direct_orthologues.tsv'))
                         if orthology is not None else [])
-    support=dict(reference_species=references,target_species=targets,benchmark=benchmark,tables=dict(
-        **({'Motif_annotation_files':[dict(r,directory=str(family_index.parent.resolve())) for r in read(family_index)]} if sharded else {'Motif_annotations':updated_annotations}),Orthology_candidate_report=report,Orthology_HOGs=hogs,
+    motif_index=motifs/'adhesion_motif_annotations_by_family/index.tsv'
+    support=dict(reference_species=references,target_species=targets,benchmark=benchmark,
+        motif_annotation_index=str(motif_index.resolve()) if motif_index.is_file() else '',tables=dict(
+        Orthology_candidate_report=report,Orthology_HOGs=hogs,
         Direct_orthologues=direct_orthologues,NCBI_CDD_selected_hits=cdds,NCBI_CDD_all_hits=read(_layout_resource(motifs/'CDD_hits.tsv')) if (_layout_resource(motifs/'CDD_hits.tsv')).is_file() else cdds,Topology_predictions=topology))
     return joined,support

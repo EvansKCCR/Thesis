@@ -15,6 +15,9 @@ def verify(out, baseline=None):
     contexts=json.loads((out/'context.json').read_text())
     with (out/'cytoscape_edges.tsv').open(encoding='utf-8',newline='') as f:
         edges=list(csv.DictReader(f,delimiter='\t'))
+    with (out/'cytoscape_nodes.tsv').open(encoding='utf-8',newline='') as f:
+        nodes=list(csv.DictReader(f,delimiter='\t'))
+    ids={r['protein_id'] for r in nodes}
     wanted=set(seq); source_matches=defaultdict(set)
     for source in sorted({p for m in mapping for p in m['source_fasta'].split(';') if p}):
         for ident,sequence in fasta(source):
@@ -29,7 +32,9 @@ def verify(out, baseline=None):
             1<=d['start']<=d['end']<=len(seq[i]) for i,c in contexts.items() for d in c['domains']),
         'failed_context_not_promoted':all(r['confidence']=='Unsupported' for r in observations if r.get('context_status')=='contradicted'),
         'edge_contradictions_not_promoted':all(r['confidence']=='Unsupported' for r in edges if 'fail' in json.loads(r['checks']).values()),
-        'all_edge_endpoints_in_atlas_mapping':all(r[k] in {m['protein_id'] for m in mapping} for r in edges for k in ('source','target')),
+        'all_edge_endpoints_in_atlas_mapping':all(r[k] in ids for r in edges for k in ('source','target')),
+        'nonprotein_nodes_have_no_protein_sequence_or_score':all(r['protein_id'] not in seq and not r.get('observed_component_score')
+            for r in nodes if r.get('node_type') not in ('protein',None)),
         'edge_evidence_scope_explicit':all(r['interpretation']=='deterministic_sequence_context_evidence' for r in edges),
         'successful_topology_exported_as_support':all(r['detection']=='topology_support' for r in observations if r['checks'].get('single_tm_cytoplasmic_tail')=='pass'),
         'evaluated_no_match_not_labelled_unevaluated':all(r['confidence']=='No qualifying match' for r in observations if r.get('evaluation_status')=='no_qualifying_match'),
@@ -53,6 +58,40 @@ def verify(out, baseline=None):
             alignment_rescues_are_traceable_proposals=all(not proposal['scoring_eligible'] and proposal['anchor']['source'] and
                 proposal['pattern_bearing_members'] and seq[r['protein_id']][proposal['start_aa']-1:proposal['end_aa']]==proposal['residues']
                 for r in evolution for proposal in r['alignment_rescue_proposals']))
+    scoring_qc_path=out/'scan_qc.json'
+    if scoring_qc_path.is_file():
+        scoring=json.loads((out/'evolutionary_scores.json').read_text())
+        blueprint=json.loads(scoring_qc_path.read_text())['scoring_version']=='motif-evo-2.0'
+        hits_by_unit=defaultdict(list)
+        for hit in scoring['hits']:hits_by_unit[hit['evidence_unit']].append(hit)
+        with (out/'edge_variant_evidence.tsv').open(encoding='utf-8',newline='') as f:
+            scored_edges=list(csv.DictReader(f,delimiter='\t'))
+        checks.update(
+            evolutionary_score_bounds_and_context=all(0<=(h['network_score'] or 0)<=h['deterministic_variant_score']<=1 and
+                (h['network_eligible'] or h['network_score']==(None if blueprint else 0)) and
+                (h['decision']!='CONTEXT_CONFLICT' or not h['network_eligible']) for h in scoring['hits']),
+            evolutionary_alternatives_keep_sequence_and_provenance=all(
+                seq[h['protein_id']][h['start_aa']-1:h['end_aa']]==h['matched_sequence'] and h['provenance']['alternative_site'] and
+                (h['match_class']!='ALIGNMENT_SIMILARITY_CANDIDATE' or not h['network_eligible'])
+                for h in scoring['hits'] if not h.get('regex_observed',True)),
+            evolutionary_feature_scores_are_maxima=len(scoring['features'])==len({x['evidence_unit'] for x in scoring['features']}) and
+                all(f['feature_score']==max((h['deterministic_variant_score'] for h in hits_by_unit[f['evidence_unit']]),default=None)
+                    and f['network_score']==(None if f.get('external_rule_status')=='CONFLICT' and blueprint else
+                        max((h['network_score'] for h in hits_by_unit[f['evidence_unit']]
+                             if h['network_score'] is not None),default=None))
+                    for f in scoring['features']),
+            evolutionary_edge_claims_match_canonical={r['edge_id']:r['Claim_status'] for r in scored_edges}==
+                {r['edge_id']:r['Claim_status'] for r in edges},
+            evolutionary_edge_scores_require_two_supported_sides=all(
+                {x['side'] for x in json.loads(r['interface_evidence']) if x['status']=='SUPPORTED'}=={'A','B'} and
+                all(x['status']=='SUPPORTED' for x in json.loads(r['interface_evidence'])) and
+                bool(json.loads(r['variant_evidence_units'])) for r in scored_edges if r['deterministic_interface_score']))
+        if blueprint:
+            checks['blueprint_pair_resolution_requires_review_without_score_changes']=all(
+                not r['deterministic_interface_score'] and
+                (r['evidence_readiness']!='PAIR_CONTEXT_SUPPORTED' or
+                 r['pair_context_status']=='SUPPORTED' and json.loads(r['pair_context_evidence']).get('evidence_reference'))
+                for r in scored_edges)
     if not all(checks.values()):raise ValueError('Export verification failed: '+str([k for k,v in checks.items() if not v]))
     templates=defaultdict(list)
     for edge in edges:templates[edge['template']].append(edge)
@@ -89,6 +128,16 @@ def verify(out, baseline=None):
             'Evolutionary evidence is additive review evidence. Canonical node/edge scores and protein identities are unchanged.',
             'Missing alignments are not evaluated. Pattern agreement in a supplied subgroup is not evidence of ancestral state, duplication timing or physical binding.',
             'See families/*/evolutionary_motifs.tsv for positions, aliases, subgroup evidence and provenance.']
+    if summary.get('evolutionary_scoring'):
+        overlay=summary['evolutionary_scoring'];report['evolutionary_scoring']=overlay
+        report['atlas_claim_declaration']=summary['atlas_claim_declaration']
+        lines+=['','## Deterministic variant scores','',
+            f"{overlay['eligible_feature_units']} of {overlay['feature_evidence_units']} protein/rule units passed the motif context gates.",
+            (f"{overlay['edge_pair_context_supported']} pairs have explicit pair review and supported endpoint requirements."
+             if overlay['scoring_version']=='motif-evo-2.0' else
+             f"{overlay['edge_complete_context_support']} proposed pairs have complete endpoint support that includes a motif variant."),
+            f"Atlas claim labels: {overlay['claim_status_counts']}.",
+            summary['atlas_claim_declaration']]
     if baseline:
         baseline=Path(baseline)
         if dict(fasta(baseline/'candidates.faa'))!=seq:raise ValueError('Comparison requires the same candidate sequences')

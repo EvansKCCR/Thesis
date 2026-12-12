@@ -1,24 +1,22 @@
-# Candidate-specific functional motif evidence
+# Candidate-specific motif and evolutionary evidence
 
-This module was developed to interpret functional motifs in the context of each
-candidate protein. A sequence pattern becomes informative when its domain,
-sequence-region and compartment requirements are compatible with the proposed
-function. The outputs retain that supporting evidence and any unresolved criteria.
+Evaluate motif loci against a candidate's sequence region, domains and compartment. The network reports which observations support a proposed interaction and which criteria still need evidence.
 
-This independent workflow requires Python 3.10+ and the standard library. The bundled
-evolutionary atlas is now the default. Supply family FASTAs and existing DeepTMHMM 3line,
-DeepLoc CSV, SignalP text and NCBI Batch CD-Search hitdata. The module reuses those
-results without rerunning prediction tools. It assesses the atlas's proposed
-interactions; it does not establish physical interactions from motif matches alone.
+- [Run the workflow](#run-the-workflow)
+- [Interpret context and scores](#interpretation-and-scope)
+- [Find the outputs](#outputs)
+- [Review evolutionary evidence](#evolutionary-motif-context)
+
+Use Python 3.10 or later. Prepare family FASTAs and the matching DeepTMHMM, DeepLoc, SignalP and NCBI Batch CD-Search files. The [main workflow handoff guide](../integrin_adhesome_analysis/docs/WORKFLOW.md#return-external-evidence) lists the accepted external evidence filenames. This tool uses those existing predictions to evaluate the bundled evolutionary blueprint.
 
 ## Run the workflow
 
-From this directory:
+From `Thesis/candidate_motif_network`:
 
 ```bash
 python -B run.py \
-  --fasta-dir /path/to/target/handoff/families \
-  --context-dir /path/to/annotation_motifs_context/context \
+  --fasta-dir /path/to/family_fastas \
+  --context-dir /path/to/returned_context \
   --out /path/to/new/candidate_motif_evidence
 ```
 
@@ -76,8 +74,8 @@ requirements. In particular, talin force-exposed VBS, specific phosphorylated si
 kinase functional competence and complete complementary interfaces are not resolved
 by these inputs. The implementation does not execute AlphaFold alignments or infer
 regulatory state. `execution_summary.json` lists rules without automated screens.
-All 81 atlas rules are covered by the rule inventory, including rules with no current
-candidates. Version 1.2 retains the automated sequence/domain/region screens for 76.
+The rule inventory covers all 132 rules in the v2 blueprint. Each run reports which
+rules have automated screens and which need a reviewed site or interface.
 Five site-specific rules remain unavailable: TLN_CALPAIN_SITE, FAK_PY_SITE, MLC_REG,
 PIPK_TALIN_TAIL, SH2_PY_GENERIC. Each requires mapped sites or regulatory evidence
 that the supplied inputs do not contain. See `rule_coverage.tsv` for the exact reasons.
@@ -108,6 +106,10 @@ turn missing evidence into positive evidence. Existing outputs remain immutable.
 - `families/*/evolutionary_motifs.tsv`: variant aliases, unique loci, region checks,
   alignment support and divergent-site review proposals. No combined evolutionary TSV.
 - `evolutionary_observations.json` (internal checkpoint) and `evolutionary_summary.json`.
+- `families/*/variant_hits.tsv` and `candidate_variant_scores.tsv` record the individual
+  hit scores and the maximum score for each protein and parent rule.
+- `edge_variant_evidence.tsv` and `scan_qc.json` record complementary endpoint
+  evidence, source claim labels and the coverage of the evolutionary scoring.
 - `domain_catalytic_assessment.tsv`, `failed_context.tsv`, `observations.json`.
 - `cytoscape_nodes.tsv`, `cytoscape_edges.tsv`: source/target keys, mechanisms,
   endpoint rule evidence, contradictions, unverified requirements and literature.
@@ -146,11 +148,12 @@ the previous labels are used only for reporting and never affect evaluation.
 
 ## Evolutionary motif context
 
-The merged library contains 37 candidate patterns mapped to eight existing rules:
-34 supplied patterns and three exploratory consensuses. It retains the original
-81 rules, 36 interaction templates, 452 scan targets, 234 proposed pairs and 659
-endpoint requirements. See the [extension record](evolutionary_motif_integration_README.md)
-for resource provenance. Patterns in the library are hypotheses, not observations.
+The v2 library contains 118 candidate patterns across 22 parent rules. The
+blueprint includes 132 rules, 98 templates, 5,422 candidate scan targets, 1,673
+pairs, and 3,904 endpoint requirements. Its 3,086 protein nodes are eligible
+for sequence lookup. Its 56 nonprotein entities remain in the network.
+The node registry, prior feature ledger, and pair requirements are exported
+with their original metadata.
 
 The run order is prepare → context → canonical scan → evolutionary evaluation →
 network → export verification. `--stop-after scan` includes evolutionary evaluation.
@@ -162,12 +165,15 @@ proximal NPxY/F site cannot also satisfy the downstream distal-site rule.
 
 Folded FG-GAP/repeat signatures remain structural-region screens, not independent
 linear binding motifs. Alpha GFFxR requires a verified single TM followed by the
-cytosolic motif; its start must be within 20 residues of the TM end (configurable
-as `evolutionary_runtime.alpha_juxtamembrane_max_offset`). Beta-tail motifs require
-cytosolic placement and proximal/distal order. The beta cysteine pattern supports
-an EGF-region prescreen, not beta-I identity. DXSXT remains exploratory and cannot
-become scoring-eligible through these sequence checks. RGD requires extracellular
-placement and secretory evidence; complete ligand accessibility remains unresolved.
+cytosolic motif. Its start must be within 40 residues of the TM end under
+`deterministic_evolutionary_scoring.alpha_juxtamembrane_max_offset`. Distal beta-tail
+motifs require a cytosolic NPxY/F anchor upstream and a spacer of at most 70
+residues containing at least one S or T for contextual support. Unresolved
+distal spacing keeps the detected pattern available for review. The beta cysteine pattern supports
+an EGF-region prescreen. MIDAS, beta EGF cysteine, calcium-loop and broad beta TM
+junction hits need site-specific functional support to become eligible. Exploratory
+MIDAS patterns also require anchored alignment support. RGD requires extracellular
+placement and reviewed ligand accessibility.
 
 Outputs distinguish `NOT_EVALUATED` (sequence/role unavailable),
 `NO_QUALIFYING_MATCH` (regex search completed), `CONTRADICTED` (context failed) and
@@ -224,24 +230,75 @@ provenance; they do not become positive motif observations or alter scores. Miss
 topology/domain information remains unknown; a failed region check blocks a proposal.
 
 Optional `--evidence` records with `scope: "evolutionary"` can assess
-`family_architecture`, `structural_context` and `partner_interface`. They require
+`family_architecture`, `structural_context`, `partner_interface`, `functional_site`
+and `accessibility`. They require
 `id`, `rule_id`, `status`, `source` and `sequence_sha256` as above. Structural and
-interface reviews also require the exact exported `start_aa` and `end_aa` of the
-locus. Reviews cannot override computed contradictions. A locus becomes
+interface, functional-site and accessibility reviews also require the exact
+`start_aa` and `end_aa` of the hit. Reviews cannot override computed contradictions. A locus becomes
 `CONTEXT_AND_ALIGNMENT_SUPPORTED` only when all checks pass and anchored
-multi-species support exists; exploratory metal-site variants remain excluded.
+multi-species support exists. Exploratory metal-site variants have extra requirements
+under the v2 score.
 
-`scoring_eligible` describes eligibility for review, not an applied score increase.
-This integration preserves all canonical observations, node/edge confidence rules
-and weights. Node and edge tables link evolutionary locus IDs but retain
-`evolutionary_score_application: none_additive_review`. The execution report now
-summarizes this additional evidence separately. No experimental-availability
-warnings or automatic identity changes are introduced.
+### Deterministic scores and claim status
+
+Each hit is scored out of one using the policy weights for the regex (0.20), atlas
+role (0.15), region (0.20), architecture (0.20), topology (0.10) and anchored
+orthogroup agreement (0.15). The fixed-weight score reports observed support as
+a lower bound. The assessed component weight and assessed-normalized support
+show how much evidence was available and what fraction of it passed. The alignment component uses the fraction among
+assessable members from other species in the same anchored subgroup. An unresolved
+or failed gate leaves the hit's `network_score` blank. The raw compatibility
+score remains visible. The per-protein parent-rule score takes the maximum across
+hits. Alternative patterns and repeated matches never sum.
+
+For reviewed region intervals, add `--regions regions.tsv` with columns
+`protein_id`, `region_type`, `start_aa`, `end_aa`, `architecture_supported`,
+`topology_supported`, `functional_site_supported` and `accessibility_supported`.
+Coordinates are one-based and inclusive. Use `true`, `false` or an empty value for
+unknown. Each positive flag applies to a hit within the relevant interval.
+An optional `source` column identifies the evidence. Integrin tail junction
+reviews can include a `transmembrane` interval to establish its position relative
+to the tail. For independently reviewed endpoint rules, add
+`--rule-support rule_support.tsv` with `protein_id`, `rule_id`, `status` and an
+optional `source`. Supply both TSVs for the exact candidate sequences used by the run.
+
+`edge_variant_evidence.tsv` reports endpoint evidence and pair readiness. To
+resolve pair context, supply `--pair-support pair_support.tsv` with
+`Edge_ID`, `status` and `evidence_reference`. The applicable endpoint rules
+and the explicit review must both support the pair. Historical edge classes and
+numerical weights are carried through from the supplied atlas.
+An edge defaults to `EVIDENCE_BASED_HYPOTHESIS`. The exception requires an
+explicit species-specific status and citation on that individual edge.
+
+Use `--anchored-rescue reviewed_sites.tsv` for supplied alignment or structural
+alternatives. The input requires `protein_id`, `rule_id`, `start_aa`, `end_aa`,
+`matched_sequence`, `reference_id`, `reference_site`, `alignment_id`,
+`evidence_type`, and `rationale`. The script checks the exact sequence span.
+Set `evidence_type` to `ALIGNMENT_RESCUED` or `STRUCTURAL_ANALOGUE`.
+
+Use `--discover-aligned-alternatives` with supplied alignments to retain
+candidate sites mapped from a context-supported sequence hit. The sequences
+must match the inputs, share the curated role, and belong to the same subgroup
+when there are multiple copies per species. The hit table distinguishes these
+sites from regex hits and retains the aligned identity and chemistry support.
+These candidates remain pending functional review.
+
+For a single candidate FASTA or a motif scan without returned context, use
+`python -B evolutionary_motif_scanner.py --fasta /path/to/candidates.faa --output /path/to/new/output`.
+This entry point uses the same pipeline. Add `--context-dir` when returned files
+are available, and `--evolutionary-alignments` for a manifest of reviewed alignments.
+Use a fresh output directory when switching to v2.
 
 The JSON library, policy and TSV register are checked for matching variant IDs,
 patterns and parent rules. The bundled register is validated automatically with
 the default atlas; `--variant-register` provides this check for a custom atlas.
-Alignment manifests and their referenced files join the SHA-256 resume contract.
+Alignment manifests, their referenced files and the reviewed TSVs join the
+SHA-256 resume contract.
+
+Use `--alignments-dir` to inspect existing orthogroup FASTAs named with their
+`OG` identifier. Optional `--subgroups` takes a TSV with `protein_id` and
+`subgroup` columns. This route reports unanchored comparisons. A reviewed
+alignment manifest is required for alignment evidence to contribute to scores.
 
 The synthetic regression suite is retained in the internal development workspace.
 It is not included in the public release. Published outputs still include the

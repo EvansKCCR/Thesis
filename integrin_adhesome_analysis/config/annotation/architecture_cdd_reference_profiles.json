@@ -1,0 +1,678 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Coordinate-aware native CDD diagnostic support profiles distilled from the evolutionary candidate motif-network evidence table.",
+  "source": {
+    "path": "Test_workflow/motif_annotation_scan/candidate_motif_network/candidate_motif_evidence/domain_evidence.tsv",
+    "sha256": "71de480c0bd4bd45095796ea867fdd9e546229eea24a27687797d5ba271f66b2",
+    "mapping_path": "Test_workflow/motif_annotation_scan/candidate_motif_network/candidate_motif_evidence/candidate_mapping.tsv",
+    "mapping_sha256": "4074203437ae6d8ef218334c526acf7fcd47192df20659126bc01743e9e1491e",
+    "source_rows_scanned": 516871,
+    "supported_specific_hit_rows": 376
+  },
+  "selection_policy": {
+    "hit_type": "specific",
+    "native_cdd_accession_pattern": "^cd[0-9]+$",
+    "sequence_verified": true,
+    "valid_one_based_coordinates": true,
+    "minimum_independent_source_sequences": 2,
+    "specificity": "profile-specific signatures are secondary evidence; architecture profile remains mandatory for assignment",
+    "family_labels": "candidate_mapping.tsv family labels are retained as source labels, not treated as new experimental ground truth"
+  },
+  "profiles": {
+    "alpha_actinin_tandem_ch": {
+      "source_family_label": "Alpha-actinin family",
+      "source_supporting_sequences": 15,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_38000",
+        "Sbovis__SBOV2_53110",
+        "Sbovis__SBOV2_53120",
+        "Scura__SCUR1_29620",
+        "Scura__SCUR1_52420"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd21214",
+          "model": "CH_ACTN_rpt1",
+          "supporting_sequences": 15
+        },
+        {
+          "accession": "cd21216",
+          "model": "CH_ACTN_rpt2",
+          "supporting_sequences": 15
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "filamin_ch_pair": {
+      "source_family_label": "Filamin",
+      "source_supporting_sequences": 14,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_67260",
+        "Sbovis__SBOV2_71230",
+        "Scura__SCUR1_67230",
+        "Scura__SCUR1_71170",
+        "Shae__MS3_00005799"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd21311",
+          "model": "CH_dFLNA-like_rpt1",
+          "supporting_sequences": 14
+        },
+        {
+          "accession": "cd21230",
+          "model": "CH_FLN_rpt2",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "parvin_ch_pair": {
+      "source_family_label": "Parvin family",
+      "source_supporting_sequences": 5,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_38730",
+        "Shae__MS3_00006206",
+        "Sinter__SINT2_27790",
+        "Sjap__EWB00_003287",
+        "Sman__Smp_310240"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd21221",
+          "model": "CH_PARV_rpt1",
+          "supporting_sequences": 5
+        },
+        {
+          "accession": "cd21222",
+          "model": "CH_PARV_rpt2",
+          "supporting_sequences": 5
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "plastin_four_ch": {
+      "source_family_label": "Plastin/fimbrin family",
+      "source_supporting_sequences": 13,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_69000",
+        "Sbovis__SBOV2_78420",
+        "Scura__SCUR1_68820",
+        "Scura__SCUR1_78770",
+        "Shae__MS3_00008214"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd21292",
+          "model": "CH_PLS_rpt1",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd21218",
+          "model": "CH_PLS_FIM_rpt2",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd21298",
+          "model": "CH_PLS_rpt3",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd21301",
+          "model": "CH_PLS_rpt4",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 3,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "talin_ferm_lobes": {
+      "source_family_label": "Talin",
+      "source_supporting_sequences": 14,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_29600",
+        "Sbovis__SBOV2_53870",
+        "Scura__SCUR1_38280",
+        "Scura__SCUR1_51620",
+        "Shae__MS3_00000278"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd17089",
+          "model": "FERM_F0_TLN",
+          "supporting_sequences": 12
+        },
+        {
+          "accession": "cd17090",
+          "model": "FERM_F1_TLN",
+          "supporting_sequences": 13
+        },
+        {
+          "accession": "cd10569",
+          "model": "FERM_C_Talin",
+          "supporting_sequences": 14
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "kindlin_ferm_lobes": {
+      "source_family_label": "Kindlin-family integrin-associated adaptor",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_8040",
+        "Scura__SCUR1_7270",
+        "Shae__MS3_00003235",
+        "Sinter__SINT2_98450",
+        "Sjap__EWB00_002103"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd17095",
+          "model": "FERM_F0_kindlins",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd14473",
+          "model": "FERM_B-lobe",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "pinch_lim_repeats": {
+      "source_family_label": "PINCH",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_29050",
+        "Scura__SCUR1_38850",
+        "Shae__MS3_00001825",
+        "Sinter__SINT2_37400",
+        "Sjap__EWB00_009541"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd09331",
+          "model": "LIM1_PINCH",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09332",
+          "model": "LIM2_PINCH",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09334",
+          "model": "LIM4_PINCH",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09335",
+          "model": "LIM5_PINCH",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 3,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "pinch_five_lim_identity": {
+      "source_family_label": "PINCH-family five-LIM focal-adhesion adaptor",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_15290",
+        "Scura__SCUR1_15720",
+        "Shae__MS3_00010441",
+        "Sinter__SINT2_14900",
+        "Sjap__EWB00_004122"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd09331",
+          "model": "LIM1_PINCH",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09334",
+          "model": "LIM4_PINCH",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 3,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "wasp_evh1_crib": {
+      "source_family_label": "WASP-family actin-regulatory protein",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_52210",
+        "Scura__SCUR1_53390",
+        "Shae__MS3_00006758",
+        "Sinter__SINT2_51980",
+        "Sjap__EWB00_005400"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd01205",
+          "model": "EVH1_WASP-like",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd00132",
+          "model": "CRIB",
+          "supporting_sequences": 6
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "abi_n_terminal_sh3": {
+      "source_family_label": "ABI/Abl-interactor family",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_63240",
+        "Scura__SCUR1_63580",
+        "Shae__MS3_00005392",
+        "Sinter__SINT2_62400",
+        "Sjap__EWB00_010415"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11826",
+          "model": "SH3_Abi",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "cortactin_adf_sh3": {
+      "source_family_label": "Cortactin/HS1-like actin regulatory protein",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_75890",
+        "Scura__SCUR1_76240",
+        "Shae__MS3_00007496",
+        "Sinter__SINT2_74960",
+        "Sjap__EWB00_007274"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11281",
+          "model": "ADF_drebrin_like",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd11819",
+          "model": "SH3_Cortactin_like",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "tensin_related_ptb_sh2": {
+      "source_family_label": "PTB–SH2 tensin-related signalling adaptor family",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_52600",
+        "Scura__SCUR1_53010",
+        "Shae__MS3_00006716",
+        "Sinter__SINT2_51600",
+        "Sjap__EWB00_010668"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd13157",
+          "model": "PTB_tensin-related",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "tensin_ptb_sh2": {
+      "source_family_label": "Tensin-family focal-adhesion scaffold",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_94960",
+        "Scura__SCUR1_94560",
+        "Shae__MS3_00009719",
+        "Sinter__SINT2_93970",
+        "Sjap__EWB00_009970"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd01213",
+          "model": "PTB_tensin",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "trio_spec_dh_ph": {
+      "source_family_label": "Trio/Kalirin-family RhoGEF",
+      "source_supporting_sequences": 11,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_21410",
+        "Scura__SCUR1_21970",
+        "Shae__MS3_00001305",
+        "Shae__MS3_00001306",
+        "Sinter__SINT2_21040"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd13240",
+          "model": "PH1_Kalirin_Trio_like",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd00160",
+          "model": "RhoGEF",
+          "supporting_sequences": 10
+        },
+        {
+          "accession": "cd00176",
+          "model": "SPEC",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "plekhg7_dh_ph": {
+      "source_family_label": "PLEKHG7-like DH–PH RhoGEF",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_59530",
+        "Scura__SCUR1_59820",
+        "Shae__MS3_00005009",
+        "Sinter__SINT2_58750",
+        "Sjap__EWB00_006568"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd13245",
+          "model": "PH_PLEKHG7",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd00160",
+          "model": "RhoGEF",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "plekhg123_dh_ph": {
+      "source_family_label": "PLEKHG1/2/3-like DH–PH RhoGEF",
+      "source_supporting_sequences": 5,
+      "source_example_protein_ids": [
+        "Shae__MS3_00001753",
+        "Sinter__SINT2_23280",
+        "Sjap__EWB00_006999",
+        "Sman__Smp_176430",
+        "Srhoda__SRDH2_24780"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd13243",
+          "model": "PH_PLEKHG1_G2_G3",
+          "supporting_sequences": 5
+        },
+        {
+          "accession": "cd00160",
+          "model": "RhoGEF",
+          "supporting_sequences": 5
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "dock_dhr2": {
+      "source_family_label": "DOCK-family atypical RhoGEF",
+      "source_supporting_sequences": 5,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_22440",
+        "Scura__SCUR1_22890",
+        "Sinter__SINT2_21930",
+        "Sman__Smp_241980",
+        "Srhoda__SRDH2_23340"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11684",
+          "model": "DHR2_DOCK",
+          "supporting_sequences": 5
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "dock_c_dhr2": {
+      "source_family_label": "DOCK-C subfamily RhoGEF",
+      "source_supporting_sequences": 6,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_73770",
+        "Scura__SCUR1_73930",
+        "Shae__MS3_00000440",
+        "Sinter__SINT2_72900",
+        "Sman__Smp_248070"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11695",
+          "model": "DHR2_DOCK_C",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd08696",
+          "model": "C2_Dock-C",
+          "supporting_sequences": 2
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "intersectin_eh_sh3_dh": {
+      "source_family_label": "Intersectin-like EH–SH3–DH RhoGEF",
+      "source_supporting_sequences": 6,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_12760",
+        "Scura__SCUR1_13100",
+        "Sinter__SINT2_12370",
+        "Sjap__EWB00_010004",
+        "Sman__Smp_135790"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11839",
+          "model": "SH3_Intersectin_4",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd00160",
+          "model": "RhoGEF",
+          "supporting_sequences": 6
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "myosin_ii_motor": {
+      "source_family_label": "Class-II myosin heavy chain",
+      "source_supporting_sequences": 14,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_13090",
+        "Sbovis__SBOV2_81860",
+        "Scura__SCUR1_13470",
+        "Scura__SCUR1_81870",
+        "Shae__MS3_00003820"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd01377",
+          "model": "MYSc_class_II",
+          "supporting_sequences": 14
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "gelsolin_three_repeat": {
+      "source_family_label": "CapG-like three-repeat gelsolin-family actin regulator",
+      "source_supporting_sequences": 15,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_73280",
+        "Sbovis__SBOV2_73300",
+        "Sbovis__SBOV2_73310",
+        "Scura__SCUR1_73390",
+        "Scura__SCUR1_73410"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd11290",
+          "model": "gelsolin_S1_like",
+          "supporting_sequences": 9
+        },
+        {
+          "accession": "cd11289",
+          "model": "gelsolin_S2_like",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 2,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "rho_small_gtpase": {
+      "source_family_label": "Rho-family small GTPase",
+      "source_supporting_sequences": 44,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_26650",
+        "Sbovis__SBOV2_36420",
+        "Sbovis__SBOV2_36430",
+        "Sbovis__SBOV2_37440",
+        "Sbovis__SBOV2_53560"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd01870",
+          "model": "RhoA_like",
+          "supporting_sequences": 25
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "paxillin_four_lim": {
+      "source_family_label": "Leupaxin/paxillin-like four-LIM focal-adhesion scaffold",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_33460",
+        "Scura__SCUR1_34350",
+        "Shae__MS3_00001381",
+        "Sinter__SINT2_33110",
+        "Sjap__EWB00_003429"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd09412",
+          "model": "LIM4_Leupaxin",
+          "supporting_sequences": 7
+        }
+      ],
+      "minimum_distinct_models_for_support": 1,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    },
+    "testin_limpetin_multi_lim": {
+      "source_family_label": "Testin/LIMPETin-related multi-LIM scaffold family",
+      "source_supporting_sequences": 7,
+      "source_example_protein_ids": [
+        "Sbovis__SBOV2_440",
+        "Srhoda__SRDH2_490"
+      ],
+      "specific_native_cdd_models": [
+        {
+          "accession": "cd09347",
+          "model": "LIM4_FHL",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09430",
+          "model": "LIM5_LIMPETin",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09341",
+          "model": "LIM2_Testin_like",
+          "supporting_sequences": 7
+        },
+        {
+          "accession": "cd09425",
+          "model": "LIM4_LIMPETin",
+          "supporting_sequences": 6
+        },
+        {
+          "accession": "cd09343",
+          "model": "LIM1_FHL",
+          "supporting_sequences": 5
+        }
+      ],
+      "minimum_distinct_models_for_support": 3,
+      "minimum_independent_source_sequences": 2,
+      "role": "supporting_diagnostic_only",
+      "use_for_family_assignment": "only alongside a matching multi-domain architecture profile; never as a standalone family call"
+    }
+  }
+}

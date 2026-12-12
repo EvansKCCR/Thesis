@@ -1,12 +1,12 @@
-# Evolutionary motif extension — integration report
+# Evolutionary motif library provenance
 
-The operational instructions, input manifest schema and output interpretation are
-now merged into the [main README](README.md#evolutionary-motif-context). This file
-retains the supplied extension's pattern provenance and scientific scope.
+For current commands, the input manifest and output interpretation, see the [candidate motif network guide](README.md#evolutionary-motif-context).
+
+The bundled v2 blueprint incorporates reviewed evolutionary alternatives and supports an optional alignment-based review. The entries below describe the original 37-pattern extension and its biological scope. Use the active registry and the run manifest for the patterns evaluated in a current run.
 
 ## Scope and preservation
 
-This is an **additive extension** to the two attached JSON resources. It preserves all **81 original motif feature rules**, **36 original interaction templates**, **452 candidate scan targets**, **234 pair expectations**, and **659 pair-endpoint requirements**. It preserves all original regex prescreens, template links, observations, domain policies and score weights. No protein identity or reviewed family annotation is changed.
+The original extension added patterns to a blueprint containing 81 motif rules, 36 interaction templates, 452 candidates, 234 proposed pairs and 659 endpoint requirements. It carried forward the existing prescreens, template links, evidence, domain policies and weights.
 
 ## Added patterns
 
@@ -34,7 +34,7 @@ This is an **additive extension** to the two attached JSON resources. It preserv
 
 - `schistosoma_adhesome_motif_pipeline_spec_evolutionary.json`: adds `evolutionary_motif_library`, `evolutionary_motif_policy`, and `evolutionary_variant_ids` on applicable existing rules.
 - `policy.json`: adds `evolutionary_variation_policy`, runtime region settings and rule-specific `evolutionary_variant_ids` while preserving original scoring/evaluator settings.
-- `schistosoma_evolutionary_motif_variants.tsv`: standalone tabular pattern register; source regexes retained verbatim.
+- [Shared evolutionary motif register](../integrin_adhesome_analysis/config/motif_annotation/schistosoma_evolutionary_motif_variants.tsv). The main motif workflow and the standalone network read the same reviewed patterns.
 
 ## Biological caveats
 
@@ -48,13 +48,13 @@ This is an **additive extension** to the two attached JSON resources. It preserv
 
 ## Implementation note
 
-`run.py` now loads the evolutionary atlas by default and calls `evolutionary.py`
-after the canonical scan. The evaluator validates the JSON/TSV/policy mappings,
-groups overlapping aliases, checks sequence-region context and optionally compares
-mapped sites in supplied orthogroup/subgroup alignments. Outputs are split by
-family. Divergent aligned sites remain review proposals. Canonical observations,
-protein identities, template links and node/edge scores are preserved. Old sealed
-runs require a new output directory under this updated code.
+`run.py` loads the evolutionary atlas by default. After the canonical scan it
+calls `evolutionary.py` for locus and alignment evidence, then
+`evolutionary_motif_scanner.py` for v1.3 deterministic scoring. The two entry
+points use the same evaluator. The scored tables use one maximum per protein and
+parent rule, and interface scores require support on both sides. Atlas claim
+labels and citations travel with the pair evidence. Use a new output directory
+for a v1.3 run.
 
 ## References
 

@@ -23,6 +23,7 @@ from pathlib import Path
 import sys
 
 import adhesome_workflow as core
+from run_artifacts import resolve_artifact
 from schisto_adhesome.datasets import ROOT,dump,load_dataset,sha,table
 from schisto_adhesome.reports import read,evaluate_branch,summarize_predictions
 from schisto_adhesome.validation_review import Document,family_metrics,generate as validation_review,local
@@ -74,7 +75,7 @@ def check_output(out,run,audits):
 
 def generate(args):
     run=_layout_resource(args.run).resolve();out=_layout_resource(args.out).resolve()
-    audits={kind:_layout_resource(getattr(args,kind+'_audit')).resolve() for kind in ('calibration','validation')}
+    audits={kind:resolve_artifact(getattr(args,kind+'_audit'),'audit',kind)[0] for kind in ('calibration','validation')}
     check_output(out,run,list(audits.values()))
     contract_path=_layout_resource(run/'run_contract.json');contract=json.loads(_layout_resource(contract_path).read_text())
     sources={str(contract_path):sha(contract_path)};cohorts={};audit_meta={};label_checks={}
@@ -169,7 +170,7 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run',type=Path,required=True,help='Original isolated run containing both cohort manifests and handoffs')
     for kind in ('calibration','validation'):
-        parser.add_argument('--'+kind+'-audit',type=Path,required=True,help='Completed standalone audit output')
+        parser.add_argument('--'+kind+'-audit',type=Path,required=True,help='Completed audit directory, branch directory, or isolated run root')
         parser.add_argument('--'+kind+'-labels',type=Path,help='Optional matching label file; default is the original run contract')
     parser.add_argument('--out',type=Path,required=True,help='New report directory, separate from audits and original run')
     parser.add_argument('--allow-equivalent-calibration-label-bytes',action='store_true',

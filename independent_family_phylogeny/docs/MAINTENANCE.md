@@ -38,37 +38,23 @@ checkpoint recovery and would be retried. If you change input data, tool binarie
 or settings after completing a stage, choose a new run name. There is no
 automatic backup generation.
 
-For the existing `proteome_panels_only` run, created in
-`adhesome-workflow-v1`, run locally in WSL:
+For example, resume the run shown in the workflow guide:
 
-```bash
-conda activate adhesome-workflow-v1
-cd /path/to/Thesis/independent_family_phylogeny
-python -B run_phylogeny.py --execute --resume \
-  --run-name proteome_panels_only --exclude-panel validation \
-  --alignment genafpair --trim gappyout \
-  --mafft-threads 4 --iqtree-threads AUTO --seed 20261028
-```
+~~~bash
+python -B run_phylogeny.py --library library_from_run --run-name my_trees \
+  --mafft-threads 4 --iqtree-threads 2 --execute --resume
+~~~
 
-This verifies and reuses completed family stages, resumes actin at its valid
-native checkpoint, and runs other selected unfinished families. Read completion
-receipts for current state; do not infer live progress from documentation.
-The runner accepts historical completed tree fingerprints containing `--redo`
-without rewriting those receipts or repeating their analyses. Incomplete
-IQ-TREE stdout/stderr logs are appended and command attempts are recorded in
-the existing command JSON. Inputs, model checkpoints and completed outputs are
-not renamed, deleted or copied. The original `--redo` behaviour was corrected
-on 29 October 2026.
+Completed stages have their own integrity checks. Inspect `run_status.json` and each family's completion receipt to see what remains. The runner preserves legacy completed tree fingerprints where supported and records retries in the existing command and log files.
 
 See the IQ-TREE [checkpoint and model-selection documentation](https://iqtree.github.io/doc/Command-Reference)
 for native `.ckp.gz` / `.model.gz` recovery. Do not add `--redo` or `-mredo` to a
 resume command: those options invalidate the corresponding recovery behaviour.
 
 
-## Re-preparation from a future orthogroup library
+## Prepare from another inference
 
-The current library is already prepared. This command is only for an explicitly
-chosen future source; check the group IDs in `families.json` first:
+Confirm the group IDs in `families.json` against the new source before preparing another library.
 
 ```bash
 python -B prepare_library.py \
@@ -82,22 +68,14 @@ refuses to overwrite an existing library. To verify against the original source
 after moving between Windows and WSL, supply its local path explicitly:
 
 ```bash
-python -B check_library.py --source-results \
-  /path/to/Thesis/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17
+python -B check_library.py --library /path/to/new_family_library \
+  --source-results /path/to/OrthoFinder/Results_new
 ```
 
 
 ## Alignment failures and membership safeguards
 
-A successful trimAl exit does not guarantee successful trimming QC. The runner
-requires the same identifiers after trimming; it deliberately stops if trimAl
-removes an all-gap row. Known saved cases are INSR `Scura__SCUR1_62910` and four
-laminin members (the Tetraodon `ENSTNIP00000004565` record and Sinter
-`SINT2_97670`, `SINT2_97680`, `SINT2_97690`). Their diagnostics and alignments are
-retained. This is not repaired by changing thread count or editing a completion
-receipt. Review homologous coverage and fragments, then document any intended
-filter/alternative trimming in a separate reproducible configuration. The current
-runner does not silently drop records or promote a partial tree to complete.
+A successful trimAl exit still needs to pass alignment QC. Verify membership after trimming. An all-gap row can cause trimAl to remove a sequence, and the runner stops when the IDs change. Review the retained alignment and source sequence. Record any intended change to sequence selection or trimming in a new run configuration.
 
 Non-converged UFBoot checks can extend tree search repeatedly. A running CPU
 process and a newer native checkpoint distinguish slow computation from an old
@@ -112,6 +90,8 @@ and do not add `--redo` or `-mredo` when recovering original work.
 python -B check_library.py
 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
+
+The public release excludes local test fixtures. When you have them, the test command uses synthetic inputs.
 
 The library check reads hashes, identifiers, tip metadata and optional source
 membership; it runs no alignment or inference. Tests use synthetic fixtures;

@@ -1,45 +1,58 @@
 # Standalone adhesome protein-family classifier
 
-This classifier provides an independent sequence-based route for predicting adhesome membership and provisional protein-family assignments. It accepts raw protein FASTA without Stage 1 recruitment. It retain the distinction between membership and family identity so that strong evidence for adhesome association does not automatically become an exact family call.
+Predict adhesome membership and provisional family identity from protein sequences, either from raw FASTA or with saved Stage 1 evidence. This is a separate tool from the main audit. Model schema `5.8` is recorded in each model manifest.
 
-## Features and interpretation
+## Requirements and inputs
 
-The Random Forest models use Pfam domains, motifs, domain order and copy number, directional homology and a calibration-only CDD domain-sequence bank. Measurable family-identity and post hoc rule signatures add evidence for resolving related families. The current model schema is **v5.8**; saved directory names are user-defined and do not establish model compatibility.
+Run commands from `Thesis/integrin_adhesome_analysis` using the [main environment](../../config/environment.yml). Training requires a completed labelled calibration branch. For independent evaluation, supply the matching validation branch and its own labels. Raw FASTA prediction also uses HMMER, BLAST+ and a frozen calibration feature package.
 
-Membership uses its separately calibrated probability for the labelled control distribution. Family calls use raw forest votes, margins and sequence-evidence gates; these votes are decision scores, not biological probabilities. Broad or unresolved calls are retained when the evidence cannot distinguish a specific family.
+The classifier uses Pfam, CDD domain sequence similarity, motifs, domain arrangement and copy number, directional homology, and sequence-derived family-rule signatures. Calibration fits the membership model and probability mapping. Validation records and validation CDD fragments are reserved for evaluation.
 
-Validation labels and validation-derived CDD references are excluded from fitting. Stage 1 decisions, final audit assignments and reference topology/localization are not transferred to unknown queries.
+## Train and evaluate
 
-## Prepare contextual evidence
+~~~bash
+python -B resource_library/adhesome_ml/classifier.py train \
+  --calibration runs/evaluation/calibration \
+  --validation runs/evaluation/validation \
+  --out runs/adhesome_model/model --jobs 4
+~~~
 
-Run from `integrin_adhesome_analysis/`, using a compatible trained model and the calibration branch used to fit it:
+Training writes a new model directory and generates an internal validation report when a validation branch is supplied. Add `--baseline-validation-predictions PATH` to compare with predictions from an earlier model on the same cohort.
 
-```bash
-python -B resource_library/adhesome_ml/classifier.py prepare-raw \
-  --model /path/to/model \
-  --calibration /path/to/isolated_validation/calibration \
-  --out resource_library/adhesome_ml/contextual_evidence
-```
+Evaluate a saved model without fitting again:
 
-Preparation verifies and packages existing evidence; it does not fit a model or run sequence searches. The package contains calibration raw features, motif definitions, model feature names, matching Pfam models, directional homology references, the frozen CDD bank and a checksum manifest. Controls without qualifying hits remain represented.
+~~~bash
+python -B resource_library/adhesome_ml/classifier.py evaluate \
+  --model runs/adhesome_model/model \
+  --validation runs/evaluation/validation \
+  --out runs/adhesome_model/validation_review
+~~~
 
-The generated package and trained model remain local. A fresh clone requires your own compatible model and calibration outputs. Existing packages are not overwritten; use a new directory when changing the model or feature resources.
+Review membership metrics separately from exact- and broad-family results. Review `raw_vote_family_threshold_sensitivity.tsv` and the report's threshold grid when comparing family call policies. Family calls use the default 0.30 top raw vote and 0.30 minimum margin with evidence gates. The CLI options `--family-vote-fraction-cutoff` and `--family-vote-margin` let you declare another setting. A changed threshold is a separate evaluation policy. A raw vote fraction measures forest support and is distinct from a calibrated membership probability.
 
 ## Predict from raw FASTA
 
-```bash
+Package the contextual resources using the calibration branch used for training:
+
+~~~bash
+python -B resource_library/adhesome_ml/classifier.py prepare-raw \
+  --model runs/adhesome_model/model \
+  --calibration runs/evaluation/calibration \
+  --out runs/adhesome_model/contextual_evidence
+~~~
+
+The package includes calibration-derived features, relevant Pfam and motif definitions, directional homology references, CDD fragments and checksum metadata. It can be reused for predictions with the matching model.
+
+~~~bash
 python -B resource_library/adhesome_ml/classifier.py predict \
-  --model /path/to/model \
+  --model runs/adhesome_model/model \
   --fasta /path/to/unknown_proteins.faa \
-  --raw-features resource_library/adhesome_ml/contextual_evidence \
-  --out runs/raw_sequence_prediction/predictions.tsv \
-  --threads 4
-```
+  --raw-features runs/adhesome_model/contextual_evidence \
+  --out runs/raw_prediction/predictions.tsv --threads 4
+~~~
 
-Every sequence is evaluated. The default limit is 250 proteins; add `--batch` for larger inputs in sequential batches of at most 250. HMMER (`hmmpress`, `hmmscan`), BLAST+ (`blastp`) and the main environment's ML dependencies must be available.
+Use `--batch` to process more than 250 proteins in sequential batches. Prediction writes the per-protein TSV, run summary and threshold sensitivity output, retaining queries with missing or weak evidence. Core family hypotheses can remain broad or unresolved when sequence evidence cannot distinguish them.
 
-Prediction writes a TSV, a summary JSON and a raw-vote threshold sensitivity table. The summary records model and contextual-library hashes. Search progress is printed in the terminal, and temporary search files are removed after use. No-hit queries remain in the output.
+For a FASTA from a saved Stage 1 handoff, pass `--evidence-dir PATH` pointing to its matching evidence collection instead of `--raw-features`. See `classifier.py predict --help` for batch, threading and family similarity profile options.
 
-For saved Stage 1 evidence, supply `--evidence-dir` instead of `--raw-features`. Training and independent evaluation commands are in the [workflow guide](../../docs/WORKFLOW.md#standalone-machine-learning-family-classifier). The [CDD library guide](cdd_domain_library_v1/README.md) describes fragment provenance and evidence tiers.
-
-Raw-FASTA support is an execution feature, not a measured gain in recall. Evaluate it on withheld sequences before interpreting performance on new proteomes; BLAST E-values can also depend on batch search space.
+The [CDD library guide](cdd_domain_library_v1/README.md) describes fragment provenance. The [main workflow guide](../../docs/WORKFLOW.md#run-calibration-and-validation) describes how to generate the labelled branch inputs.

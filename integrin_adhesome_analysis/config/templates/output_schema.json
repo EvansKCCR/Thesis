@@ -321,28 +321,6 @@
         "header_height": 43.5
       },
       {
-        "name": "Motif_annotations",
-        "columns": [],
-        "widths": {
-          "A": 24.0,
-          "B": 19.81640625,
-          "C": 12.1796875,
-          "D": 16.453125,
-          "E": 19.1796875,
-          "F": 16.36328125,
-          "G": 69.36328125,
-          "H": 25.7265625,
-          "I": 48.0,
-          "J": 34.0,
-          "K": 26.0,
-          "M": 18.0,
-          "N": 48.0,
-          "O": 52.0,
-          "P": 30.0
-        },
-        "header_height": 29.0
-      },
-      {
         "name": "Orthology_candidate_report",
         "columns": [],
         "widths": {

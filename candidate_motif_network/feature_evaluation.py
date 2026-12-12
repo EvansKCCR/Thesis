@@ -9,7 +9,10 @@ SUPPORTED={'observed','domain_screen_support','topology_support','region_support
 
 def evaluate_feature(rule, sequence, ctx, policy):
     rid=rule['rule_id']; settings=policy.get('rules',{}).get(rid,{})
-    regex=rule.get('regex_prescreen',''); topology=ctx.get('topology','')
+    regex=settings.get('regex',rule.get('regex_prescreen','')); topology=ctx.get('topology','')
+    repeats=settings.get('required_distinct_ordered_lIM_domains')
+    if repeats:
+        settings=dict(settings,domains=[settings['domains'][0]]*repeats)
     dom=screen(ctx,settings,policy); domains=eligible(ctx,policy)
     tm=intervals(topology,'M')
     single_tail=bool(len(tm)==1 and tm[0][1]<len(sequence) and set(topology[tm[0][1]:])=={'I'})

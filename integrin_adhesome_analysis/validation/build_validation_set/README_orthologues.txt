@@ -1,10 +1,15 @@
-LOCAL ORTHOLOGUE RETRIEVAL
+RETRIEVE ORTHOLOGUES FOR A CONTROL PANEL
 
-This utility retrieves database-supported one-to-one orthologues for a panel of
-human source accessions. I retain the mapping and sequence checks so that each
-accepted record can be traced to its source accession and target protein.
+This optional preparation tool reads human protein accessions and retrieves
+database-supported one-to-one orthologues. Each accepted sequence is traceable
+to its source accession, target protein and API response. The main validation
+workflow uses prepared FASTA and labels and can run separately from this tool.
 
-Run from integrin_adhesome_analysis/ with Python 3.9+ and requests installed:
+SETUP AND FIRST RUN
+
+Run from Thesis/integrin_adhesome_analysis/ with Python 3.9 or later, requests,
+and network access to the configured server. The example uses the supplied
+candidate TSV. Choose a new output directory for your own retrieval.
 
   python -m pip install requests
   python -B resource_library/build_validation_set/retrieve_orthologues.py \
@@ -13,6 +18,7 @@ Run from integrin_adhesome_analysis/ with Python 3.9+ and requests installed:
 
 Add --require-high-confidence to require the database high-confidence flag.
 Use --species mus_musculus rattus_norvegicus to select a smaller target panel.
+Run the same Python entry point with --help to display the available options.
 
 The default panel is mouse, rat, zebrafish, chicken and Xenopus tropicalis in
 vertebrates Compara. These defaults do not cover all model organisms. For other

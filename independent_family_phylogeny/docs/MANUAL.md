@@ -1,59 +1,10 @@
-# Independent family phylogeny preparation
+# Independent family phylogeny reference manual
 
-The historical preparation covered 15 unified family analyses from the **51
-orthogroups explicitly requested**: the original nine families plus six additions
-prepared on 29 October 2026. It is separate from the adhesome workflow:
-there are no hooks into its audit, benchmark, calibration or saved phylogeny.
-HSP70-like proteins have their own family analysis under `associated_protein`.
+This guide explains prepared libraries, tree outputs and how to interpret orthology and duplication support. See the [workflow guide](WORKFLOW.md) to prepare your own inputs, and [maintenance](MAINTENANCE.md) for troubleshooting.
 
-This guide describes the prepared library and reusable methods. Live progress is recorded in results, not in documentation.
+A library combines sequence records from the requested orthogroups and retains each original ID and source group. Orthogroup IDs refer to one inference. Check the group membership and recorded source hashes before using the same configuration with another dataset.
 
-The source is the current stored target OrthoFinder result:
-
-```text
-C:/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis/runs/annotation/downstream/orthology/inference/Results_Oct17
-```
-
-The saved orthology workflow manifest identifies this result directory. Each
-selected source FASTA was checked against its recorded workflow hash and against
-the membership/species columns in `Orthogroups/Orthogroups.tsv`. Orthogroup numbers
-are specific to this result; identically numbered groups from other runs must
-not be substituted without checking membership.
-
-
-## Prepared family library: original nine families
-
-| Family / folder | Orthogroups | Records | Distinct sequences | Validation-panel records |
-| --- | --- | ---: | ---: | ---: |
-| Fes/Fps-like / `fes_fps_like` | OG0000625 | 59 | 56 | 0 |
-| Rho GTPase-like / `rho_gtpase_like` | OG0000876, OG0008033, OG0009113 | 73 | 53 | 1 |
-| Src-like / `src_like` | OG0000122, OG0001280 | 170 | 159 | 3 |
-| Spectrin-like / `spectrin_like` | OG0001980 | 35 | 34 | 1 |
-| Tubulin-like / `tubulin_like` | OG0000130, OG0009122, OG0012564 | 138 | 106 | 3 |
-| ADF/cofilin / `adf_cofilin` | OG0000416, OG0002163, OG0002221 | 138 | 128 | 1 |
-| Profilin-like / `profilin_like` | OG0013725 | 5 | 4 | 0 |
-| Actin / `actin` | OG0008484, OG0000012, OG0006209, OG0006780, OG0006649, OG0007724, OG0000437, OG0002740, OG0014370 | 556 | 517 | 0 |
-| HSP70-like / `hsp70_like` | OG0004053, OG0003628, OG0000082, OG0003875 | 232 | 200 | 1 |
-| **Original subtotal** | **27** | **1,406** | **1,257** | **10** |
-
-Six additional families are prepared in the same library:
-
-| Family / folder | Orthogroups | Prepared records | Records in the current run after excluding `validation` |
-| --- | --- | ---: | ---: |
-| Talin-like / `talin_like` | OG0001037 | 48 | 47 |
-| SHP PTPN6/11-like / `shp_ptpn6_11_like` | OG0001434 | 41 | 39 |
-| INSR-like / `insr_like` | OG0000730 | 56 | 55 |
-| Laminin-like / `laminin_like` | OG0000671, OG0000925, OG0001615, OG0002753 | 177 | 177 |
-| Collagen-like / `collagen_like` | OG0000219, OG0000247, OG0000250, OG0009857 | 285 | 285 |
-| Tetraspanin-like / `tetraspanin_like` | OG0000840, OG0000290, OG0009188, OG0000180, OG0001078, OG0000303, OG0001445, OG0010672, OG0000405, OG0006047, OG0000534, OG0006646, OG0011637 | 607 | 606 |
-| **Added subtotal** | **24** | **1,214** | **1,209** |
-
-The expanded library contains **2,620 records**, including 15 explicitly marked
-mixed-control records. The `proteome_panels_only` selection contains 2,605
-records across the 15 families. Preparation verified that all original family
-FASTA/metadata files and 76 immutable run files remained byte-for-byte unchanged.
-New inputs retain complete orthogroup membership; fragments and identical
-sequences with different identifiers have not been removed.
+## Library files
 
 For each `library/<family>/`:
 
@@ -67,19 +18,18 @@ For each `library/<family>/`:
 Shared library files:
 
 - `family_summary.tsv`: family/group counts, sequence counts and length ranges.
-- `source_orthogroups.tsv`: all 51 source FASTA paths, counts and hashes.
+- `source_orthogroups.tsv`: source FASTA paths, counts and hashes.
 - `library_manifest.json`: preparation provenance and checksums of exported files.
 - `../families.json`: the requested family-to-orthogroup selection.
 
 `validation` is a mixed reference/control panel, **not a biological species**.
-Its 15 records are retained and explicitly marked `mixed_control_panel`. They
+Records from this collection are explicitly marked `mixed_control_panel`. They
 must not be counted as an extra lineage or as schistosome gene copies. An
 explicit exclusion option is provided below. Identical sequences with different
 IDs are preserved; `unique_sequences` reports their distinct sequence count.
 
 Family labels describe the requested groupings. Combining orthogroups does not
-independently establish that every member has the same specific identity. Full
-lengths range from 29 to 4,337 amino acids across these sets; inspect the combined
+independently establish that every member has the same specific identity. Inspect the combined
 alignments and retained homologous regions before interpreting unified trees.
 No conserved-core coordinates or outgroups were guessed. Default outputs are
 unrooted; rooting requires a justified outgroup or a separately documented choice.
@@ -165,9 +115,6 @@ exist before analysis finishes; `tree.complete.json` is the runner's completion
 receipt. The root `run_status.json` summarizes the requested invocation, not an
 automatically inferred success state for every library family.
 
-`MEGA_analysis/` contains user-managed MEGA inputs/projects (`.mas`, `.mdsx`). It is
-retained independently of the Python runner and is not a disposable cache.
-
 Use [WORKFLOW.md](WORKFLOW.md) for commands and [MAINTENANCE.md](MAINTENANCE.md)
 for recovery, quality failures, checks and directory upkeep.
 
@@ -175,3 +122,37 @@ Fresh source installations do not contain the historical prepared library or
 results. Configuration preserves its requested OG identifiers, which are specific
 to that source inference. Use `run_phylogeny.py --dry-run --clean-state` for
 structural checks; real execution requires a new verified library.
+
+## Historical example panel
+
+### Original nine families
+
+| Family / folder | Orthogroups | Records | Distinct sequences | Validation-panel records |
+| --- | --- | ---: | ---: | ---: |
+| Fes/Fps-like / `fes_fps_like` | OG0000625 | 59 | 56 | 0 |
+| Rho GTPase-like / `rho_gtpase_like` | OG0000876, OG0008033, OG0009113 | 73 | 53 | 1 |
+| Src-like / `src_like` | OG0000122, OG0001280 | 170 | 159 | 3 |
+| Spectrin-like / `spectrin_like` | OG0001980 | 35 | 34 | 1 |
+| Tubulin-like / `tubulin_like` | OG0000130, OG0009122, OG0012564 | 138 | 106 | 3 |
+| ADF/cofilin / `adf_cofilin` | OG0000416, OG0002163, OG0002221 | 138 | 128 | 1 |
+| Profilin-like / `profilin_like` | OG0013725 | 5 | 4 | 0 |
+| Actin / `actin` | OG0008484, OG0000012, OG0006209, OG0006780, OG0006649, OG0007724, OG0000437, OG0002740, OG0014370 | 556 | 517 | 0 |
+| HSP70-like / `hsp70_like` | OG0004053, OG0003628, OG0000082, OG0003875 | 232 | 200 | 1 |
+| **Original subtotal** | **27** | **1,406** | **1,257** | **10** |
+
+### Six later additions
+
+| Family / folder | Orthogroups | Prepared records | Records after excluding `validation` |
+| --- | --- | ---: | ---: |
+| Talin-like / `talin_like` | OG0001037 | 48 | 47 |
+| SHP PTPN6/11-like / `shp_ptpn6_11_like` | OG0001434 | 41 | 39 |
+| INSR-like / `insr_like` | OG0000730 | 56 | 55 |
+| Laminin-like / `laminin_like` | OG0000671, OG0000925, OG0001615, OG0002753 | 177 | 177 |
+| Collagen-like / `collagen_like` | OG0000219, OG0000247, OG0000250, OG0009857 | 285 | 285 |
+| Tetraspanin-like / `tetraspanin_like` | OG0000840, OG0000290, OG0009188, OG0000180, OG0001078, OG0000303, OG0001445, OG0010672, OG0000405, OG0006047, OG0000534, OG0006646, OG0011637 | 607 | 606 |
+| **Added subtotal** | **24** | **1,214** | **1,209** |
+
+The expanded library contains **2,620 records**, including 15 explicitly marked
+mixed-control records. The `proteome_panels_only` selection contains 2,605
+records across the 15 families. New inputs retain complete orthogroup membership; fragments and identical
+sequences with different identifiers have not been removed.

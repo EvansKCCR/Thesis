@@ -1,24 +1,13 @@
-# Post hoc refinement of unresolved Stage 2 annotations — version 1.0
+# Post hoc refinement of Stage 2 family assignments
 
-This module revisits unresolved, ambiguous and provisional protein-family
-assignments using existing Pfam and NCBI CDD evidence. I keep its proposals
-separate from the original audit so that each suggested revision can be reviewed
-against its supporting architecture. Supported calls are also checked for
-conflicting domain evidence.
+Review unresolved, ambiguous or provisional protein-family calls using existing Pfam and NCBI CDD evidence. The output also flags supported calls with conflicting diagnostic evidence for review.
 
-The module reads **Stage_2_output.xlsx produced by the family audit**, using its
-`Audited_family_assignment` worksheet, or the equivalent supported table formats
-described below.
-Original audit assignments, names, support, grades, probabilities, motifs and
-benchmark evidence remain in their original columns. Proposals are exported
-in separate `posthoc_*` columns and a separate review table.
+- [Run a review](#run-after-a-completed-audit)
+- [Check accepted inputs](#input-contract-and-scope)
+- [Read proposals and flags](#outputs)
+- [Evaluate against control labels](#calibration-and-validation-performance-reports)
 
-Python 3.10+ is sufficient for the standalone script, which uses only the
-standard library. The main workflow entry point requires its usual Python 3.11+
-environment. No domain search, BLAST, OrthoFinder, alignment or phylogeny is
-launched. The main isolated workflow invokes proposal-only refinement after its
-audit; the same module can also run independently. Proposals do not automatically
-replace audit acceptance or the original performance metrics.
+Start with a completed `Stage_2_output.xlsx`, its `Audited_family_assignment` worksheet, or the equivalent CSV/TSV. The isolated [main workflow](../integrin_adhesome_analysis/docs/WORKFLOW.md#post-hoc-pfamcdd-review) also runs this step automatically. Use the module on an annotation-only audit or one enriched with orthology. Its proposals and review flags are recorded alongside the source assignments. The standalone review uses Python 3.10 or later with the standard library.
 
 ## Run after a completed audit
 
@@ -157,8 +146,7 @@ python -B -m unittest discover -s tests -v
 ```
 
 See the main [workflow guide](../integrin_adhesome_analysis/docs/WORKFLOW.md).
-The standalone entry point can review completed audits in a separate
-`pipeline_validation` installation without changing that installation's code.
+Use an explicit path to review results created in another installation.
 
 ## Calibration and validation performance reports
 

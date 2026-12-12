@@ -443,9 +443,9 @@ def _execute(args):
     status_file=_layout_resource(branch/'branch_status.json')
     stages={}; state_path=_layout_resource(branch/'stages.json')
     if _layout_resource(state_path).exists():stages=json.loads(_layout_resource(state_path).read_text())
-    def stage(name,folder,action,kind):
+    def stage(name,folder,action,kind,refresh=False):
         receipt=_layout_resource(folder/'workflow_manifest.json')
-        if _layout_resource(receipt).exists():
+        if _layout_resource(receipt).exists() and not refresh:
             core.verify(folder,kind)
             stages[name]=dict(status='complete',execution='reused',manifest_sha256=sha(receipt))
             print(f'{datetime.now(timezone.utc).isoformat()} | STAGE {name.upper()} REUSE; checkpoint verified',flush=True)
@@ -528,7 +528,11 @@ def _execute(args):
                     cmd+=['--phylogenetic-identity-evidence',phylo['path']]
                 else:
                     dump(_layout_resource(branch/'optional_phylogenetic_evidence_warning.json'),dict(status='unavailable',reason='Frozen optional phylogenetic evidence missing or changed; family audit will complete without it'))
-        stage('orthology_audit',downstream,lambda:invoke(cmd),'completed_workflow')
+        retry_phylogeny=False
+        if args.kind=='target' and getattr(args,'phylogeny',False) and (downstream/'workflow_manifest.json').is_file():
+            completed=core.verify(downstream,'completed_workflow')
+            retry_phylogeny=completed.get('phylogeny_status') in ('not_requested','failed','partial_failure')
+        stage('orthology_audit',downstream,lambda:invoke(cmd),'completed_workflow',refresh=retry_phylogeny)
         audit=_layout_resource(downstream/'final');reports=_layout_resource(branch/'reports')
         _posthoc_refinement(branch,audit,args.kind,inputs,stages)
         recovery_summary=None

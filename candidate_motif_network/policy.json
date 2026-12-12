@@ -1,8 +1,8 @@
 {
-  "version": "1.2",
+  "version": "2.0-evolutionary-blueprint",
   "domain_max_evalue": 1e-05,
   "component_weights": {},
-  "interpretation": "Deterministic atlas-directed screens. Specific, non-specific and superfamily CDD evidence are separate. Overlapping profile aliases do not add copies. Domain/region support is distinct from exact site/interface resolution. Scores do not depend on experimental availability.",
+  "interpretation": "Deterministic atlas-directed annotation. Distinct CDD specificity levels remain separate; overlapping profile aliases and motif-variant patterns are non-additive. Domain support, motif location and interface compatibility remain independent evidence components. Scores derive exclusively from encoded sequence, architecture, region, topology and alignment evidence. Canonical sequence identity is not a mandatory filter; alternative motifs are retained as graded computational blueprint evidence.",
   "rules": {
     "TLN_FERM_F3": {
       "domains": [
@@ -11,7 +11,8 @@
       "support_scope": "diagnostic_domain",
       "pending_requirements": [
         "F3_binding_surface_residues"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "KINDLIN_FERM": {
       "domains": [
@@ -22,7 +23,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "F3_tail_recognition_residues"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "VCL_HEAD": {
       "domains": [
@@ -32,7 +34,8 @@
       "pending_requirements": [
         "head_D1_boundaries",
         "VBS_binding_groove"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ILK_ANK": {
       "domains": [
@@ -42,7 +45,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "ankyrin_PINCH_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ILK_PSEUDOK": {
       "domains": [
@@ -51,7 +55,8 @@
       "support_scope": "pseudokinase_domain",
       "pending_requirements": [
         "parvin_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PINCH_LIM1": {
       "domains": [
@@ -62,7 +67,8 @@
       "pending_requirements": [
         "LIM1_zinc_site_alignment",
         "ILK_interface_residues"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PINCH_LIM4": {
       "domains": [
@@ -74,7 +80,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "LIM4_interface_orientation"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PARVIN_CH2": {
       "domains": [
@@ -84,7 +91,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "CH2_ILK_interface_residues"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SRC_SH2": {
       "domains": [
@@ -94,7 +102,8 @@
       "pending_requirements": [
         "SH2_binding_pocket",
         "partner_phosphosite"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SRC_SH3": {
       "domains": [
@@ -104,7 +113,8 @@
       "pending_requirements": [
         "SH3_binding_pocket",
         "ligand_flanking_specificity"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SRC_KIN": {
       "domains": [
@@ -114,7 +124,8 @@
       "pending_requirements": [
         "kinase_site_alignment",
         "Src_regulatory_architecture"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ROCK_KIN": {
       "domains": [
@@ -124,7 +135,8 @@
       "pending_requirements": [
         "kinase_site_alignment",
         "ROCK_regulatory_architecture"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RAF_KIN": {
       "domains": [
@@ -134,7 +146,8 @@
       "pending_requirements": [
         "kinase_site_alignment",
         "MAP3K_substrate_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ERK_KIN": {
       "domains": [
@@ -144,7 +157,8 @@
       "pending_requirements": [
         "kinase_site_alignment",
         "TXY_activation_segment_state"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "KIN_LYS": {
       "domains": [
@@ -154,7 +168,20 @@
       "pending_requirements": [
         "beta3_lysine_alignment"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "[VIL][AILV]IK",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_064",
+        "EVO_065",
+        "EVO_092",
+        "EVO_093",
+        "EVO_103",
+        "EVO_104",
+        "EVO_116",
+        "EVO_117"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "KIN_HRD": {
       "domains": [
@@ -164,7 +191,24 @@
       "pending_requirements": [
         "catalytic_loop_alignment"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "HRD",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_061",
+        "EVO_062",
+        "EVO_063",
+        "EVO_089",
+        "EVO_090",
+        "EVO_091",
+        "EVO_100",
+        "EVO_101",
+        "EVO_102",
+        "EVO_113",
+        "EVO_114",
+        "EVO_115"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "KIN_DFG": {
       "domains": [
@@ -174,7 +218,24 @@
       "pending_requirements": [
         "activation_segment_alignment"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "DFG",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_058",
+        "EVO_059",
+        "EVO_060",
+        "EVO_086",
+        "EVO_087",
+        "EVO_088",
+        "EVO_097",
+        "EVO_098",
+        "EVO_099",
+        "EVO_110",
+        "EVO_111",
+        "EVO_112"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "PAX_LD": {
       "domains": [
@@ -187,7 +248,14 @@
       ],
       "before_domains": [
         "^LIM"
-      ]
+      ],
+      "regex": "LD.LL..L",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_077",
+        "EVO_078"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "SRC_FAMILY_REG": {
       "domains": [
@@ -198,7 +266,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "Src_specific_regulatory_tail_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "FAK_FERM_KIN_FAT": {
       "domains": [
@@ -209,7 +278,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "FAK_specific_interface_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "FAK_FAT": {
       "domains": [
@@ -218,7 +288,8 @@
       "support_scope": "diagnostic_domain",
       "pending_requirements": [
         "FAT_LD_binding_groove"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PAX_LIM": {
       "domains": [
@@ -228,7 +299,10 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "paxillin_repeat_subtype_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "required_distinct_ordered_lIM_domains": 4,
+      "role_gate": "PAXILLIN; OG0000097 four-LIM subgroup only; overlapping domain hits do not count as separate repeats"
     },
     "ACTIN_FOLD": {
       "domains": [
@@ -238,7 +312,8 @@
       "pending_requirements": [
         "actin_vs_ARP_resolution",
         "filament_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "GEF_DH_PH": {
       "domains": [
@@ -249,7 +324,8 @@
       "pending_requirements": [
         "DH_exchange_surface",
         "substrate_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PIX_DH_PH": {
       "domains": [
@@ -260,7 +336,8 @@
       "pending_requirements": [
         "DH_exchange_interface",
         "substrate_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGA_FG_GAP": {
       "domains": [
@@ -296,7 +373,8 @@
         "EVO_026",
         "EVO_027"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_BETA_I": {
       "domains": [
@@ -310,7 +388,8 @@
       "evolutionary_variant_ids": [
         "EVO_034"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_MIDAS": {
       "domains": [
@@ -327,7 +406,9 @@
         "EVO_030",
         "EVO_037"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "regex": "D.S.S",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "TLN_VBS": {
       "domains": [
@@ -337,7 +418,8 @@
       "pending_requirements": [
         "VBS_helix_mapping",
         "force_dependent_exposure"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "TLN_PIP2": {
       "domains": [
@@ -348,7 +430,8 @@
       "pending_requirements": [
         "basic_surface_geometry",
         "lipid_accessibility"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "VCL_TAIL_ACTIN": {
       "domains": [
@@ -358,7 +441,8 @@
       "pending_requirements": [
         "tail_boundaries",
         "actin_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ACTN_CH1_CH2": {
       "domains": [
@@ -371,7 +455,8 @@
       "pending_requirements": [
         "CH_interface_residues",
         "repeat_rod_completeness"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "NCK_SH3_3": {
       "domains": [
@@ -382,7 +467,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "third_SH3_noncanonical_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SYK_SH2_TANDEM": {
       "domains": [
@@ -394,7 +480,8 @@
       "pending_requirements": [
         "Syk_specific_alignment",
         "tandem_SH2_binding_residues"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "GIT_PAX_BD": {
       "domains": [
@@ -403,7 +490,8 @@
       "support_scope": "diagnostic_domain",
       "pending_requirements": [
         "GIT_LD_binding_groove"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "GIT_SHD": {
       "domains": [
@@ -413,7 +501,8 @@
       "pending_requirements": [
         "coiled_coil_contact",
         "PIX_binding_pocket"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PIX_GIT_BD": {
       "domains": [
@@ -425,7 +514,8 @@
       "pending_requirements": [
         "C_terminal_GIT_binding_region",
         "coiled_coil_architecture"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "DOCK_DHR2": {
       "domains": [
@@ -435,7 +525,8 @@
       "pending_requirements": [
         "DHR2_specificity_loop",
         "substrate_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RHO_GTPASE": {
       "domains": [
@@ -445,7 +536,8 @@
       "pending_requirements": [
         "G1_G5_site_alignment",
         "switch_region_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RHO_RHOA": {
       "domains": [
@@ -456,7 +548,8 @@
         "RhoA_specific_alignment",
         "GTP_loaded_state",
         "ROCK_contact_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ROCK_RBD": {
       "domains": [
@@ -467,7 +560,8 @@
       "pending_requirements": [
         "RBD_boundaries",
         "Rho_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "MYOII_HEAVY": {
       "domains": [
@@ -478,7 +572,8 @@
       "pending_requirements": [
         "class_II_motor_alignment",
         "coiled_coil_tail_architecture"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "COFILIN_ADFH": {
       "domains": [
@@ -488,7 +583,8 @@
       "pending_requirements": [
         "ADF_H_binding_surface",
         "Ser3_equivalent_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "CORT_F_ACTIN": {
       "domains": [
@@ -498,7 +594,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "actin_binding_repeat_architecture"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ARP2_ARP3": {
       "domains": [
@@ -508,7 +605,8 @@
       "pending_requirements": [
         "ARP2_ARP3_subunit_resolution",
         "complex_binding_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "WASP_VCA": {
       "domains": [
@@ -520,7 +618,8 @@
         "C_terminal_VCA_boundaries",
         "central_acidic_segment",
         "actin_binding_helix"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "VASP_EVH2": {
       "domains": [
@@ -531,7 +630,8 @@
       "pending_requirements": [
         "EVH2_G_F_actin_modules",
         "tetramerization_geometry"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PIPK_KIN": {
       "domains": [
@@ -541,7 +641,8 @@
       "pending_requirements": [
         "PIP5K_PIP4K_subtype_resolution",
         "catalytic_site_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PI3K_P110": {
       "domains": [
@@ -551,7 +652,8 @@
       "pending_requirements": [
         "p110_subtype_resolution",
         "catalytic_site_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "AKT_PH": {
       "domains": [
@@ -561,7 +663,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "PH_PIP3_pocket"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "GRB2_SH3": {
       "domains": [
@@ -572,7 +675,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "GRB2_SH3_specificity"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SOS_REM_CDC25": {
       "domains": [
@@ -582,7 +686,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "Ras_recognition_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RAS_GTPASE": {
       "domains": [
@@ -592,7 +697,8 @@
       "pending_requirements": [
         "G1_G5_site_alignment",
         "switch_state"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RAF_RBD": {
       "domains": [
@@ -602,7 +708,8 @@
       "support_scope": "domain_architecture",
       "pending_requirements": [
         "Ras_GTP_effector_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "CALPAIN_CYS": {
       "domains": [
@@ -612,7 +719,8 @@
       "pending_requirements": [
         "Cys_His_Asn_alignment",
         "isoform_activation_context"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "TENSIN_PTB": {
       "domains": [
@@ -621,7 +729,8 @@
       "support_scope": "diagnostic_domain",
       "pending_requirements": [
         "PTB_tail_recognition_surface"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PTP_CYS": {
       "domains": [
@@ -631,7 +740,21 @@
       "pending_requirements": [
         "PTP_WPD_Q_loop_alignment"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "HC.....R",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_041",
+        "EVO_043",
+        "EVO_049",
+        "EVO_051",
+        "EVO_052",
+        "EVO_053",
+        "EVO_054",
+        "EVO_055",
+        "EVO_056"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "PTEN_HCK": {
       "domains": [
@@ -642,7 +765,14 @@
         "PTEN_C2_architecture",
         "lipid_binding_surface"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "HCKAGKGR",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_081",
+        "EVO_082"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "GAP_ARG_FINGER": {
       "domains": [
@@ -652,7 +782,8 @@
       "pending_requirements": [
         "catalytic_arginine_alignment",
         "pseudo_GAP_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "RHO_P_LOOP": {
       "domains": [
@@ -662,7 +793,18 @@
       "pending_requirements": [
         "switch_region_alignment"
       ],
-      "inside_domain": true
+      "inside_domain": true,
+      "regex": "G....GK[ST]",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_083",
+        "EVO_084",
+        "EVO_085",
+        "EVO_094",
+        "EVO_095",
+        "EVO_096"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "PAX_Y_SUB": {
       "before_domains": [
@@ -671,67 +813,82 @@
       "pending_requirements": [
         "aligned_regulatory_tyrosine",
         "phosphorylation_state"
-      ]
+      ],
+      "regex": "Y..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_079"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
     },
     "ITGA_TM": {
       "pending_requirements": [
         "alpha_integrin_ectodomain_identity"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_TM_TAIL": {
       "pending_requirements": [],
       "evolutionary_variant_ids": [
         "EVO_033"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_ST": {
       "evaluator": "intermotif_st",
       "pending_requirements": [
         "conserved_ST_position_alignment",
         "regulatory_state"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_SYK_SITE": {
       "evaluator": "cytoplasmic_tail",
       "pending_requirements": [
         "Syk_binding_region_alignment",
         "binding_site_resolution"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "TLN_CALPAIN_SITE": {
       "unavailable_reason": "no_aligned_cleavage_site_or_junction_coordinates",
       "pending_requirements": [
         "head_rod_junction_alignment",
         "cleavage_site_accessibility"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "FAK_PY_SITE": {
       "unavailable_reason": "Y397_equivalent_position_not_mapped",
       "pending_requirements": [
         "Y397_equivalent_alignment",
         "phosphorylation_state"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "MLC_REG": {
       "unavailable_reason": "aligned_regulatory_light_chain_site_not_supplied",
       "pending_requirements": [
         "T18_S19_equivalent_alignment",
         "phosphorylation_state"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "PIPK_TALIN_TAIL": {
       "unavailable_reason": "isoform_specific_terminal_binding_sequence_not_defined",
       "pending_requirements": [
         "isoform_specific_tail_alignment"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "SH2_PY_GENERIC": {
       "unavailable_reason": "phosphotyrosine_position_and_state_not_supplied",
       "pending_requirements": [
         "phosphosite_position",
         "SH2_ligand_specificity"
-      ]
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGA_GFFKR": {
       "evolutionary_variant_ids": [
@@ -739,34 +896,666 @@
         "EVO_011",
         "EVO_020",
         "EVO_025",
-        "EVO_035"
+        "EVO_035",
+        "EVO_069",
+        "EVO_070",
+        "EVO_071"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "regex": "GFFKR",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ECM_RGD": {
       "evolutionary_variant_ids": [
-        "EVO_028"
+        "EVO_028",
+        "EVO_038",
+        "EVO_042",
+        "EVO_044",
+        "EVO_045",
+        "EVO_046",
+        "EVO_047",
+        "EVO_048",
+        "EVO_050",
+        "EVO_057",
+        "EVO_074",
+        "EVO_075",
+        "EVO_076",
+        "EVO_080",
+        "EVO_109"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "regex": "RGD",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_NPXY_PROX": {
       "evolutionary_variant_ids": [
         "EVO_031",
-        "EVO_032"
+        "EVO_032",
+        "EVO_072",
+        "EVO_073"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "regex": "NP.[YF]",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
     },
     "ITGB_NXXY_DIST": {
       "evolutionary_variant_ids": [
         "EVO_036"
       ],
-      "variant_gate": "require_family_region_topology_and_homologous_alignment_before_weight_contribution"
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support",
+      "regex": "N..[YF]",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "FAK_GRB2_PY": {
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "Y925-equivalent or alternative Grb2-compatible exposed pY site; actual phosphorylation separate"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "regex": "Y.N",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_066"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "GRB2_SH2": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Grb2-specific SH2 specificity pocket; distinguish pY-binding potential from phosphosite state"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^SH2"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "SHC_PY": {
+      "support_scope": "sequence_pattern",
+      "pending_requirements": [
+        "Shc architecture and pY site context or aligned functional alternative; phosphorylation separate"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "regex": "Y.N",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_105"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "ZASP_PDZ": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "OG0000097 ZASP_LIKE only; PDZ_ZASP52-like signature; LIM not required"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^PDZ_ZASP52"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "role_gate": "ZASP_LIKE; OG0000097 specific PDZ_ZASP52-like domain; LIM-less is compatible"
+    },
+    "ZASP_EXT_PDZ": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Map extended PDZ fold and compatible alpha-actinin contact; noncanonical interface permitted"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ACTN_ZASP_INTERFACE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Map partner-specific contact independently of CH actin-binding cassette; exact residues unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "RAP1_SWITCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Rap1 subgroup and nucleotide state; GTPase fold alone insufficient"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "RIAM_RA": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "RA architecture and Rap1 specificity; alternative scaffold architecture permitted"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^RA_"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "RIAM_TLN_HELIX": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Aligned or structurally analogous talin-binding helix; no universal short regex"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "TLN_RIAM_POCKET": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "RIAM-compatible surface distinct from generic VBS evidence"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PIK3R_REG": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "p85-like family and C1-containing variant retained; exact p110 association unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^SH2"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PIK3R_ISH2": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Map partner contact and coiled-coil geometry; C1 extension not an exclusion"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PI3K_ADAPTOR": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Class I catalytic subgroup and compatible p85 interface"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PI3K_LIPID_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Substrate specificity, catalytic site and membrane access; not protein binding"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PTEN_LIPID_INTERFACE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Catalytic site geometry, membrane access and PIP3 specificity"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PDPK1_PH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "PH pocket and lipid specificity; no generic PH equivalence"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^PH"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PDPK1_KIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Catalytic residues and cognate substrate recognition"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(STKc|PKc|kinase)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "AKT_ACTIVATION_SITE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Aligned activating phosphoacceptor or experimentally supported equivalent; PTM state separate"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "AKT_KIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Catalytic competence and family context; retain PICOT extensions"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(STKc|PKc|kinase)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "MTOR_ARCH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "TOR-specific architecture; not generic PI3K lipid activity"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(PIKK|TOR|PI3Kc)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "MTOR_RAPTOR": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "mTORC1 association and contact geometry unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "RAPTOR_ARCH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Family-specific Raptor structure and TOR contact"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^Raptor"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "S6K_SITE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Aligned phosphoacceptor and recruitment context; actual phosphorylation separate"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "GSK3_SITE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "AKT-compatible aligned regulatory site; no assumed human residue numbering"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ACTIN_ASSEMBLY": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Filament-competent surfaces; distinguish ARPs; polymerization state unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "MYOII_MOTOR": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Motor ATP/actin sites, class II architecture and nucleotide state; rod-only excluded"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(MYSc|Myosin_head)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PPP1R12_ARCH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "MYPT subgroup; ankyrin repeats alone insufficient"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(ANKYR|Ank_|ankyrin)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PPP1R12_REG_SITE": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Aligned regulatory phosphosite or equivalent; PP1 association and state unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "MLCK_KIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "MLCK subtype, calmodulin dependence where applicable, light-chain substrate identity unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(STKc|PKc|kinase)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "FILAMIN_ACTIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Family-specific CH cassette and filament interface"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^CH"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PLASTIN_ACTIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Four CH domain architecture and filament geometry"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^CH"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "NEURABIN_ACTIN": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Family-specific actin-binding segment; PDZ alone insufficient"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PROFILIN_ACTIN": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Actin-binding surface and nucleotide-exchange context"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^Profilin"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ABI_WRC": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "ABI-specific architecture and WRC assembly; no inferred WH2 or direct ARP2 binding"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ARPC2_INTERFACE": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Subunit-specific identity and complete Arp2/3 context"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^Arp2_3"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "RAB_SWITCH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Rab subtype, nucleotide state, compartment identity; not direct cargo binding"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^(Rab|RAB)"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "EHD_ARCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Membrane recruitment and recycling context"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ENDOPHILIN_ARCH": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Endophilin-specific architecture and endosomal context"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^BAR",
+        "^SH3"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_LAMININ_ARCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Chain subtype, secretion and assembly; no assumed ligand specificity"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_COLLAGEN_ARCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Secretion, collagen IV subtype and matrix assembly"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_PERLECAN_ARCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Perlecan family and secretion; deposition unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_SPONDIN_ARCH": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Spondin family and secretion; ligand engagement unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_ITGA_LIGAND": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Compatible alpha/beta heterodimer and ligand class; RGD-independent alternatives permitted"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "MMP_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Aligned metal-binding and catalytic residues, substrate access"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ADAM_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Distinguish catalytic and noncatalytic family members; substrate unresolved"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ADAMTS_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Catalytic residues, secretion and substrate accessibility"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "TOLLOID_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Metal-binding and substrate recognition; extracellular context"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PLC_LIPID_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Lipid substrate, catalytic residues and membrane access"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "PKC_C1": {
+      "support_scope": "diagnostic_domain",
+      "pending_requirements": [
+        "Novel PKC subgroup and DAG-specific pocket; C1 alone insufficient"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "contextual_prescreen",
+      "domains": [
+        "^C1"
+      ],
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "DGK_LIPID_CATALYSIS": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Catalytic architecture, membrane access and lipid specificity"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "FAK_PRR": {
+      "support_scope": "context_slim",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Proline-rich sequence near pY397-equivalent; SRC SH3 specificity"
+      ],
+      "regex": "P..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_067",
+        "EVO_068"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "CORT_NTA_DDW": {
+      "support_scope": "context_slim",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Acidic flanking residues, conserved Trp and full cortactin architecture"
+      ],
+      "regex": "D[DE]W",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_039",
+        "EVO_040"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "SOS_PRR": {
+      "support_scope": "context_slim",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Multiple PXXP ligands in SOS C terminal with SH3 compatible flanks"
+      ],
+      "regex": "P..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_106",
+        "EVO_107",
+        "EVO_108"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "SRCIN1_PRO": {
+      "support_scope": "context_region",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Complete p140Cap/SRCIN1 architecture; context-specific Src association and Csk-dependent inhibition"
+      ],
+      "regex": "P..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict.",
+      "evolutionary_variant_ids": [
+        "EVO_118"
+      ],
+      "variant_gate": "retain_all_hits; context-compatible features can contribute blueprint evidence without alignment; conservation and site equivalence claims need independent support"
+    },
+    "BCAR1_YXXP": {
+      "support_scope": "ptm_site",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Multiple YxxP sites in central substrate domain; Src/FAK-dependent phosphorylation and Crk SH2 partner; stretch accessibility"
+      ],
+      "regex": "Y..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "SH3_PRR_GENERIC": {
+      "support_scope": "generic_slim",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Basic flanking residues, class-I/II SH3 motif context, partner-SH3 specificity"
+      ],
+      "regex": "P..P",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "ECM_PHSRN": {
+      "support_scope": "context_slim",
+      "evaluation_mode": "contextual_prescreen",
+      "pending_requirements": [
+        "Expected neighboring FNIII10 RGD in same molecule; correct interdomain geometry"
+      ],
+      "regex": "PHSRN",
+      "noncanonical_handling": "Retain context-compatible alternatives; distinguish missing match, unassessed context, and demonstrated conflict."
+    },
+    "CURATED_ARCH_REVIEW": {
+      "support_scope": "context_or_interface",
+      "pending_requirements": [
+        "Compare current candidate family, distinct domains, order, completeness and orthogroup subgroup; existing annotations are prior evidence only; no generic motif or edge inferred"
+      ],
+      "evaluation_status": "NOT_ASSESSED",
+      "evaluation_mode": "external_feature_evidence"
     }
-  },
-  "evolutionary_runtime": {
-    "alpha_juxtamembrane_max_offset": 20,
-    "score_application": "none_additive_review",
-    "alignment_rescue": "anchored_divergent_site_review_only"
   },
   "evolutionary_variation_policy": {
     "spec_extension_key": "evolutionary_motif_library",
@@ -775,21 +1564,20 @@
     "preserve_original_scoring_assumptions": true,
     "variants_are_candidate_patterns_not_observations": true,
     "variant_evaluation_order": [
-      "family_and_orthogroup",
-      "protein_sequence",
-      "domain_architecture",
-      "topology_and_region",
-      "regex_or_alignment_rescue",
-      "homologous_site_conservation",
-      "partner_interface",
-      "existing_node_edge_weight_model"
+      "curated_family_role_and_subgroup",
+      "sequence_and_region",
+      "canonical_degenerate_and_chemistry_prescreen",
+      "alignment_or_structure_rescue_when_available",
+      "architecture_topology_accessibility",
+      "complementary_partner_and_pair_context",
+      "separate_evidence_overlay"
     ],
     "region_specific_scanning": true,
     "paralog_subgroup_specific": true,
     "require_alignment_for_conservation_claim": true,
     "alignment_absent_status": "NOT_EVALUATED",
-    "missing_context_status": "UNRESOLVED",
-    "variant_found_without_context": "PRESCREEN_ONLY",
+    "missing_context_status": "NOT_EVALUATED",
+    "variant_found_without_context": "PRESCREEN_CONTEXT_PENDING_RETAINED",
     "overlap_rule": "one locus per parent feature family; no double-counting of alternative regexes",
     "structural_signatures_not_slimes": [
       "STRUCTURAL_REPEAT_SIGNATURE",
@@ -800,14 +1588,163 @@
     ],
     "caution": "Never promote an interaction edge solely from variant matching; require both template endpoints and complementary interface evidence.",
     "special_handling": {
-      "ITGA_GFFKR": "permit GFFxR-like observed variants only in short cytosolic juxtamembrane alpha tail after a verified single TM",
+      "ITGA_GFFKR": "GFFXR all 20 standard amino acids; retain compatible alternatives; verified cytosolic juxtamembrane location supports feature; alignment needed only for conservation claim.",
       "ITGA_FG_GAP": "seven-blade alpha integrin beta-propeller plus family-specific architecture; ectodomain region signatures do not act as independent SLiM interactions",
       "ITGB_MIDAS": "D.S.S is canonical screen; D.S.T is exploratory only pending validated beta-I metal-site alignment",
       "ITGB_NPXY_PROX": "NP.Y, NP.F and NP.[YF] are overlapping aliases; one proximal feature, not cumulative",
-      "ITGB_NXXY_DIST": "confirm second cytosolic motif downstream of proximal one and an intact F3 reader in partner",
+      "ITGB_NXXY_DIST": "Retain any detected distal candidate; assess order, S/T and partner context separately; do not discard if proximal canonical pattern missing.",
       "ITGB_TM_TAIL": "do not treat broad membrane-proximal HDXR regex as a subtype-identification sequence",
       "ITGB_BETA_I": "Cys pattern is only an EGF-region prescreen and not a beta-integrin identifier",
       "ECM_RGD": "extracellular accessibility and compatible integrin ligand class mandatory"
+    },
+    "score_handling": "Context-compatible noncanonical pattern contributes the same observed sequence/context components as canonical; no identity bonus. Incomplete positive evidence retained as descriptive support; missing context leaves readiness pending, not zero confidence. Unknown alignment does not veto feature support or imply nonconservation."
+  },
+  "atlas_claim_policy": {
+    "default_claim_status": "EVIDENCE_BASED_HYPOTHESIS",
+    "declaration": "All network interactions and mechanistic claims in the Schistosoma-adhesome Atlas are evidence-based hypotheses unless an individual claim is explicitly identified as supported by a cited Schistosoma-specific source. Motif, domain, localization and evolutionary matches are computational evidence, not independent validation of binding.",
+    "exceptions": "Only source-linked Schistosoma-specific claims that are explicitly cited and identified in source metadata; never inferred from motif scores.",
+    "source_metadata_preserved": true,
+    "annotation_limitation_flags": [],
+    "computational_scores_are_not_claim_certification": true
+  },
+  "deterministic_evolutionary_scoring": {
+    "version": "motif-evo-2.0",
+    "alpha_juxtamembrane_max_offset": 40,
+    "distal_st_max_spacing": 70,
+    "status": "DETERMINISTIC",
+    "scope": "Evidence overlay for current 98-template graph; preserve legacy numerical scores",
+    "weights": {
+      "regex_match": 0.2,
+      "atlas_role_match": 0.15,
+      "expected_region": 0.2,
+      "family_architecture": 0.2,
+      "topology": 0.1,
+      "orthogroup_site_conservation": 0.15
+    },
+    "round_digits": 4,
+    "score_range": [
+      0.0,
+      1.0
+    ],
+    "absence_policy": {
+      "missing_sequence": "NOT_SCANNED",
+      "no_match_in_sequence": "NO_MATCH_UNDER_ASSESSED_PATTERNS",
+      "missing_context": "NOT_EVALUATED",
+      "alignment_unavailable": "NOT_EVALUATED",
+      "known_context_conflict": "CONTEXT_CONFLICT"
+    },
+    "evidence_unit": "protein_id + parent_rule_id; one score per independent biological feature regardless of aliases, overlapping hits, or repeated patterns",
+    "score_aggregation": "Maximum per protein_id + parent_rule_id; never sum aliases or alternative loci. Retain raw hits, assessed fraction and missing components.",
+    "midas_canonical_rule": "D.S.S canonical prescreen; D.S.T and D.S.[ST] considered exploratory unless domain-aligned metal coordination is supplied",
+    "topology_rule": "A verified topological mismatch makes a motif ineligible for network promotion.",
+    "readiness_gates": {
+      "sequence_required": true,
+      "role_required": true,
+      "region_required": true,
+      "architecture_required": true,
+      "topology_when_applicable": true,
+      "alignment_required_for_claim_of_evolutionary_conservation": true,
+      "complementary_partner_required_for_edge": true,
+      "pair_specific_context_required_for_interface_resolution": true
+    },
+    "region_mismatch_handling": "Retain raw hit; network_eligible=false for this mechanism; context conflict separately recorded.",
+    "critical_site_handling": "For catalysis, metal coordination, phosphoacceptors and disulfide sites, divergent alternatives remain evidence of family/region but do not establish retained catalytic/PTM function without independent site evidence. Y/F can preserve aromatic docking potential but F cannot be phosphorylated as Tyr.",
+    "distal_tail_handling": "Retain distal candidate even when proximal match or S/T is missing; mark contextual uncertainty, require ordered homologous region for resolution.",
+    "missing_context_handling": "Unknown component contributes no observed support to fixed-weight lower bound; it is not a negative score. Report assessed-weight-normalized support separately; unresolved network_score null/blank, known contradiction blocked and audit retained.",
+    "structural_pattern_handling": "FG-GAP blades, cysteine loops, ectodomain signatures and transmembrane blocks support node identity or architecture but are not binding SLiMs.",
+    "edge_scoring": "Endpoint feature support is not pair-specific interface evidence. Preserve all current hypotheses; only explicitly supplied compatible pair evidence resolves pair context. No automatic E-tier or numerical score changes.",
+    "override_base_weights": false,
+    "input_schema": {
+      "fasta": "protein_id at first whitespace-delimited token",
+      "region_tsv": [
+        "protein_id",
+        "region_type",
+        "start_aa",
+        "end_aa",
+        "architecture_supported",
+        "topology_supported",
+        "functional_site_supported",
+        "accessibility_supported"
+      ],
+      "rule_support_tsv": [
+        "protein_id",
+        "rule_id",
+        "status"
+      ],
+      "alignment_manifest": "Declared orthogroup/subgroup FASTA alignments with exact candidate sequence hashes and reviewed site anchors",
+      "anchored_rescue_tsv": "Reviewed anchored candidate site TSV with exact protein_id, rule_id, start_aa, end_aa, matched_sequence, reference_id, reference_site, alignment_id, evidence_type, rationale and optional supported context. Never invent alignment anchors.",
+      "pair_support_tsv": [
+        "Edge_ID",
+        "status",
+        "evidence_reference"
+      ]
+    },
+    "output_schema": [
+      "variant_hits.tsv",
+      "candidate_variant_scores.tsv",
+      "edge_variant_evidence.tsv",
+      "scan_qc.json"
+    ],
+    "claim_annotation": "All network interactions and mechanistic claims in the Schistosoma-adhesome Atlas are evidence-based hypotheses unless an individual claim is explicitly identified as supported by a cited Schistosoma-specific source. Motif, domain, localization and evolutionary matches are computational evidence, not independent validation of binding.",
+    "sequence_component_semantics": "Legacy regex_match weight is preserved; exact/degenerate observed patterns and reviewed anchored sites use 1, automatic MSA candidate uses observed chemistry similarity fraction. Alignment rescue provenance is separate; never infer that regex matched."
+  },
+  "evolutionary_evidence_retention": {
+    "retention": "All canonical, degenerate, chemistry-compatible, alignment-rescued and structure-rescued hypotheses remain in evidence ledger. No motif mismatch alone deletes a curated candidate or edge.",
+    "classes": {
+      "CANONICAL_OR_DEGENERATE": "Observed sequence pattern; context required for support",
+      "PHYSICOCHEMICAL_ALTERNATIVE": "Compatible residue chemistry; function remains hypothetical",
+      "ALIGNMENT_RESCUED": "Anchored homologous region without exact regex; require reviewed site anchor and report substitutions/indels",
+      "STRUCTURAL_ANALOGUE": "Independent structural or functional-interface evidence; may be nonhomologous; no ancestry inference",
+      "PRESCREEN_CONTEXT_PENDING": "Observed match with missing context; retain as partial evidence",
+      "CONTEXT_CONFLICT": "Known incompatibility; retain for audit, block only specific mechanism",
+      "NO_MATCH": "No qualifying pattern in evaluated sequence/region; not functional absence",
+      "NOT_ASSESSED": "Missing inputs, no penalty"
+    },
+    "contribution": "Context-compatible noncanonical pattern contributes the same observed sequence/context components as canonical; no identity bonus. Incomplete positive evidence retained as descriptive support; missing context leaves readiness pending, not zero confidence. Unknown alignment does not veto feature support or imply nonconservation.",
+    "alignment_rescue_input": "Reviewed anchored candidate site TSV with exact protein_id, rule_id, start_aa, end_aa, matched_sequence, reference_id, reference_site, alignment_id, evidence_type, rationale and optional supported context. Never invent alignment anchors.",
+    "critical_residues": "For catalysis, metal coordination, phosphoacceptors and disulfide sites, divergent alternatives remain evidence of family/region but do not establish retained catalytic/PTM function without independent site evidence. Y/F can preserve aromatic docking potential but F cannot be phosphorylated as Tyr.",
+    "orthogroup_scope": "Use curated family/role and paralog subgroups; no transfer across mixed OG0000097 subgroups. Preserve unrooted tree interpretation.",
+    "nonprotein": "No FASTA, motif score, protein orthogroup or protein confidence for lipid/metabolite/complex nodes; track assembly/catalysis/compartment requirements separately.",
+    "pair_gate": "Endpoint feature support is not pair-specific interface evidence. Preserve all current hypotheses; only explicitly supplied compatible pair evidence resolves pair context. No automatic E-tier or numerical score changes.",
+    "aggregation": "Maximum per protein_id + parent_rule_id; never sum aliases or alternative loci. Retain raw hits, assessed fraction and missing components.",
+    "score_missing": "Unknown component contributes no observed support to fixed-weight lower bound; it is not a negative score. Report assessed-weight-normalized support separately; unresolved network_score null/blank, known contradiction blocked and audit retained.",
+    "sources": "Prior source URLs inherited, not independently revalidated in this configuration update.",
+    "automatic_aligned_discovery": {
+      "scanner_flag": "--discover-aligned-alternatives",
+      "requires": "Exact verified MSA sequences, same curated role and orthogroup, resolved subgroup for multi-copy groups, context-supported seed hit.",
+      "chemistry_classes": [
+        "LIVM",
+        "FYW",
+        "KRH",
+        "DE",
+        "ST",
+        "NQ",
+        "AG"
+      ],
+      "similarity": "Aligned identical or class-compatible columns / all non-double-gap columns; indels count as mismatches. Retain every mapped nonempty standard-AA segment not already represented at that locus. No universal cutoff.",
+      "evidence": "ALIGNMENT_SIMILARITY_CANDIDATE; contributes descriptive observed sequence-similarity component only; functional equivalence pending; no automatic network promotion."
+    }
+  },
+  "network_blueprint_policy": {
+    "version": "2.0-blueprint-overlay",
+    "claim": "All network interactions and mechanistic claims are evidence-based hypotheses unless explicitly linked to cited Schistosoma-specific findings. Computational evidence is not validation of binding.",
+    "node_policy": "All tier-assigned protein candidates plus explicitly provisional SOS roles. Legacy scores only carried for unchanged identity and role (PAX role rename exception). No new numerical node score without application of original matrix.",
+    "pair_policy": "Deterministically enumerate all distinct same-species role-compatible pairs; no arbitrary representative. Pair possibilities are not independent observations. Existing eligible exact pair edge classes and numeric weights retained; new E3 only with positive features at both endpoints and non-pathway; E4 otherwise, not a numerical penalty. New scores blank.",
+    "coverage_policy": "Observed or partially supported requirements and annotated domain prescreens counted once per endpoint requirement. Coverage is a descriptive fraction of enumerated feature requirements, not a probability; unresolved exact mechanism recorded separately. Nonprotein entities do not have protein scores.",
+    "scan_policy": "Original observations immutable; no new FASTA/alignment scan. Domain prescreen on annotation string only; no inferred phosphorylation, motif or evolutionary conservation.",
+    "unresolved": "MEK-specific candidate, VKR1 mapping, myosin light chain and additional exact interfaces require targeted curation. No automatic generic family reassignment.",
+    "score_policy": "Do not treat blank scores as zero. Historical weights and current feature coverage are distinct and not interchangeable. No experimental availability penalties.",
+    "network_counts": {
+      "input_pairs": 1673,
+      "templates": 98,
+      "protein_nodes": 3086,
+      "nonprotein_nodes": 56
+    },
+    "role_guard": {
+      "PAXILLIN": "OG0000097 curated four-LIM only",
+      "ZASP_LIKE": "OG0000097 PDZ_ZASP52-like LIM-less only",
+      "SOS": "Four explicitly provisional unassigned candidates only",
+      "nonprotein": "No protein scoring"
     }
   }
 }

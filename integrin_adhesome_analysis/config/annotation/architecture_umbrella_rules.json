@@ -1,0 +1,117 @@
+{
+  "version": "1.0",
+  "families": [
+    {
+      "id": "actin", "label": "Actin and actin-related proteins",
+      "family": "actin", "compatible": ["actin_conventional", "actin_like", "arp2_like", "arp3_like", "arp4_like", "arp1_like", "arp6_like", "arp8_like"],
+      "core": [["PF00022|ACTIN|Actin|ASKHA_NBD_actin|ASKHA_NBD_Arp4_ACTL6-like|ASKHA_NBD_Arp10"]],
+      "extra_features": ["Integrase_H2C2"],
+      "examples": ["Actin (conventional)", "Actin-related family", "Actin-related/H2C2-containing protein", "ARP2", "ARP3", "ARP4-like"],
+      "subfamilies": [
+        {"label": "Conventional actin-like", "specific_cdd": ["ASKHA_NBD_actin", "Actin_conventional", "Actin_cytoplasmic"]},
+        {"label": "ARP2-like", "specific_cdd": ["Arp2"]},
+        {"label": "ARP3-like", "specific_cdd": ["Arp3"]},
+        {"label": "ARP4/ACTL6-like", "specific_cdd": ["ASKHA_NBD_Arp4_ACTL6-like"]},
+        {"label": "ARP10-like", "specific_cdd": ["ASKHA_NBD_Arp10"]}
+      ]
+    },
+    {
+      "id": "tubulin", "label": "Tubulin family",
+      "family": "tubulin_like", "compatible": ["alpha_tubulin", "beta_tubulin", "gamma_tubulin", "tubulin_alpha", "tubulin_beta", "tubulin_gamma"],
+      "core": [["TUBULIN_N", "TUBULIN_C"]], "partial": [["TUBULIN_N"], ["TUBULIN_C"]],
+      "examples": ["α-tubulin", "α-tubulin fusion candidate", "β-tubulin", "β-tubulin fragment", "γ-tubulin"],
+      "subfamilies": [
+        {"label": "Alpha-tubulin-like", "specific_cdd": ["alpha_tubulin"]},
+        {"label": "Beta-tubulin-like", "specific_cdd": ["beta_tubulin"]},
+        {"label": "Gamma-tubulin-like", "specific_cdd": ["gamma_tubulin"]}
+      ]
+    },
+    {
+      "id": "collagen", "label": "Collagen-like extracellular matrix proteins",
+      "family": "collagen_like", "compatible": ["collagen_IV_like", "collagen_V_like", "fibrillar_collagen_like"],
+      "core": [["COLLAGEN", "COLLAGEN"]], "partial": [["COLLAGEN"]],
+      "extra_features": ["LAM_G", "VWC|PF00093"], "examples": ["Collagen-like extracellular-matrix protein, subtype unresolved", "Type IV collagen-like basement-membrane protein", "Laminin-G-containing collagen-like extracellular-matrix protein", "VWC-domain-containing collagen-like extracellular-matrix protein"],
+      "subfamilies": [
+        {"label": "Type IV collagen-like", "signature": [["COLLAGEN", "COLLAGEN", "C4|PF01413"]]},
+        {"label": "Fibrillar collagen-like", "signature": [["COLLAGEN", "COLLAGEN", "COLFI|PF01410"]]}
+      ]
+    },
+    {
+      "id": "calpain", "label": "Calpain family",
+      "family": "calpain_like", "compatible": ["nonclassical_calpain"],
+      "core": [["CALPAIN", "CALPAIN_III"]], "partial": [["CALPAIN"]],
+      "extra_features": ["MIT|PF04212", "C2"], "examples": ["Calpain family (Peptidase C2)", "Calpain-A/B-like PEF-containing calpain family", "Classical PEF-containing calpain family", "MIT-domain-containing noncanonical calpain family", "C2-domain-containing noncanonical calpain"],
+      "subfamilies": [
+        {"label": "Calpain-A/B-like", "specific_cdd": ["EFh_PEF_CalpA_B"], "required": [["CALPAIN", "CALPAIN_III", "EFh_PEF_CalpA_B"]], "source": "https://www.ncbi.nlm.nih.gov/Structure/cdd/cd16196"},
+        {"label": "Classical Group-II PEF calpain-like", "specific_cdd": ["EFh_PEF_Group_II_CAPN_like", "EFh_PEF_CAPN1_like"], "required": [["CALPAIN", "CALPAIN_III", "EFh_PEF_Group_II_CAPN_like|EFh_PEF_CAPN1_like"]], "source": "https://www.ncbi.nlm.nih.gov/Structure/cdd/cd16189"}
+      ]
+    },
+    {
+      "id": "dynamin", "label": "Dynamin superfamily",
+      "family": "dynamin_like", "compatible": ["OPA1_like", "DRP1_like", "dynamin_related_like"],
+      "core": [["DYNAMIN_N|DLP_1|DLP_2|DYNc", "DYNAMIN_GED|GED|PF02212"], ["DYNAMIN_N|DLP_1|DLP_2", "OPA1_C"]],
+      "partial": [["DYNAMIN_N|DLP_1|DLP_2|DYNc"], ["PH", "DYNAMIN_GED|GED|PF02212"]],
+      "examples": ["Classical dynamin-family membrane-remodelling GTPase", "Dynamin-related membrane-remodelling GTPase, subtype unresolved", "OPA1-family mitochondrial dynamin GTPase"],
+      "subfamilies": [
+        {"label": "Classical dynamin-like", "signature": [["DYNAMIN_N|DLP_1|DYNc", "PH|PH_dynamin", "DYNAMIN_GED|GED|PF02212"]]},
+        {"label": "OPA1-like", "signature": [["DYNAMIN_N|DLP_1|DLP_2", "OPA1_C"]]}
+      ]
+    },
+    {
+      "id": "hsp70", "label": "HSP70 family",
+      "family": "HSP70_like", "compatible": ["HSP70", "HSPA9_like", "BiP_like", "HYOU1_like"],
+      "core": [["HSP70|PF00012|DnaK|ASKHA_NBD_HSP70_HSPA1|ASKHA_NBD_HSP70_BiP|ASKHA_NBD_HSP70_HYOU1|ASKHA_NBD_HSP70_HSPA9"]],
+      "examples": ["HSP70 family protein", "HSP70", "BiP/Grp78 family", "HSPA9/Mortalin-like HSP70", "HYOU1/ORP150-like HSP70"],
+      "subfamilies": [
+        {"label": "HSPA1/Hsc70-like", "specific_cdd": ["ASKHA_NBD_HSP70_HSPA1"], "source": "https://www.ncbi.nlm.nih.gov/Structure/cdd/cd10233"},
+        {"label": "BiP/Grp78-like", "specific_cdd": ["ASKHA_NBD_HSP70_BiP"]},
+        {"label": "HYOU1/ORP150-like", "specific_cdd": ["ASKHA_NBD_HSP70_HYOU1"]},
+        {"label": "HSPA9/mortalin-like", "specific_cdd": ["ASKHA_NBD_HSP70_HSPA9"]}
+      ]
+    },
+    {
+      "id": "tensin", "label": "Tensin and tensin-related adaptors",
+      "family": "tensin_related_like", "compatible": ["tensin_like"],
+      "core": [["SH2", "PTB_tensin"], ["PTB_tensin-related", "SH2"], ["PF10409", "SH2", "PTB"]],
+      "partial": [["PTB_tensin|PTB_tensin-related|SH2_Tensin_like"]],
+      "examples": ["Tensin-family focal-adhesion scaffold", "Long-form PTB–SH2 tensin-related signalling adaptor family", "PTB–SH2 tensin-related signalling adaptor family"],
+      "subfamilies": [
+        {"label": "Canonical tensin-like", "signature": [["PF10409", "SH2", "PTB_tensin|PTB"]]},
+        {"label": "PTB–SH2 tensin-related", "signature": [["PTB_tensin-related", "SH2"]]}
+      ]
+    },
+    {
+      "id": "myosin_ii", "label": "Class-II myosin motor and rod family",
+      "family": "myosin_II_like", "compatible": ["myosin_like"],
+      "core": [["MYSc_class_II|MYOSIN_MOTOR", "MYOSIN_TAIL"]],
+      "partial": [["MYOSIN_TAIL"]],
+      "examples": ["Class-II myosin heavy chain", "Class-II myosin tail/rod protein"]
+    },
+    {
+      "id": "rhogap", "label": "RhoGAP family",
+      "family": "RhoGAP_like", "compatible": ["GRAF_like", "srGAP_like"],
+      "core": [["RHO_GAP|RhoGAP"]], "extra_features": ["MyTH4", "C2"],
+      "examples": ["C2-RhoGAP protein", "GRAF-family BAR–PH RhoGAP", "MyTH4-containing RhoGAP", "srGAP family RhoGAP"],
+      "subfamilies": [
+        {"label": "GRAF-like", "signature": [["BAR-PH_GRAF_family", "RHO_GAP|RhoGAP"]]},
+        {"label": "srGAP-like", "signature": [["F-BAR_srGAP", "RHO_GAP|RhoGAP", "SH3"]]}
+      ]
+    },
+    {
+      "id": "akt", "label": "AKT/PKB kinase family",
+      "family": "AKT_like",
+      "core": [["PH_PKB", "KINASE|STKc_PKB"], ["PH", "STKc_PKB"]],
+      "extra_features": ["GRX_PICOT_like"],
+      "examples": ["AKT/PKB-family kinase with C-terminal PICOT-like glutaredoxin domain", "AKT/PKB-family serine/threonine kinase"]
+    },
+    {
+      "id": "erm_nf2", "label": "ERM/NF2 cytoskeletal linker family",
+      "family": "ERM_NF2_like", "compatible": ["ERM_like", "NF2_merlin_like"],
+      "core": [["FERM F1|FERM_F1|FERM_F1_Merlin|PF09379", "PF00769"]],
+      "examples": ["ERM/NF2-family cytoskeletal linker"],
+      "subfamilies": [
+        {"label": "Merlin/NF2-like", "specific_cdd": ["FERM_F1_Merlin"]}
+      ]
+    }
+  ]
+}

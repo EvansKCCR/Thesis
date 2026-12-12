@@ -326,14 +326,19 @@ def load_stage1_context(path):
         required={'protein_id','family','module','status'}
         if not required<=set(header):raise ValueError('Stage 1 workbook requires protein_id, family, module and status columns')
         ix={k:header.index(k) for k in required}; out={}
+        motif_family_column=header.index('motif_family') if 'motif_family' in header else None
         for row in rows:
             pid=str(row[ix['protein_id']] or '').strip()
             if not pid:continue
-            item=out.setdefault(pid,{'families':set(),'modules':set(),'statuses':set()})
+            item=out.setdefault(pid,{'families':set(),'modules':set(),'statuses':set(),'family_modules':defaultdict(set)})
             for col,key in [('family','families'),('module','modules'),('status','statuses')]:
                 val=str(row[ix[col]] or '').strip()
                 if val:item[key].add(val)
-        return {k:{'families':sorted(v['families']),'modules':sorted(v['modules']),'status':';'.join(sorted(v['statuses']))} for k,v in out.items()}
+            fam, module=(str(row[ix[key]] or '').strip() for key in ('family','module'))
+            motif_family=str(row[motif_family_column] or '').strip() if motif_family_column is not None else fam
+            if motif_family and module:item['family_modules'][motif_family].add(module)
+        return {k:{'families':sorted(v['families']),'modules':sorted(v['modules']),'status':';'.join(sorted(v['statuses'])),
+                   'family_modules':{fam:sorted(modules) for fam,modules in v['family_modules'].items()}} for k,v in out.items()}
     finally:book.close()
 
 
@@ -342,6 +347,7 @@ def main(argv=None):
     import master_library
     import family_identity_review
     import import_sequence_context
+    import site_context
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version',action='version',version='adhesome-motif '+VERSION)
     parser.add_argument('--input-dir', type=Path, default=_layout_resource(HERE/'family_specific_candidate_library'))
@@ -391,6 +397,11 @@ def main(argv=None):
     args.library=args.library or (current_workbook if current_workbook.is_file() else None)
     args.library=args.library or _layout_resource(HERE/'Motif_library')/('adhesion_core.json' if args.motif_scope=='adhesion' else 'motif_master.json')
     snapshot=master_library.load(args.library,args.motif_scope)
+    motif_config=_LAYOUT_BUNDLE_ROOT/'config/motif_annotation'
+    policy_path=motif_config/'site_context_policy.json'
+    variants_path=motif_config/'schistosoma_evolutionary_motif_variants.tsv'
+    policy=site_context.load_policy(policy_path)
+    snapshot['rules']=site_context.catalogue_rules(snapshot['rules'],policy,variants_path)
     files=sorted(p for p in args.input_dir.iterdir() if p.suffix.lower() in ('.fa','.faa','.fasta'))
     if not files: parser.error('No FASTA files')
     families={}
@@ -404,8 +415,11 @@ def main(argv=None):
     if args.topology_dir and not topology_paths: parser.error('No predicted_topologies.3line files found')
     if args.topology_file: topology_paths.append(args.topology_file)
     topology_paths += args.topology_zip
-    if args.context_dir and not topology_paths:
-        topology_paths.append(_layout_resource(args.context_dir/'deeptmhmm_predicted_topologies.3line'))
+    context_paths={}
+    if args.context_dir:
+        context_paths=import_sequence_context.context_files(args.context_dir,include_topology=not topology_paths)
+        if not topology_paths:
+            topology_paths.append(context_paths['deeptmhmm_predicted_topologies.3line'])
     topology_audit=curated.import_topology(topology_paths,families,regions)
     sequence_context,cdd_hits=import_sequence_context.load(args.context_dir,families,topology_audit,regions,include_all=True) if args.context_dir else ({},[])
     evidence=master_library.load_evidence(args.evidence,families,snapshot)
@@ -436,7 +450,8 @@ def main(argv=None):
                 if candidate.is_file():stage1_path=candidate;break
             if stage1_path:break
     stage1_context=load_stage1_context(stage1_path) if stage1_path else {}
-    master_result=master_library.scan(snapshot,families,regions,evidence,out,write_tsv,sequence_context,stage1_context)
+    master_result=master_library.scan(snapshot,families,regions,evidence,out,write_tsv,sequence_context,stage1_context,
+                                      policy=policy,cdd_hits=cdd_hits)
     result=dict(annotation_rows=master_result['sequence_annotation_rows'],context_filters_implemented=True,feature_groups=['adhesion_core','general_regulatory'])
     stages,tool_paths,versions=external(discovery_families,out,args)
     stages.extend(dict(family=name,stage='family_discovery',status='skipped',
@@ -468,8 +483,7 @@ def main(argv=None):
     write_tsv(_layout_resource(out/'used_regions.tsv'),[dict(family=f,sequence_id=i,region=n,start=a,end=b) for (f,i),rs in regions.items() for n,a,b in sorted(set(rs))],
               ['family','sequence_id','region','start','end'])
     inputs=files+[args.library,args.rules,domain_source,Path(__file__),_layout_resource(HERE/'curated_annotation.py'),_layout_resource(HERE/'master_library.py'),_layout_resource(HERE/'family_identity_review.py'),_layout_resource(HERE/'import_sequence_context.py')]+topology_paths
-    if args.context_dir:
-        inputs += [args.context_dir/name for name in ('DeepLoc_adhesome_candidate_list.csv','SignalP_adhesome_candidate_list.txt','NCBI_CDD_adhesome_hitdata.txt')]
+    inputs += [policy_path,variants_path,HERE/'site_context.py',*context_paths.values()]
     inputs += [x for x in (args.regions,args.evidence,args.known_meme,stage1_path) if x]
     failed=any(s['status']=='failed' for s in stages)
     manifest=dict(pipeline_version=VERSION,created_utc=datetime.now(timezone.utc).isoformat(),python=platform.python_version(),
@@ -485,7 +499,7 @@ def main(argv=None):
         'PINCH_Parvin_identity_review.tsv retains original labels and lists architecture triage and missing identity evidence.',
         f'Sequence context: {sum(r["verification"]=="exact_topology_sequence" for r in sequence_context.values())} family records have exact topology sequences; {len(cdd_hits)} CDD domain predictions are retained; the scoring export preserves the previous specific-hit selection.',
         'DeepLoc, SignalP and CDD are predictions. Their joins and coordinates are in sequence_context.tsv and CDD_specific_hits.tsv; they do not establish orthology or motif function.',
-        'adhesion_motif_annotations_by_family/index.tsv lists the per-family adhesion annotation files; no combined adhesion annotation table is generated. All hits remain sequence candidates; context requirements and external evidence are recorded without assigning functional confidence.',
+        'adhesion_motif_annotations_by_family/index.tsv lists the context-compatible canonical and evolutionary loci. Variant IDs trace to the shared register.',
         'Pathway links are class-reference associations, not candidate pathway assignments. Disabled legacy records are retained in legacy_review_catalogue.tsv and never scanned.',
         '', 'See [curated findings](CURATED_FINDINGS.md) for confidence tiers, evidence gaps and output interpretation.',
         '', 'The current XLSX is the sole motif source. No deleted ELM resource or previous motif panel is needed.',

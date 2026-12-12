@@ -1,9 +1,17 @@
-# Integrin-adhesome workflow 1.0: reference manual
+# Integrin-adhesome reference manual
 
-This is the canonical description of the maintained pipeline. Use
-[WORKFLOW.md](WORKFLOW.md) for commands and [MAINTENANCE.md](MAINTENANCE.md) for
-resource updates, troubleshooting and checks. Earlier operational guides were
-consolidated on 1 November 2026; their historical defaults are not current policy.
+Use this manual to understand inputs, assignment criteria, output fields and report denominators. For runnable examples, see the [workflow guide](WORKFLOW.md). For recovery and resource updates, see [maintenance](MAINTENANCE.md).
+
+## Contents
+
+- [Scope and source layout](#scope-and-locations)
+- [Resources and defaults](#current-resources-and-stable-defaults)
+- [Stages and evidence](#stages-and-evidence-interpretation)
+- [Reference panels and orthology](#target-references-orthology-and-reference-panel-expansion)
+- [Orthogroup benchmarking](#benchmark-scope-acceptance-and-weights)
+- [Calibration and validation](#calibration-validation-and-reporting-contracts)
+- [Outputs and evolutionary evidence](#final-exports-and-optional-evolutionary-interpretation)
+- [Architecture review](#architecture-review)
 
 ## Scope and locations
 
@@ -29,47 +37,15 @@ demonstrate physical complex membership, interaction or biological function.
 | `maintenance/`, `tests/` | Explicit experiments, maintenance utilities and synthetic tests |
 | `inputs/`, `runs/` | User inputs and generated analysis products; not documentation cleanup targets |
 
-The maintained source root is
-`C:/Users/eaasa/Desktop/Evans_PHD_Thesis/Integrin_analysis/Thesis/integrin_adhesome_analysis`.
-The separate installed analysis directory is
-`C:/Users/eaasa/Desktop/Evans_PHD_Thesis/pipeline_validation/integrin_adhesome_analysis`.
-Its saved results keep their existing paths. Commands run from the source use
-the source's current rules; they can read installed results through absolute
-paths. Documentation maintenance does not synchronize installations or migrate
-old run contracts.
+The software runs from its bundle root. Keep inputs and saved results in their own directories and use the actual paths when reading outputs from another installation. Each run records its input and configuration hashes.
 
-The independent 15-family research phylogeny is a separate sibling bundle,
-[independent_family_phylogeny](../../../independent_family_phylogeny/README.md).
-Its full-orthogroup selection is different from integrated audited-candidate
-family preparation. Neither bundle launches the other automatically.
+The [independent family phylogeny bundle](../../independent_family_phylogeny/README.md) starts from explicitly selected orthogroups. Integrated family phylogeny starts from the candidate audit and prepared orthology evidence.
 
-## Organized source layout (2 November 2026)
+### Configuration and paths
 
-`main/` contains `adhesome_workflow.py`, `run_pipeline.py`, `report_audits.py`
-and the canonical `pipeline_paths.py`. Maintenance and resource-update utilities
-are in `maintenance/`. Component code, shared runtime packages, curated reference
-FASTA/HMM banks and evidence templates are in `resource_library/`.
+The `config/` subdirectories hold detection libraries, audit rules, motif policy, orthology settings and output schemas. `main/` contains the supported command-line entry points. `resource_library/` contains reusable resources and their implementations. `maintenance/` contains the explicit update and recovery utilities.
 
-All editable configuration lives in `config/`: the target/panel examples and
-isolated workflow settings at its top level; detection manifests/crosswalk/rules
-in `config/detection/`; family identity, registry and audit profiles in
-`config/annotation/`; motif rules in `config/motif_annotation/`; benchmark policy
-and optional tree environment in `config/orthology_phylogeny/`; output schema in
-`config/templates/`. The main environment and requirements are also in `config/`.
-
-Scientific inputs, saved results, numerical calibration models and provenance
-are not editable workflow configuration and retain their dataset/resource
-locations. The standalone family phylogeny and external validation installation
-were not reorganized. Run commands from the bundle root, without changing into
-`main/` or a component directory.
-
-The explicit `config/layout_paths.json` map resolves old source paths. Small root
-loaders retain the historical `python adhesome_workflow.py` command and
-`pipeline_paths` imports. No full duplicate source tree is retained. Saved run
-contracts are not rewritten: exact old hashes may match only the corresponding
-recorded layout-only transition in `maintenance/layout_migration.json`; an unknown
-hash, altered rule or later code edit still fails the frozen check. This does not
-repair previously stale contracts or refit an identity-probability model.
+The `config/layout_paths.json` compatibility map resolves recorded legacy paths. A saved run may accept a documented layout-only change. Scientific rules, reference membership and tool formats are checked through their respective manifests.
 
 ## Environment and protein inputs
 
@@ -81,13 +57,12 @@ MEME is optional; external topology/localization services are not bundled.
 Resume saved inference with its original tool versions and environment.
 
 Target configuration uses a `proteomes` list with `code`, `species`, `assembly`,
-FASTA `path`, `source_url` and an explicit `gene_regex` whose first capture group
-extracts the gene ID. See [targets.example.json](../config/targets.example.json).
-There is no fixed species set or target count. Use complete protein proteomes,
-unique safe species codes without `__`, and explicit gene mappings. Preparation
-selects the longest isoform per gene and exports `Code__gene_id` identifiers.
-Do not infer genes by stripping arbitrary accession suffixes or relabel mRNA as
-protein. Input preflight checks headers, duplicate IDs, mappings and residue QC.
+FASTA `path` and `source_url`. Supply `protein_gene_tsv` when you have a verified
+map. An optional `gene_regex` can extract the gene ID using its first capture
+group. See [targets.example.json](../config/targets.example.json). Use complete
+protein proteomes and unique species codes without `__`. Preparation applies
+sequence QC, selects deterministic representatives and exports `Code__gene_id`
+identifiers. Input preflight checks headers, duplicate IDs, mappings and residue QC.
 
 [targets.validation.corrected.json](../config/targets.validation.corrected.json)
 is retained only as a historical staged mixed-target example. It contains a
@@ -208,45 +183,18 @@ as an additional human species beside a complete proteome for that taxon.
 
 ### CDD and motifs
 
-The importer retains CDD hit category, accession/model, coordinates, E-value,
-bit score, incomplete-domain status and reported model cutoffs/coverage when
-available. The main audit adjudicates all `CDD_hits.tsv` rows with the CDD hit
-decision matrix in `config/annotation/audit_policy.json`. A source-reported
-Specific hit must pass any supplied model cutoffs; conflicting specific clusters
-or tied top models are ambiguous. A Broad call requires only non-specific or
-superfamily hits, unanimous `cl` agreement, E-value <=1e-5 and >=50% model
-coverage. Missing coverage cannot pass that gate. Conflicting clusters, weak
-E-values (1e-3 to 0.01), coverage <40%, and missing broad-call evidence are
-retained as ambiguous/manual-review evidence, not family-specific support.
-The final audit includes per-protein `cdd_evidence_category`, label, cluster and
-reason fields, with detailed per-hit evidence in `cdd_specificity_audit.tsv` and
-one-row-per-protein decisions in `cdd_evidence_decisions.tsv`. The older
-`CDD_specific_hits.tsv` remains a filtered convenience export; the main audit
-reads all categories. Overlapping Pfam footprints observed through Pfam and CDD
-are not independent votes.
+Returned CDD evidence keeps the provider's hit category, accession, sequence coordinates, E-value, bit score and available model cutoff or coverage. The audit reads family-specific CDD support from the selected hits and applies the relevant family rule. A diagnostic hit requires a recorded Specific category (or a documented legacy specific-only export), an accession and satisfaction of any reported cutoff. Non-specific and superfamily hits can describe domains or shared architecture. A superfamily accession alone cannot resolve family identity. Overlapping Pfam and CDD hits may describe the same footprint and should be interpreted together.
 
-Motif evidence describes definitions and contextual hypotheses, not functional
-validation of a new regex hit. The supplied 2026-10-14 motif snapshot has 347
-deduplicated scan patterns (53 adhesion, 294 general regulatory), 341 retained
-ELM classes and six primary-backed additions. Original source-sheet counts take
-precedence over stale workbook summary counts. Canonical definitions replace
-legacy generic patterns; excluded parvin forward/reverse rules, generic
-polyproline/PEST/basic patterns and reader-only architecture records are not
-reintroduced. Exact-regex aliases are scanned once; distinct contextual classes
-remain distinguishable. PINCH LIM architecture is not a SLiM scan rule.
+The default adhesion scope combines 53 core motif rules with the collagen precursor rule and the shared evolutionary motif register. Stage 1 hypotheses provide family/module context. The scanner checks compatible domain architecture, sequence region and topology or compartment at the candidate locus. The optional all-motif scope adds context-compatible general regulatory motifs.
 
-Python regex scans use the original uppercase full sequence and overlapping start
-positions. `$` means the true protein C terminus. Hits spanning X/B/Z/J, gaps or
-stops are rejected. O is not automatically converted to P or treated as annotated
-hydroxyproline. Collagen proline hydroxylation/triple-helical context and host-to-
-parasite interaction transfer cannot be established from sequence matching.
-Site-specific, reader, topology, accessibility, PTM and conservation evidence stay
-explicit. No uncalibrated hit-level confidence percentages are assigned.
+For example, RGD requires a compatible extracellular ligand context, LDV requires a mapped fibronectin CS1/IIICS interval, and encoded GxPGER requires collagen repeat context. The proline in GxPGER is a potential hydroxylation site. An integrin β tail motif requires the corresponding tail region and family architecture. The family-level exports retain coordinates, original variant IDs and accepted context. Shared or redundant patterns at the same locus can contribute to one annotation.
+
+Only accepted short motifs contribute to motif scores. Regional or catalytic observations remain supporting evidence. Alignment-based conservation or positional homology can be evaluated separately with the [candidate motif network](../../candidate_motif_network/README.md).
 
 ## Target references, orthology and reference-panel expansion
 
-Ordinary raw reference FASTAs and applicable GFF/gene maps belong in
-`input/reference_raw/`. FASTA/gzip variants are accepted. Gene preparation uses
+Ordinary raw reference FASTAs and applicable GFF/gene maps belong in the directory supplied with
+`--reference-raw`. FASTA/gzip variants are accepted. Gene preparation uses
 matching `Code.protein_gene.tsv`, explicit `gene=ID`/`gene:ID` headers or already
 prepared `Code__gene_id` headers. A `protein_gene.tsv` is optional; when provided
 in the target config or beside a reference FASTA, it drives gene grouping. When
@@ -363,13 +311,23 @@ not the independent correctness of a family name.
 New isolated validation runs/resumes automatically generate
 `validation/reports/validation_review.html` and `.md` after audit. If calibration
 finishes later, its comparison is refreshed without rerunning either analysis.
-Standalone audit replays require a separate reporting command; they do not rewrite
-the original dashboard. Reporting failures leave analytical checkpoints reusable.
+`stage_performance.tsv` compares Stage 1 recruitment, pre-exclusion Stage 2
+annotation and supported Stage 3 calls on the same labelled cohort. The post hoc
+report shows proposal-only and cumulative scenarios, plus changes in false
+positives and false negatives. `candidate_changes.tsv` records candidate-level
+evidence and review flags. Unlabelled family identities are tracked separately
+from the membership denominator.
+
+When a compatible benchmark panel is present, validation can add unique
+reciprocal-best matches of human-derived negative controls. The report retains
+their source identities and scope under `validation/negative_homology/`.
+These are benchmark-derived controls, with RBH support at the documented scope.
+Use a separate reporting command to compare standalone audit replays.
 
 ## Final exports and optional evolutionary interpretation
 
 `Stage_1_output.xlsx` retains broad recruitment hypotheses. The final
-`Stage_2_output.xlsx` follows the nine-sheet template and includes actual panel
+`Stage_2_output.xlsx` uses the audit workbook schema and includes actual panel
 species. `audited_family_assignments.tsv` is the compact equivalent. Final
 `putative_audited_family`, `protein_name` and `assignment_confidence` avoid duplicate,
 unused/empty and MULocDeep columns. Supporting outputs include
@@ -401,7 +359,7 @@ family support separately from `identity_supported`,
 See [WORKFLOW.md](WORKFLOW.md) for the operational commands and
 [MAINTENANCE.md](MAINTENANCE.md) for recovery limitations and library upkeep.
 
-An optional post hoc Pfam/CDD refinement reads the completed Stage 2 workbook or
+The isolated workflow runs post hoc Pfam/CDD refinement after the audit. The standalone command also reads a completed Stage 2 workbook or
 audit TSV. It produces separate proposals for unresolved, provisional and
 ambiguous species/protein records while preserving original family names,
 support, grades, probabilities and all source evidence. Its review tiers are
@@ -411,6 +369,25 @@ negative exclusions are retained. See the
 and the `refine-unresolved` command in the workflow guide.
 
 
+## Architecture review
+
+The optional architecture audit starts with a saved Stage 2 audit and publishes final putative annotations in a separate directory. It evaluates N-to-C domain order, copy number, coverage, and the distinction between complete, shared and fragmented architectures. It records the source of each reference, profile and divergent pattern.
+
+Its default sources include a frozen [literature-linked public reference panel](../config/annotation/architecture_reference_panel.tsv), [manually curated positive-control architectures](../config/annotation/architecture_positive_control_reference.tsv), reviewed family and CDD profiles, and a divergent architecture inventory. Public references include closely related comparison families. Review the per-run manifest for the sources used and overlaps with calibration controls.
+
+| Evidence | How it can support an assignment |
+| --- | --- |
+| Literature-linked and curated architecture | A reviewed family-specific architecture or profile can support a specific family call with a review confidence label. |
+| Specific CDD evidence | A family-specific hit can resolve a subfamily when the observed architecture is compatible with the family or shared umbrella. |
+| Complete Pfam architecture | A complete ordered architecture with family-specific literature support can resolve a family when CDD lacks a differentiating signature. |
+| Reviewed divergence and orthogroup context | A compatible core with a documented extra feature can receive a feature-qualified family label. A fragment may receive a domain-containing candidate label. Competing architectures can remain broad or unresolved. |
+
+`architecture_match` describes the architecture as `exact match`, `exact but divergent`, `partial`, `partial with extra feature substitution` or `not match`. Review confidence and naming scope are separate fields. Embedded domains, overlapping hits and incomplete annotations can affect that interpretation.
+
+The compact result is `final_architecture_annotations.tsv`. Use `architecture_audit_evidence.tsv`, `architecture_review_checklist.tsv` and `orthogroup_architecture_subgroups.tsv` to see the evidence and competing architectures. Additional provider results can be supplied as a coordinate-based table. Use `--fetch-interpro` only for an explicit online refresh, or `--reference-architectures` for a curated external snapshot. See the [command examples](WORKFLOW.md#final-architecture-audit-and-calibration-homologue-recovery).
+
+An optional homology report compares Stage 2 and reviewed calls on the same calibration homologues across target species and grades. A match to a negative control is a review signal. Overlap with reference/control libraries limits interpretation as independent validation.
+
 ## Standalone classifier provisional family gate (rule_anchored_provisional_v1)
 
 The standalone classifier policy enables `direct_rule_provisional` in `config/ml_classifier/classifier.json`. The main workflow does not invoke this random-forest or provisional classifier gate; its target path continues through Stage 2, orthology and the evidence-based audit. When run independently, configured membership cutoffs and sequence exclusions precede family assignment. Unique complete sequence identity rules can emit provisional specific calls despite RF disagreement; duplicate aliases collapse, conflicting children resolve only to a unique allowed common parent, and unrelated conflicts abstain. RF-only resolution retains its evidence and scope checks. These calls do not establish orthology or replace complete Stage 2 resolution.
@@ -419,16 +396,7 @@ Rescue-only rules and rules requiring curated NCBI-specific hits cannot directly
 
 New fields record provisional status, direct-rule calls, rescues, previous RF assignment, RF disagreement and per-rule observed features/unmet constraints. Rule calls have no assignment RF score; top RF votes remain diagnostics. Existing membership predictions and feature schema are preserved; output schema is `provisional_family_v1`. Setting `direct_rule_provisional` to false restores RF-only routing. No threshold was selected using validation.
 
-From the bundle root, train this separate classifier into a fresh directory and generate independent evaluation:
-
-```bash
-python -B resource_library/adhesome_ml/classifier.py train --calibration runs/isolated_validation/calibration --validation runs/isolated_validation/validation --out runs/ml_rule_provisional_v1/model --jobs 4
-```
-
-Predict from verified Stage 1 evidence (replace FASTA and detection paths with the matching handoff):
-
-```bash
-python -B resource_library/adhesome_ml/classifier.py predict --model runs/ml_rule_provisional_v1/model --fasta runs/handoff/external_candidates.faa --evidence-dir runs/handoff/detection --batch --out runs/ml_rule_provisional_v1/targets
-```
-
-The report retains exact rule recall, RF top-1/top-3 diagnostics, accepted family metrics and existing scope-specific metrics, and adds direct calls, rescues, coverage, exact F1 and exclusion counts. Full metrics remain in JSON and the HTML details panel. Report truth-labelled false positives as evaluation errors, not deployable exclusion features.
+The report retains exact rule recall, RF top-1 and top-3 diagnostics, accepted
+family metrics, direct calls, rescues, coverage, exact F1 and exclusion counts.
+Use the [classifier guide](../resource_library/adhesome_ml/README.md) for training,
+validation and prediction commands.

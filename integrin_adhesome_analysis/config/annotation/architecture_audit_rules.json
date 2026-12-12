@@ -1,0 +1,2160 @@
+{
+  "schema_version": "1.0",
+  "source": "Supplied Schisto Architecture Audit v4 and active v3/v2 recognition rules",
+  "domain_groups": {
+    "IG": [
+      "PF07679",
+      "PF13927",
+      "PF00047",
+      "PF13895",
+      "PF08205",
+      "Ig",
+      "Ig_3",
+      "IG_like",
+      "I-set"
+    ],
+    "FN3": [
+      "PF00041",
+      "FN3",
+      "fn3"
+    ],
+    "SH3": [
+      "PF00018",
+      "PF07653",
+      "PF14604",
+      "PF17902",
+      "SH3",
+      "SH3_1",
+      "SH3_2",
+      "SH3_3",
+      "SH3_9"
+    ],
+    "SH2": [
+      "PF00017",
+      "SH2"
+    ],
+    "KINASE": [
+      "PF00069",
+      "PF07714",
+      "Pkinase",
+      "S_TKc",
+      "SPS1",
+      "STYKc",
+      "PK_Tyr_Ser-Thr",
+      "TyrKc",
+      "PTKc"
+    ],
+    "CH": [
+      "PF00307",
+      "CH"
+    ],
+    "SPECTRIN": [
+      "PF00435",
+      "Spectrin",
+      "SPEC"
+    ],
+    "LIM": [
+      "PF00412",
+      "LIM"
+    ],
+    "ANK": [
+      "PF00023",
+      "PF12796",
+      "ANK",
+      "ANKYR",
+      "Ank_2"
+    ],
+    "WD40": [
+      "PF00400",
+      "WD40"
+    ],
+    "PH": [
+      "PF00169",
+      "PF22697",
+      "PH"
+    ],
+    "C1": [
+      "PF00130",
+      "C1",
+      "C1_1"
+    ],
+    "C2": [
+      "PF00168",
+      "PF21494",
+      "C2"
+    ],
+    "PX": [
+      "PF00787",
+      "PX"
+    ],
+    "FYVE": [
+      "PF01363",
+      "FYVE"
+    ],
+    "PDZ": [
+      "PF00595",
+      "PDZ"
+    ],
+    "RHO_GEF": [
+      "PF00621",
+      "RhoGEF"
+    ],
+    "RHO_GAP": [
+      "PF00620",
+      "RhoGAP"
+    ],
+    "RAS_GEF_REM": [
+      "PF00618",
+      "RasGEF_N",
+      "REM",
+      "RasGEFN"
+    ],
+    "RAS_GEF_CAT": [
+      "PF00617",
+      "RasGEF"
+    ],
+    "RAS_GAP": [
+      "PF00616",
+      "RasGAP"
+    ],
+    "ARF_GAP": [
+      "PF01412",
+      "ArfGap"
+    ],
+    "SMALL_GTPASE": [
+      "PF00025",
+      "PF00071",
+      "Gem1",
+      "Ras",
+      "RAB",
+      "Rab",
+      "Rho",
+      "RHO",
+      "Arf"
+    ],
+    "SEC7": [
+      "PF01369",
+      "Sec7"
+    ],
+    "BAR": [
+      "PF03114",
+      "BAR",
+      "Arfaptin"
+    ],
+    "F_BAR": [
+      "PF16746",
+      "F-BAR"
+    ],
+    "ADF": [
+      "PF00241",
+      "ADF",
+      "Cofilin_ADF",
+      "ADF_cofilin_like"
+    ],
+    "GELSOLIN": [
+      "PF00626",
+      "GEL",
+      "Gelsolin"
+    ],
+    "COLLAGEN": [
+      "PF01391",
+      "Collagen"
+    ],
+    "EGF_CA": [
+      "PF07645",
+      "PF12662",
+      "EGF_CA",
+      "cEGF"
+    ],
+    "LAM_EGF": [
+      "PF00053",
+      "EGF_Lam",
+      "Laminin_EGF"
+    ],
+    "LAM_G": [
+      "PF02210",
+      "PF00054",
+      "LamG",
+      "Laminin_G_2"
+    ],
+    "LAM_N": [
+      "PF00055",
+      "Laminin_N"
+    ],
+    "TSP1": [
+      "TSP1",
+      "TSP_1",
+      "TSP1_spondin"
+    ],
+    "PTP": [
+      "PF00102",
+      "PTPc",
+      "Y_phosphatase"
+    ],
+    "PP2C": [
+      "PF00481",
+      "PP2C",
+      "PP2Cc",
+      "PTC1"
+    ],
+    "METALLOPHOS": [
+      "PF00149",
+      "Metallophos",
+      "PP2Ac"
+    ],
+    "PI_LIPID_KINASE": [
+      "PF00454",
+      "PI3_PI4_kinase",
+      "PI3Kc"
+    ],
+    "PIP5K": [
+      "PF01504",
+      "PIP5K",
+      "PIPKc"
+    ],
+    "PLCX": [
+      "PF00388",
+      "PI-PLC-X"
+    ],
+    "PLCY": [
+      "PF00387",
+      "PLCYc"
+    ],
+    "DYNAMIN_N": [
+      "PF00350",
+      "Dynamin_N"
+    ],
+    "DYNAMIN_M": [
+      "PF01031",
+      "Dynamin_M"
+    ],
+    "DYNAMIN_GED": [
+      "PF02212",
+      "GED"
+    ],
+    "MYOSIN_MOTOR": [
+      "PF00063",
+      "MYSc",
+      "Myosin_head"
+    ],
+    "MYOSIN_TAIL": [
+      "PF01576",
+      "Myosin_tail"
+    ],
+    "CALPAIN": [
+      "PF00648",
+      "CysPc",
+      "Peptidase_C2"
+    ],
+    "CALPAIN_III": [
+      "PF01067",
+      "Calpain_III"
+    ],
+    "EF_HAND": [
+      "PF00036",
+      "PF13405",
+      "PF13499",
+      "PF13833",
+      "EFh",
+      "EF-hand_7",
+      "EF-hand_6"
+    ],
+    "FERM_M": [
+      "PF00373",
+      "FERM_M",
+      "FERM_B-lobe"
+    ],
+    "FERM_F0": [
+      "PF16511",
+      "PF18124",
+      "FERM_f0"
+    ],
+    "FERM_C_TALIN": [
+      "PF02174",
+      "FERM_C_Talin"
+    ],
+    "FERM_C_ERM": [
+      "PF09380",
+      "FERM_C_ERM"
+    ],
+    "FILAMIN": [
+      "PF00630",
+      "Filamin",
+      "IG_FLMN"
+    ],
+    "INTEGRIN_BETA": [
+      "PF00362",
+      "Integrin_beta"
+    ],
+    "INTEGRIN_ALPHA": [
+      "PF01839",
+      "FG-GAP",
+      "Int_alpha"
+    ],
+    "TUBULIN_N": [
+      "PF00091",
+      "Tubulin"
+    ],
+    "TUBULIN_C": [
+      "PF03953",
+      "Tubulin_C"
+    ],
+    "CUB": [
+      "PF00431",
+      "CUB"
+    ],
+    "RING": [
+      "PF00097",
+      "PF13920",
+      "RING",
+      "zf-C3HC4_3"
+    ],
+    "C1_KINASE_TAIL": [
+      "PF00433"
+    ],
+    "PTB": [
+      "PF00640",
+      "PF08416",
+      "PTB"
+    ],
+    "DISINTEGRIN": [
+      "PF00200",
+      "Disintegrin",
+      "DISIN"
+    ],
+    "ADAM_CR": [
+      "PF08516",
+      "ADAM_CR"
+    ],
+    "ADAM_METAL": [
+      "PF01421",
+      "ZnMc_adamalysin_II_like"
+    ],
+    "MMP_METAL": [
+      "PF00413",
+      "Peptidase_M10",
+      "ZnMc_MMP"
+    ],
+    "HEMOPEXIN": [
+      "PF00045",
+      "Hemopexin"
+    ],
+    "SAM": [
+      "PF00536",
+      "PF07647",
+      "SAM_1",
+      "SAM_2"
+    ],
+    "FAT": [
+      "PF02259",
+      "FAT"
+    ],
+    "EVH1": [
+      "PF00568",
+      "EVH1"
+    ],
+    "CRIB": [
+      "PF00786",
+      "PBD",
+      "CRIB"
+    ],
+    "FATC": [
+      "FATC"
+    ],
+    "HSP70": [
+      "PF00012",
+      "DnaK"
+    ],
+    "PLD": [
+      "PF00614",
+      "PLDc"
+    ],
+    "SLC_NHE": [
+      "PF00999",
+      "Na_H_Exchanger"
+    ],
+    "IF_ROD": [
+      "PF00038",
+      "Filament"
+    ],
+    "KAZAL": [
+      "Kazal_2",
+      "KAZAL",
+      "KAZAL_FS"
+    ],
+    "SEC14": [
+      "PF13716",
+      "SEC14",
+      "CRAL_TRIO_2"
+    ],
+    "DOCK_C2": [
+      "PF14429",
+      "DOCK-C2"
+    ],
+    "DOCK_DHR2_A": [
+      "PF06920",
+      "DHR-2_Lobe_A"
+    ],
+    "DOCK_DHR2_B": [
+      "PF20422",
+      "DHR-2_Lobe_B"
+    ],
+    "DOCK_DHR2_C": [
+      "PF20421",
+      "DHR2_DOCK_C"
+    ]
+  },
+  "prefix_groups": [
+    [
+      "SH3_",
+      "SH3"
+    ],
+    [
+      "SH2_",
+      "SH2"
+    ],
+    [
+      "PH_",
+      "PH"
+    ],
+    [
+      "C1_",
+      "C1"
+    ],
+    [
+      "C2_",
+      "C2"
+    ],
+    [
+      "FYVE_",
+      "FYVE"
+    ],
+    [
+      "PDZ_",
+      "PDZ"
+    ],
+    [
+      "RhoGEF",
+      "RHO_GEF"
+    ],
+    [
+      "RhoGAP",
+      "RHO_GAP"
+    ],
+    [
+      "ArfGap",
+      "ARF_GAP"
+    ],
+    [
+      "CH_",
+      "CH"
+    ],
+    [
+      "LIM",
+      "LIM"
+    ],
+    [
+      "STKc_",
+      "KINASE"
+    ],
+    [
+      "PTKc_",
+      "KINASE"
+    ],
+    [
+      "IG_",
+      "IG"
+    ],
+    [
+      "Ig_",
+      "IG"
+    ],
+    [
+      "EFh_",
+      "EF_HAND"
+    ],
+    [
+      "EF-hand",
+      "EF_HAND"
+    ],
+    [
+      "RasGEF_N",
+      "RAS_GEF_REM"
+    ],
+    [
+      "DHR2_DOCK",
+      "DOCK_DHR2_C"
+    ]
+  ],
+  "rules": [
+    {
+      "family": "Afadin/Canoe-family junctional scaffold",
+      "protein": "Putative afadin-like junctional scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "RA1_Afadin",
+        "DIL",
+        "PDZ"
+      ],
+      "optional": [
+        "RA2_Afadin"
+      ],
+      "order": [
+        "RA1_Afadin",
+        "DIL",
+        "PDZ"
+      ]
+    },
+    {
+      "family": "SHANK-family ankyrin-PDZ scaffold",
+      "protein": "Putative SHANK-like cytoskeletal scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "PDZ_SHANK1_3-like",
+        "ANK"
+      ],
+      "optional": [
+        "SH3",
+        "SAM"
+      ]
+    },
+    {
+      "family": "Neurabin/spinophilin-like PDZ scaffold",
+      "protein": "Putative neurabin-like PDZ scaffold",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "PDZ_neurabin-like"
+      ],
+      "optional": [
+        "coiled_coil",
+        "Actin_bind"
+      ]
+    },
+    {
+      "family": "Syntrophin-family membrane-cytoskeleton adaptor",
+      "protein": "Putative syntrophin-like scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "PDZ_syntrophin-like",
+        "PHsplit_syntrophin"
+      ]
+    },
+    {
+      "family": "GIPC-family trafficking adaptor",
+      "protein": "Putative GIPC-like PDZ adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "GIPC1_GH1",
+        "PDZ_GIPC"
+      ]
+    },
+    {
+      "family": "Homer/Vesl-family scaffold",
+      "protein": "Putative Homer/Vesl-like EVH1 scaffold",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "EVH1_Homer_Vesl"
+      ]
+    },
+    {
+      "family": "Lin7-family junctional adaptor",
+      "protein": "Putative Lin7-like polarity scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "PDZ_Lin-7-like",
+        "L27"
+      ]
+    },
+    {
+      "family": "MPP-family MAGUK scaffold",
+      "protein": "Putative MPP-family junctional MAGUK",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "SH3_MPP",
+        "PDZ"
+      ],
+      "optional": [
+        "Guanylate_kin",
+        "GUK"
+      ]
+    },
+    {
+      "family": "PALS1/MPP5-family MAGUK scaffold",
+      "protein": "Putative PALS1/MPP5-like polarity scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "PDZ_MPP5-like",
+        "SH3"
+      ]
+    },
+    {
+      "family": "ZASP/PDLIM-family scaffold candidate",
+      "protein": "Putative ZASP-like PDZ scaffold protein",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "PDZ_ZASP52-like"
+      ],
+      "optional": [
+        "LIM",
+        "ZM"
+      ],
+      "max_length": 300
+    },
+    {
+      "family": "Supervillin-family actin scaffold",
+      "protein": "Putative supervillin-like actin scaffold",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "VHP",
+        "GELSOLIN"
+      ]
+    },
+    {
+      "family": "Coronin-family actin regulator candidate",
+      "protein": "Putative coronin-like actin-regulatory protein",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "PF08953",
+        "WD40",
+        "PF16300"
+      ],
+      "workflow_family": "coronin_like"
+    },
+    {
+      "family": "Nexilin-family actin scaffold candidate",
+      "protein": "Putative nexilin-like actin scaffold",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "NEXN"
+      ]
+    },
+    {
+      "family": "Twitchin/projectin-like giant muscle kinase",
+      "protein": "Putative twitchin/projectin-like muscle kinase",
+      "branch": "Mechanosensing and mechanotransduction",
+      "required": [
+        "IG",
+        "FN3",
+        "KINASE"
+      ],
+      "min_repeats": [
+        [
+          "IG",
+          8
+        ],
+        [
+          "FN3",
+          5
+        ]
+      ],
+      "min_length": 3500
+    },
+    {
+      "family": "Beta-spectrin-family membrane-actin scaffold",
+      "protein": "Putative beta-spectrin-like protein",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "CH",
+        "SPECTRIN",
+        "PH"
+      ],
+      "min_repeats": [
+        [
+          "CH",
+          2
+        ],
+        [
+          "SPECTRIN",
+          2
+        ]
+      ],
+      "order": [
+        "CH",
+        "SPECTRIN",
+        "PH"
+      ]
+    },
+    {
+      "family": "Alpha-actinin-family actin crosslinker",
+      "protein": "Putative alpha-actinin-like protein",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "CH",
+        "SPECTRIN",
+        "EF_HAND"
+      ],
+      "min_repeats": [
+        [
+          "CH",
+          2
+        ],
+        [
+          "SPECTRIN",
+          2
+        ]
+      ],
+      "workflow_family": "alpha_actinin"
+    },
+    {
+      "family": "LRSAM1-family SAM-RING ubiquitin ligase",
+      "protein": "Putative LRSAM1-like E3 ligase",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "RING-HC_LRSAM1",
+        "SAM"
+      ]
+    },
+    {
+      "family": "RACK1-family WD40 scaffold candidate",
+      "protein": "Putative RACK1-like WD40 scaffold",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RACK1"
+      ],
+      "optional": [
+        "WD40"
+      ]
+    },
+    {
+      "family": "F-box/WD40 substrate adaptor",
+      "protein": "Putative F-box WD40 protein",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "FBOX",
+        "WD40"
+      ]
+    },
+    {
+      "family": "KLHL-family BTB-BACK-Kelch adaptor",
+      "protein": "Putative KLHL-family CUL3 substrate adaptor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "BTB",
+        "BACK",
+        "Kelch"
+      ]
+    },
+    {
+      "family": "WDFY1-family WD40-FYVE adaptor",
+      "protein": "Putative WDFY1-like endosomal adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "FYVE_WDFY1_like",
+        "WD40"
+      ]
+    },
+    {
+      "family": "WDFY3/ALFY-family scaffold",
+      "protein": "Putative WDFY3/ALFY-like autophagy scaffold",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "Beach",
+        "FYVE_WDFY3",
+        "WD40"
+      ]
+    },
+    {
+      "family": "STIM-family calcium sensor",
+      "protein": "Putative STIM-like calcium sensor",
+      "branch": "Mechanosensing and mechanotransduction",
+      "required": [
+        "SAM_STIM-1,2-like",
+        "SOAR"
+      ]
+    },
+    {
+      "family": "TRPC-family cation channel",
+      "protein": "Putative TRPC-like cation channel",
+      "branch": "Mechanosensing and mechanotransduction",
+      "required": [
+        "TRPC_TM",
+        "TRP_2"
+      ]
+    },
+    {
+      "family": "Synaptojanin-family phosphoinositide phosphatase",
+      "protein": "Putative synaptojanin-like phosphoinositide phosphatase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "Syja_N",
+        "INPP5c_Synj"
+      ]
+    },
+    {
+      "family": "RUFY-family endosomal adaptor",
+      "protein": "Putative RUFY-like FYVE adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "FYVE_RUFY1_like"
+      ]
+    },
+    {
+      "family": "SAMD1-family chromatin protein",
+      "protein": "Putative SAMD1-like chromatin-associated protein",
+      "branch": "Not established",
+      "required": [
+        "SAMD1_WH",
+        "SAM"
+      ]
+    },
+    {
+      "family": "Scm-family Polycomb protein",
+      "protein": "Putative Scm-like Polycomb protein",
+      "branch": "Not established",
+      "required": [
+        "MBT_dScm-like_rpt2",
+        "SAM_Polycomb"
+      ]
+    },
+    {
+      "family": "eIF3i-family WD40 protein",
+      "protein": "Putative eIF3i translation initiation factor",
+      "branch": "Not established",
+      "required": [
+        "EIF3I",
+        "WD40"
+      ]
+    },
+    {
+      "family": "VPS29 retromer subunit",
+      "protein": "Putative VPS29-like retromer subunit",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "MPP_Vps29"
+      ]
+    },
+    {
+      "family": "MRE11-family DNA repair nuclease",
+      "protein": "Putative MRE11-like nuclease",
+      "branch": "Not established",
+      "required": [
+        "MPP_Mre11_N",
+        "Mre11_DNA_bind"
+      ]
+    },
+    {
+      "family": "DBR1-family RNA lariat debranching enzyme",
+      "protein": "Putative DBR1-like RNA debranching enzyme",
+      "branch": "Not established",
+      "required": [
+        "MPP_Dbr1_N",
+        "DBR1"
+      ]
+    },
+    {
+      "family": "UBR5-family HECT ubiquitin ligase",
+      "protein": "Putative UBR5-like HECT E3 ligase",
+      "branch": "Not established",
+      "required": [
+        "UBR-box_UBR5",
+        "HECT"
+      ]
+    },
+    {
+      "family": "Type-I PIP5K-family kinase",
+      "protein": "Putative type-I phosphatidylinositol-4-phosphate 5-kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PIPKc_PIP5KI"
+      ]
+    },
+    {
+      "family": "Type-II PIP4K-family kinase",
+      "protein": "Putative type-II phosphatidylinositol-5-phosphate 4-kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PIPKc_PIP5KII"
+      ]
+    },
+    {
+      "family": "C2-associated RasGAP-family regulator",
+      "protein": "Putative C2-associated RasGAP protein",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RAS_GAP",
+        "C2"
+      ],
+      "optional": [
+        "RasGAP_DAB2IP",
+        "C2_SynGAP_like"
+      ]
+    },
+    {
+      "family": "RasGEF REM-CDC25 family",
+      "protein": "Putative REM-containing Ras-family GEF",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RAS_GEF_REM",
+        "RAS_GEF_CAT"
+      ]
+    },
+    {
+      "family": "RasGEF catalytic-domain family",
+      "protein": "Putative Ras-family guanine nucleotide exchange factor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RAS_GEF_CAT"
+      ]
+    },
+    {
+      "family": "Cytoplasmic intermediate filament family",
+      "protein": "Putative intermediate-filament protein",
+      "branch": "Intermediate filament anchorage (provisional)",
+      "required": [
+        "IF_ROD"
+      ]
+    },
+    {
+      "family": "Lamin-tail-domain intermediate filament",
+      "protein": "Putative lamin-like intermediate-filament protein",
+      "branch": "Intermediate filament anchorage (provisional)",
+      "required": [
+        "IF_ROD",
+        "LTD"
+      ]
+    },
+    {
+      "family": "Class-II myosin tail fragment",
+      "protein": "Putative class-II myosin heavy-chain tail fragment",
+      "branch": "Core-supporting actin module (fragment)",
+      "required": [
+        "MYOSIN_TAIL"
+      ],
+      "forbidden": [
+        "MYOSIN_MOTOR"
+      ]
+    },
+    {
+      "family": "Myosin-III-like kinase/CNH protein",
+      "protein": "Putative myosin-III-like kinase with CNH domain",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_myosinIII_N_like",
+        "CNH"
+      ],
+      "forbidden": [
+        "MYOSIN_MOTOR"
+      ]
+    },
+    {
+      "family": "PXA-PX-Nexin_C sorting nexin",
+      "protein": "Putative PXA-PX sorting nexin",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "PX",
+        "Nexin_C"
+      ],
+      "optional": [
+        "PXA"
+      ]
+    },
+    {
+      "family": "PEF-containing calpain family",
+      "protein": "Putative PEF-containing calpain cysteine protease",
+      "branch": "Specialized adhesion-remodelling branch",
+      "required": [
+        "CALPAIN",
+        "CALPAIN_III",
+        "EFh_PEF_CalpA_B"
+      ],
+      "workflow_family": "calpain_like"
+    },
+    {
+      "family": "Talin-family adaptor",
+      "protein": "Putative talin-family integrin-actin adaptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "FERM_C_TALIN",
+        "FERM_F0"
+      ],
+      "optional": [
+        "talin-RS",
+        "I_LWEQ"
+      ],
+      "workflow_family": "talin"
+    },
+    {
+      "family": "Kindlin-family adaptor",
+      "protein": "Putative kindlin-family integrin adaptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "PF18124",
+        "FERM_M"
+      ],
+      "optional": [
+        "FERM_F0_kindlins"
+      ],
+      "workflow_family": "kindlin"
+    },
+    {
+      "family": "Parvin-family adaptor",
+      "protein": "Putative parvin-family adaptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "CH_PARV_rpt1",
+        "CH_PARV_rpt2"
+      ],
+      "workflow_family": "parvin_like"
+    },
+    {
+      "family": "PINCH-family adaptor",
+      "protein": "Putative PINCH-family LIM adaptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "LIM1_PINCH",
+        "LIM5_PINCH"
+      ],
+      "workflow_family": "PINCH_like"
+    },
+    {
+      "family": "Paxillin/leupaxin-family adaptor",
+      "protein": "Putative paxillin/leupaxin-family LIM adaptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "LIM4_Leupaxin",
+        "LIM"
+      ],
+      "optional": [
+        "LIM"
+      ],
+      "workflow_family": "paxillin_like"
+    },
+    {
+      "family": "Integrin beta-family receptor",
+      "protein": "Putative integrin beta-subunit receptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "INTEGRIN_BETA",
+        "Integrin_b_cyt"
+      ],
+      "workflow_family": "integrin_beta"
+    },
+    {
+      "family": "Integrin alpha-family receptor",
+      "protein": "Putative integrin alpha-subunit receptor",
+      "branch": "Strict core adhesome",
+      "required": [
+        "INTEGRIN_ALPHA",
+        "PF20806"
+      ],
+      "optional": [
+        "PF20805"
+      ],
+      "workflow_family": "integrin_alpha"
+    },
+    {
+      "family": "ERM-family membrane-actin linker",
+      "protein": "Putative ezrin/radixin/moesin-family protein",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "FERM_C_ERM",
+        "FERM_M"
+      ],
+      "optional": [
+        "ERM_helical"
+      ]
+    },
+    {
+      "family": "Alpha-actinin family",
+      "protein": "Putative alpha-actinin-family actin crosslinker",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "CH_ACTN_rpt1",
+        "CH_ACTN_rpt2",
+        "SPECTRIN"
+      ],
+      "optional": [
+        "EF_HAND"
+      ]
+    },
+    {
+      "family": "Filamin family",
+      "protein": "Putative filamin-family actin crosslinker",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "FILAMIN",
+        "CH"
+      ],
+      "optional": [
+        "IG_FLMN"
+      ],
+      "workflow_family": "filamin"
+    },
+    {
+      "family": "Spectraplakin family",
+      "protein": "Putative spectraplakin-family cytoskeletal crosslinker",
+      "branch": "Structural meta-adhesome",
+      "required": [
+        "GAS2",
+        "SPECTRIN"
+      ],
+      "optional": [
+        "CH"
+      ]
+    },
+    {
+      "family": "Plastin/fimbrin family",
+      "protein": "Putative plastin/fimbrin-family actin-bundling protein",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "CH_PLS_rpt1",
+        "CH_PLS_rpt4"
+      ]
+    },
+    {
+      "family": "Twinfilin family",
+      "protein": "Putative twinfilin-family actin regulator",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "ADF_Twf-N_like",
+        "ADF"
+      ],
+      "optional": [
+        "Cofilin_ADF"
+      ]
+    },
+    {
+      "family": "Drebrin-like family",
+      "protein": "Putative drebrin-like actin regulator",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "ADF_drebrin_like",
+        "SH3"
+      ]
+    },
+    {
+      "family": "GMF family",
+      "protein": "Putative glia maturation factor-like protein",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "ADF_GMF-beta_like"
+      ]
+    },
+    {
+      "family": "Cofilin/ADF family",
+      "protein": "Putative cofilin/ADF-family actin regulator",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "ADF"
+      ],
+      "optional": [
+        "ADF_cofilin_like"
+      ],
+      "workflow_family": "cofilin"
+    },
+    {
+      "family": "Gelsolin family",
+      "protein": "Putative gelsolin-family actin-severing protein",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "GELSOLIN"
+      ],
+      "optional": [
+        "gelsolin_S1_like"
+      ]
+    },
+    {
+      "family": "Cortactin/HS1 family",
+      "protein": "Putative cortactin/HS1-family actin regulator",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "PF02218",
+        "SH3"
+      ],
+      "optional": [
+        "HS1_rep"
+      ]
+    },
+    {
+      "family": "WASP family",
+      "protein": "Putative WASP-family actin regulator",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "EVH1_WASP-like",
+        "CRIB"
+      ]
+    },
+    {
+      "family": "Ena/VASP family",
+      "protein": "Putative Ena/VASP-family actin regulator",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "EVH1_Ena_VASP-like",
+        "PF08776"
+      ],
+      "workflow_family": "ENA_VASP_like"
+    },
+    {
+      "family": "Class-II myosin heavy chain",
+      "protein": "Putative class-II myosin heavy chain",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "MYSc_class_II",
+        "MYOSIN_TAIL"
+      ]
+    },
+    {
+      "family": "Arp2/3 subunit family",
+      "protein": "Putative Arp2/3 complex subunit",
+      "branch": "Actin cytoskeleton organization",
+      "required": [
+        "PF04045"
+      ],
+      "optional": [
+        "P34-Arc"
+      ]
+    },
+    {
+      "family": "Dynamin family",
+      "protein": "Putative dynamin-family membrane fission GTPase",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "DYNAMIN_N",
+        "DYNAMIN_M",
+        "DYNAMIN_GED"
+      ],
+      "optional": [
+        "PH_dynamin"
+      ]
+    },
+    {
+      "family": "EHD family",
+      "protein": "Putative EHD-family endocytic ATPase",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "EHD_N",
+        "EH"
+      ],
+      "optional": [
+        "DUF5600"
+      ]
+    },
+    {
+      "family": "Endophilin family",
+      "protein": "Putative endophilin-family BAR-SH3 adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "BAR_Endophilin_A",
+        "SH3"
+      ]
+    },
+    {
+      "family": "PACSIN/syndapin family",
+      "protein": "Putative PACSIN-family F-BAR-SH3 adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "F-BAR_PACSIN",
+        "SH3"
+      ]
+    },
+    {
+      "family": "F-BAR CIP4 family",
+      "protein": "Putative CIP4-like F-BAR-SH3 adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "F-BAR_CIP4-like",
+        "SH3"
+      ]
+    },
+    {
+      "family": "srGAP family",
+      "protein": "Putative srGAP-family F-BAR RhoGAP",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "F-BAR_srGAP",
+        "RHO_GAP",
+        "SH3"
+      ]
+    },
+    {
+      "family": "GRAF family",
+      "protein": "Putative GRAF-family BAR-PH-RhoGAP",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "BAR-PH_GRAF_family",
+        "RHO_GAP"
+      ]
+    },
+    {
+      "family": "Sorting nexin SNX1/2 family",
+      "protein": "Putative SNX1/2-like PX-BAR sorting nexin",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "PX_SNX1_2_like",
+        "BAR_SNX1_2"
+      ]
+    },
+    {
+      "family": "Sorting nexin SNX5/6 family",
+      "protein": "Putative SNX5/6-like PX-BAR sorting nexin",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "PX_SNX5_like",
+        "BAR_SNX5_6"
+      ]
+    },
+    {
+      "family": "Sorting nexin SNX9/18 family",
+      "protein": "Putative SNX9/18-like SH3-PX sorting nexin",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "SH3_SNX9_like",
+        "PX"
+      ]
+    },
+    {
+      "family": "Sorting nexin SNX3 family",
+      "protein": "Putative SNX3-like PX-only sorting nexin",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "PX_SNX3_like"
+      ]
+    },
+    {
+      "family": "PICK1 family",
+      "protein": "Putative PICK1-like PDZ-BAR adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "PDZ_PICK1-like",
+        "BAR"
+      ]
+    },
+    {
+      "family": "Intersectin family",
+      "protein": "Putative intersectin-family endocytic scaffold",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "SH3_Intersectin_4",
+        "RHO_GEF"
+      ],
+      "optional": [
+        "EH"
+      ]
+    },
+    {
+      "family": "Hrs family",
+      "protein": "Putative Hrs-family endosomal sorting protein",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "VHS_Hrs",
+        "FYVE"
+      ],
+      "optional": [
+        "GAT_Hrs"
+      ]
+    },
+    {
+      "family": "STAM family",
+      "protein": "Putative STAM-family endosomal adaptor",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "SH3_STAM",
+        "GAT_STAM"
+      ],
+      "optional": [
+        "VHS_STAM"
+      ]
+    },
+    {
+      "family": "GIT family",
+      "protein": "Putative GIT-family ArfGAP scaffold",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "ArfGap_GIT",
+        "GIT_SHD"
+      ],
+      "optional": [
+        "ANK"
+      ]
+    },
+    {
+      "family": "ASAP family",
+      "protein": "Putative ASAP-family ArfGAP",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "ArfGap_ASAP",
+        "SH3"
+      ],
+      "optional": [
+        "PH_ASAP"
+      ]
+    },
+    {
+      "family": "ACAP family",
+      "protein": "Putative ACAP-family ArfGAP",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "ArfGap_ACAP",
+        "ANK"
+      ],
+      "optional": [
+        "PH"
+      ]
+    },
+    {
+      "family": "AGAP family",
+      "protein": "Putative AGAP-family ArfGAP",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "ArfGap_AGAP",
+        "PH_AGAP"
+      ]
+    },
+    {
+      "family": "ArfGAP family",
+      "protein": "Putative Arf GTPase-activating protein, subtype unresolved",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "ARF_GAP"
+      ]
+    },
+    {
+      "family": "DOCK-family GEF",
+      "protein": "Putative DOCK-family Rho guanine-nucleotide exchange factor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "DOCK_C2",
+        "DOCK_DHR2_A",
+        "DOCK_DHR2_B"
+      ],
+      "optional": [
+        "DOCK_DHR2_C"
+      ]
+    },
+    {
+      "family": "Vav-family RhoGEF",
+      "protein": "Putative Vav-family Rho guanine-nucleotide exchange factor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "CH_VAV",
+        "RHO_GEF",
+        "C1",
+        "SH2"
+      ],
+      "optional": [
+        "SH3"
+      ]
+    },
+    {
+      "family": "PIX-family RhoGEF",
+      "protein": "Putative PIX-family Rho guanine-nucleotide exchange factor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "SH3_PIX",
+        "RHO_GEF"
+      ]
+    },
+    {
+      "family": "Trio/Kalirin-family RhoGEF",
+      "protein": "Putative Trio/Kalirin-family RhoGEF",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "PH1_Kalirin_Trio_like",
+        "RHO_GEF",
+        "SPECTRIN"
+      ],
+      "optional": [
+        "SEC14"
+      ]
+    },
+    {
+      "family": "Ephexin-family RhoGEF",
+      "protein": "Putative ephexin-family RhoGEF",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RHO_GEF",
+        "PH_ephexin"
+      ]
+    },
+    {
+      "family": "SynGAP/DAB2IP-like RasGAP",
+      "protein": "Putative C2-associated RasGAP-family protein",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "C2_SynGAP_like",
+        "RAS_GAP"
+      ]
+    },
+    {
+      "family": "EPAC-family RasGEF",
+      "protein": "Putative EPAC-family cyclic nucleotide-regulated RasGEF",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RAS_GEF_REM",
+        "RAS_GEF_CAT",
+        "cNMP"
+      ]
+    },
+    {
+      "family": "Src-family kinase",
+      "protein": "Putative Src-family non-receptor tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "SH3",
+        "SH2",
+        "PTKc_Src_like"
+      ],
+      "workflow_family": "Src"
+    },
+    {
+      "family": "Abl-family kinase",
+      "protein": "Putative Abl-family non-receptor tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "SH2",
+        "PTKc_Abl"
+      ],
+      "optional": [
+        "SH3_Abl"
+      ]
+    },
+    {
+      "family": "Syk-family kinase",
+      "protein": "Putative Syk-family tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "PTKc_Syk_like",
+        "SH2"
+      ]
+    },
+    {
+      "family": "Fes/Fps-family kinase",
+      "protein": "Putative Fes/Fps-family tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "SH2_Fps_family",
+        "KINASE"
+      ],
+      "optional": [
+        "PTKc_Fes_like"
+      ]
+    },
+    {
+      "family": "Btk/Tec-family kinase",
+      "protein": "Putative Tec-family non-receptor tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "PH_Btk",
+        "SH3",
+        "SH2",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "PAK-family kinase",
+      "protein": "Putative p21-activated kinase-family protein",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "CRIB",
+        "KINASE"
+      ],
+      "optional": [
+        "STKc_PAK"
+      ]
+    },
+    {
+      "family": "ROCK-family kinase",
+      "protein": "Putative Rho-associated coiled-coil kinase",
+      "branch": "Mechanosensing and mechanotransduction",
+      "required": [
+        "C1_ROCK",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "RSK-family kinase",
+      "protein": "Putative ribosomal S6 kinase-family dual-kinase protein",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_RSK_N",
+        "STKc_RSK_C"
+      ]
+    },
+    {
+      "family": "PDK1-family kinase",
+      "protein": "Putative PDK1-family protein kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_PDK1",
+        "PH_PDK1"
+      ]
+    },
+    {
+      "family": "Akt/PKB-family kinase",
+      "protein": "Putative Akt/PKB-family kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "PH_PKB",
+        "STKc_PKB"
+      ]
+    },
+    {
+      "family": "AMPK alpha-family kinase",
+      "protein": "Putative AMPK catalytic alpha-subunit",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_AMPK_alpha",
+        "AMPKA_C"
+      ]
+    },
+    {
+      "family": "MARK/Par1-family kinase",
+      "protein": "Putative MARK/Par1-family kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "UBA_MARK_Par1",
+        "KINASE"
+      ],
+      "optional": [
+        "KA1"
+      ]
+    },
+    {
+      "family": "SNRK-family kinase",
+      "protein": "Putative SNRK-family protein kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "UBA_SNRK",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "PKC conventional family",
+      "protein": "Putative conventional PKC-family kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "STKc_cPKC",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "family": "PKC novel family",
+      "protein": "Putative novel PKC-family kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "C2_PKC_epsilon",
+        "C1",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "PKC atypical family",
+      "protein": "Putative atypical PKC-family kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PB1_aPKC",
+        "C1",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "Raf-family kinase",
+      "protein": "Putative Raf-family serine/threonine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "RBD_RAF",
+        "C1",
+        "STKc_Raf"
+      ]
+    },
+    {
+      "family": "MAPK ERK1/2 family",
+      "protein": "Putative ERK1/2-like MAP kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_ERK1_2_like"
+      ]
+    },
+    {
+      "family": "MAPK JNK family",
+      "protein": "Putative JNK-like MAP kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_JNK"
+      ]
+    },
+    {
+      "family": "MAPK p38 family",
+      "protein": "Putative p38-like MAP kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_p38"
+      ]
+    },
+    {
+      "family": "MAPK15 family",
+      "protein": "Putative MAPK15-like kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_MAPK15-like"
+      ]
+    },
+    {
+      "family": "GSK3 family",
+      "protein": "Putative glycogen synthase kinase 3-family kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_GSK3"
+      ]
+    },
+    {
+      "family": "CDK family",
+      "protein": "Putative cyclin-dependent kinase-family protein",
+      "branch": "Survival and proliferation",
+      "required": [
+        "STKc_CDK"
+      ]
+    },
+    {
+      "family": "CaMKII family",
+      "protein": "Putative CaMKII-family protein kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_CaMKII"
+      ]
+    },
+    {
+      "family": "CaMKI family",
+      "protein": "Putative CaMKI-family protein kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_CaMKI"
+      ]
+    },
+    {
+      "family": "MLCK family",
+      "protein": "Putative myosin light-chain kinase-family protein",
+      "branch": "Core-supporting actin module",
+      "required": [
+        "STKc_MLCK"
+      ]
+    },
+    {
+      "family": "TTBK family",
+      "protein": "Putative tau-tubulin kinase-family protein",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "STKc_TTBK"
+      ]
+    },
+    {
+      "family": "NEK6/7 family",
+      "protein": "Putative NEK6/7-family kinase",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "STKc_Nek6_7"
+      ]
+    },
+    {
+      "family": "TGF-beta type-I receptor kinase",
+      "protein": "Putative TGF-beta type-I receptor kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "TGF_beta_GS",
+        "STKc_TGFbR1"
+      ]
+    },
+    {
+      "family": "TGF-beta type-II receptor kinase",
+      "protein": "Putative activin/BMP type-II receptor kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "STKc_ACVR2",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "Insulin receptor-family RTK",
+      "protein": "Putative insulin receptor-family tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "Recep_L_domain",
+        "Furin-like",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "ROR-family RTK",
+      "protein": "Putative ROR-family receptor tyrosine kinase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "CRD_TK_ROR_like",
+        "KINASE"
+      ]
+    },
+    {
+      "family": "SHP-family PTP",
+      "protein": "Putative SHP-family SH2-domain protein tyrosine phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "SH2",
+        "PTP"
+      ],
+      "optional": [
+        "SH2_N-SH2_SHP_like"
+      ]
+    },
+    {
+      "family": "PTPN3/4-family PTP",
+      "protein": "Putative PTPN3/4-like FERM-PDZ tyrosine phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "FERM_M",
+        "PDZ",
+        "PTP"
+      ]
+    },
+    {
+      "family": "Receptor PTP family",
+      "protein": "Putative receptor-type protein tyrosine phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "FN3",
+        "PTP"
+      ]
+    },
+    {
+      "family": "PP2A/PP4/PP6-family phosphatase",
+      "protein": "Putative PP2A/PP4/PP6-family catalytic phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "MPP_PP2A_PP4_PP6"
+      ]
+    },
+    {
+      "family": "Calcineurin/PP2B family",
+      "protein": "Putative calcineurin-like catalytic phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "MPP_PP2B"
+      ]
+    },
+    {
+      "family": "PP1-family phosphatase",
+      "protein": "Putative PP1-family catalytic phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "MPP_PP1_PPKL"
+      ]
+    },
+    {
+      "family": "PP5-family phosphatase",
+      "protein": "Putative PP5-family phosphatase",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "MPP_PP5_C"
+      ],
+      "optional": [
+        "PPP5"
+      ]
+    },
+    {
+      "family": "PI3K class-I family",
+      "protein": "Putative class-I phosphoinositide 3-kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PI3Kc_I",
+        "PI3Ka"
+      ]
+    },
+    {
+      "family": "PI3K class-II family",
+      "protein": "Putative class-II phosphoinositide 3-kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PI_LIPID_KINASE",
+        "C2"
+      ]
+    },
+    {
+      "family": "PI4K alpha family",
+      "protein": "Putative PI4KIII-alpha-family lipid kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PI4Kc_III_alpha"
+      ]
+    },
+    {
+      "family": "PI4K beta family",
+      "protein": "Putative PI4KIII-beta-family lipid kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PI4Kc_III_beta"
+      ]
+    },
+    {
+      "family": "mTOR-family kinase",
+      "protein": "Putative mTOR-family PIKK kinase",
+      "branch": "Survival and proliferation",
+      "required": [
+        "PIKKc_TOR",
+        "FAT"
+      ],
+      "optional": [
+        "FATC"
+      ]
+    },
+    {
+      "family": "PIKfyve family",
+      "protein": "Putative PIKfyve-family phosphoinositide kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PIPKc_PIKfyve"
+      ],
+      "optional": [
+        "FYVE"
+      ]
+    },
+    {
+      "family": "PIP5K family",
+      "protein": "Putative phosphatidylinositol-phosphate kinase",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PIP5K"
+      ]
+    },
+    {
+      "family": "PLC beta family",
+      "protein": "Putative phospholipase C beta-family protein",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PH_PLC_beta",
+        "PLCX",
+        "PLCY"
+      ]
+    },
+    {
+      "family": "PLC-related family",
+      "protein": "Putative phospholipase C-related protein",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "PLCX",
+        "PLCY"
+      ]
+    },
+    {
+      "family": "DGK theta family",
+      "protein": "Putative diacylglycerol kinase theta-like protein",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "DAGK_cat",
+        "C1_DGKtheta_typeV_rpt1"
+      ]
+    },
+    {
+      "family": "DGK family",
+      "protein": "Putative diacylglycerol kinase-family protein",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "DAGK_cat"
+      ]
+    },
+    {
+      "family": "OSBP/ORP family",
+      "protein": "Putative oxysterol-binding protein-related protein",
+      "branch": "Lipid-signalling branch",
+      "required": [
+        "Oxysterol_BP"
+      ],
+      "optional": [
+        "PH"
+      ]
+    },
+    {
+      "family": "ADAM-family metalloprotease",
+      "protein": "Putative ADAM-family disintegrin metalloprotease",
+      "branch": "Specialized adhesion-remodelling branch",
+      "required": [
+        "ADAM_METAL",
+        "DISINTEGRIN"
+      ]
+    },
+    {
+      "family": "ADAMTS-family metalloprotease",
+      "protein": "Putative ADAMTS-like metalloprotease",
+      "branch": "Specialized adhesion-remodelling branch",
+      "required": [
+        "ADAM_METAL",
+        "ADAMTS_CR_2"
+      ],
+      "optional": [
+        "TSP1"
+      ]
+    },
+    {
+      "family": "MMP-family metalloprotease",
+      "protein": "Putative matrix metalloproteinase-family protein",
+      "branch": "Specialized adhesion-remodelling branch",
+      "required": [
+        "MMP_METAL",
+        "HEMOPEXIN"
+      ]
+    },
+    {
+      "family": "Calpain-family protease",
+      "protein": "Putative calpain-family cysteine protease",
+      "branch": "Specialized adhesion-remodelling branch",
+      "required": [
+        "CALPAIN",
+        "CALPAIN_III"
+      ],
+      "optional": [
+        "EFh_PEF"
+      ]
+    },
+    {
+      "family": "Caspase-family protease",
+      "protein": "Putative caspase-family cysteine protease",
+      "branch": "Survival and proliferation",
+      "required": [
+        "PF00656"
+      ],
+      "optional": [
+        "CASc"
+      ]
+    },
+    {
+      "family": "Laminin-chain family",
+      "protein": "Putative laminin-chain extracellular matrix protein",
+      "branch": "Extracellular matrix",
+      "required": [
+        "LAM_N",
+        "LAM_EGF"
+      ]
+    },
+    {
+      "family": "Collagen IV family",
+      "protein": "Putative type-IV collagen-like extracellular protein",
+      "branch": "Extracellular matrix",
+      "required": [
+        "COLLAGEN",
+        "C4"
+      ]
+    },
+    {
+      "family": "Hemicentin-like family",
+      "protein": "Putative hemicentin-like extracellular matrix protein",
+      "branch": "Extracellular matrix",
+      "required": [
+        "GBD_Hemicentin",
+        "IG",
+        "TSP1"
+      ]
+    },
+    {
+      "family": "Peroxidasin-like family",
+      "protein": "Putative peroxidasin-family extracellular matrix protein",
+      "branch": "Extracellular matrix",
+      "required": [
+        "peroxidasin_like",
+        "IG"
+      ]
+    },
+    {
+      "family": "Notch receptor family",
+      "protein": "Putative Notch-family receptor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "Notch",
+        "ANK"
+      ],
+      "optional": [
+        "EGF_CA"
+      ]
+    },
+    {
+      "family": "Kinesin-3 family",
+      "protein": "Putative kinesin-3 family motor protein",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "KISc_KIF1A_KIF1B",
+        "PH"
+      ]
+    },
+    {
+      "family": "Kinesin-21 family",
+      "protein": "Putative kinesin-21-like motor protein",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "Rcc_KIF21",
+        "WD40"
+      ]
+    },
+    {
+      "family": "Alpha-tubulin family",
+      "protein": "Putative alpha-tubulin",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "alpha_tubulin",
+        "TUBULIN_N"
+      ]
+    },
+    {
+      "family": "Beta-tubulin family",
+      "protein": "Putative beta-tubulin",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "beta_tubulin",
+        "TUBULIN_N"
+      ]
+    },
+    {
+      "family": "Gamma-tubulin family",
+      "protein": "Putative gamma-tubulin",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "gamma_tubulin",
+        "TUBULIN_N"
+      ]
+    },
+    {
+      "family": "Tubulin family",
+      "protein": "Putative tubulin-family protein, subtype unresolved",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "TUBULIN_N",
+        "TUBULIN_C"
+      ],
+      "workflow_family": "tubulin_like"
+    },
+    {
+      "family": "Dynein intermediate-chain family",
+      "protein": "Putative dynein intermediate-chain protein",
+      "branch": "Microtubule organization and trafficking",
+      "required": [
+        "Dynein_IC2",
+        "WD40"
+      ]
+    },
+    {
+      "family": "Coatomer alpha subunit",
+      "protein": "Putative COPI coatomer alpha-subunit",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "Coatomer_WDAD_alpha",
+        "WD40"
+      ]
+    },
+    {
+      "family": "Coatomer beta-prime-like subunit",
+      "protein": "Putative COPI coatomer beta-prime-like subunit",
+      "branch": "Endocytic and recycling trafficking",
+      "required": [
+        "Coatomer_WDAD_beta-like",
+        "WD40"
+      ]
+    },
+    {
+      "family": "ELMO family",
+      "protein": "Putative ELMO-family engulfment adaptor",
+      "branch": "Expanded regulatory module",
+      "required": [
+        "PF04727"
+      ],
+      "optional": [
+        "ELMO_CED12"
+      ]
+    }
+  ]
+}

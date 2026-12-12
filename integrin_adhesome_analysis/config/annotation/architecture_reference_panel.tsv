@@ -1,0 +1,113 @@
+reference_id	family	putative_protein_name	role	literature_url
+Q9Y490	talin	Putative talin family protein	assignment	https://doi.org/10.1038/nrm3624
+Q96AC1	kindlin	Putative kindlin family protein	assignment	https://doi.org/10.1038/nrm3624
+Q9NVD7	parvin_like	Putative parvin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC2475713/
+Q9HBI1	parvin_like	Putative parvin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3463362/
+P35609	alpha_actinin	Putative alpha-actinin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC4259493/
+P11277	spectrin_like	Putative spectrin family protein	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC4259493/
+P51911	calponin_like	Putative calponin family protein	comparison	https://pubmed.ncbi.nlm.nih.gov/9625744/
+Q13418	ILK	Putative integrin-linked kinase family protein	assignment	https://doi.org/10.1038/s41467-018-06906-7
+P48059	PINCH_like	Putative PINCH family protein	assignment	https://doi.org/10.1038/s41467-018-06906-7
+P06756	integrin_alpha	Putative integrin alpha subunit	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3039929/
+P17301	integrin_alpha	Putative integrin alpha subunit	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3039929/
+P05106	integrin_beta	Putative integrin beta subunit	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3039929/
+P05556	integrin_beta	Putative integrin beta subunit	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3039929/
+Q05397	FAK	Putative focal adhesion kinase family protein	assignment	https://pubmed.ncbi.nlm.nih.gov/17574028/
+P15311	ERM_like	Putative ezrin/radixin/moesin family protein	comparison	https://pubmed.ncbi.nlm.nih.gov/12429733/
+P18206	vinculin	Putative vinculin	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3668747/
+P35221	alpha_catenin	Putative Catenin alpha-1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3668747/
+P49023	paxillin_like	Putative paxillin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC7737098/
+O60711	paxillin_like	Putative paxillin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC7737098/
+O43294	paxillin_like	Putative paxillin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC7737098/
+P50552	ENA_VASP_like	Putative Ena/VASP family protein	assignment	https://doi.org/10.1146/annurev.cellbio.19.050103.103356
+Q8N8S7	ENA_VASP_like	Putative Ena/VASP family protein	assignment	https://doi.org/10.1146/annurev.cellbio.19.050103.103356
+Q9UI08	ENA_VASP_like	Putative Ena/VASP family protein	assignment	https://doi.org/10.1146/annurev.cellbio.19.050103.103356
+O00401	WASP_like	Putative Actin nucleation-promoting factor WASL	comparison	https://pubmed.ncbi.nlm.nih.gov/12372256/
+P60709	actin_conventional	Putative conventional actin	assignment	https://pubmed.ncbi.nlm.nih.gov/16195354/
+P68133	actin_conventional	Putative conventional actin	assignment	https://pubmed.ncbi.nlm.nih.gov/16195354/
+P61160	arp2_like	Putative Actin-related protein 2	comparison	https://pubmed.ncbi.nlm.nih.gov/16195354/
+P61158	arp3_like	Putative Actin-related protein 3	comparison	https://pubmed.ncbi.nlm.nih.gov/16195354/
+Q15942	zyxin_like	Putative zyxin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC104397/
+Q93052	zyxin_like	Putative zyxin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC104397/
+Q96IF1	zyxin_ajuba_like	Putative Ajuba family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC104397/
+Q9UGP4	zyxin_ajuba_like	Putative Ajuba family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC104397/
+O00151	PDLIM_family	Putative PDZ and LIM domain protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC104397/
+P21333	filamin	Putative filamin family protein	assignment	https://pubmed.ncbi.nlm.nih.gov/18056414/
+Q14315	filamin	Putative filamin family protein	assignment	https://pubmed.ncbi.nlm.nih.gov/18056414/
+Q13813	spectrin_like	Putative Spectrin alpha chain, non-erythrocytic 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC4259493/
+P12814	alpha_actinin	Putative alpha-actinin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC4259493/
+Q9HBL0	tensin_like	Putative tensin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC10660079/
+Q63HR2	tensin_like	Putative tensin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC10660079/
+Q8IZW8	tensin_like	Putative tensin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC10660079/
+P12931	Src	Putative Src family kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6328253/
+P06241	Src	Putative Src family kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6328253/
+P07947	Src	Putative Src family kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6328253/
+P41240	Csk	Putative Tyrosine-protein kinase CSK	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6328253/
+Q14289	FAK	Putative focal adhesion kinase family protein	assignment	https://pubmed.ncbi.nlm.nih.gov/17574028/
+P43405	Syk	Putative Tyrosine-protein kinase SYK	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6328253/
+P61586	Rho_GTPase_like	Putative Rho family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC8305018/
+P63000	Rho_GTPase_like	Putative Rho family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC8305018/
+P60953	Rho_GTPase_like	Putative Rho family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC8305018/
+Q7L0Q8	Rho_GTPase_like	Putative Rho family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC8305018/
+P01112	Ras_GTPase_like	Putative GTPase HRas	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC8305018/
+P20339	Rab_GTPase_like	Putative Ras-related protein Rab-5A	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+P15498	RhoGEF_like	Putative Rho-family guanine nucleotide exchange factor	assignment	https://doi.org/10.1038/nrm1587
+Q13009	RhoGEF_like	Putative Rho-family guanine nucleotide exchange factor	assignment	https://doi.org/10.1038/nrm1587
+O75962	RhoGEF_like	Putative Rho-family guanine nucleotide exchange factor	assignment	https://doi.org/10.1038/nrm1587
+Q9Y4F1	RhoGEF_like	Putative RhoGEF family protein with FARP-like architecture	assignment	https://doi.org/10.1038/s41598-018-28692-4
+O94887	RhoGEF_like	Putative RhoGEF family protein with FARP-like architecture	assignment	https://doi.org/10.1038/s41598-018-28692-4
+Q14185	DOCK_like	Putative Dedicator of cytokinesis protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC8063744/
+Q13153	PAK_like	Putative PAK family kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC4160339/
+O96013	PAK_like	Putative PAK family kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC4160339/
+Q13188	STE20_MST_kinase	Putative Serine/threonine-protein kinase 3	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6131212/
+Q99755	PIP5K_like	Putative type I phosphatidylinositol 4-phosphate 5-kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+O60331	PIP5K_like	Putative type I phosphatidylinositol 4-phosphate 5-kinase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+P48426	PIP4K_like	Putative Phosphatidylinositol 5-phosphate 4-kinase type-2 alpha	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+P42336	PI3K_like	Putative phosphoinositide 3-kinase family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+P42338	PI3K_like	Putative phosphoinositide 3-kinase family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+O00443	PI3K_like	Putative phosphoinositide 3-kinase family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+Q8NEB9	PI3K_like	Putative phosphoinositide 3-kinase family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+Q9UBF8	PI4K_like	Putative Phosphatidylinositol 4-kinase beta	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+P60484	PTEN_like	Putative PTEN family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+P56180	TPTE_like	Putative Putative tyrosine-protein phosphatase TPTE	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3962547/
+Q68CZ2	tensin_like	Putative tensin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC10660079/
+Q15438	cytohesin_like	Putative cytohesin family exchange factor	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3761562/
+Q99418	cytohesin_like	Putative cytohesin family exchange factor	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3761562/
+O43739	cytohesin_like	Putative cytohesin family exchange factor	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3761562/
+Q6DN90	IQSEC_like	Putative IQ motif and SEC7 domain-containing protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+A5PKW4	EFA6_like	Putative PH and SEC7 domain-containing protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+P84077	ARF_GTPase_like	Putative ARF family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+P62330	ARF_GTPase_like	Putative ARF family GTPase	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+P40616	ARL_like	Putative ADP-ribosylation factor-like protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+Q9ULH1	ASAP_AGAP_like	Putative ASAP/AGAP family ArfGAP	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+Q9UPQ3	ASAP_AGAP_like	Putative ASAP/AGAP family ArfGAP	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+Q8N6T3	ARFGAP1_like	Putative ADP-ribosylation factor GTPase-activating protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+Q15027	ACAP_like	Putative Arf-GAP with coiled-coil, ANK repeat and PH domain-containing protein 1	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC6724607/
+P07384	calpain_like	Putative conventional calpain family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/
+P17655	calpain_like	Putative conventional calpain family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/
+P20807	calpain_like	Putative conventional calpain family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/
+O15484	nonclassical_calpain	Putative Calpain-5	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/
+Q9Y6W3	nonclassical_calpain	Putative Calpain-7	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/
+Q05193	dynamin_like	Putative classical dynamin family protein	assignment	https://doi.org/10.1038/nrm3266
+P50570	dynamin_like	Putative classical dynamin family protein	assignment	https://doi.org/10.1038/nrm3266
+O00429	DRP1_like	Putative Dynamin-1-like protein	comparison	https://doi.org/10.1038/nrm3266
+P20591	MX_like	Putative Interferon-induced GTP-binding protein Mx1	comparison	https://doi.org/10.1038/nrm3266
+P00519	Abl_family	Putative Abl family kinase	assignment	https://pubmed.ncbi.nlm.nih.gov/16543148/
+P42684	Abl_family	Putative Abl family kinase	assignment	https://pubmed.ncbi.nlm.nih.gov/16543148/
+Q9Y4G6	talin	Putative talin family protein	assignment	https://doi.org/10.1038/nrm3624
+Q9BQL6	kindlin	Putative kindlin family protein	assignment	https://doi.org/10.1038/nrm3624
+Q7Z4I7	PINCH_like	Putative PINCH family protein	assignment	https://doi.org/10.1038/s41467-018-06906-7
+Q9HBI0	parvin_like	Putative parvin family protein	assignment	https://pmc.ncbi.nlm.nih.gov/articles/PMC3463362/
+P35240	NF2_merlin_like	Putative Merlin	comparison	https://pmc.ncbi.nlm.nih.gov/articles/PMC3323126/
+P13796	plastin_like	Plastin-2	comparison	https://www.uniprot.org/uniprotkb/P13796/entry
+P13797	plastin_like	Plastin-3	comparison	https://www.uniprot.org/uniprotkb/P13797/entry
+P35579	myosin_II_like	Class-II myosin-9	comparison	https://www.uniprot.org/uniprotkb/P35579/entry
+P35580	myosin_II_like	Class-II myosin-10	comparison	https://www.uniprot.org/uniprotkb/P35580/entry
+P42768	WASP_like	WASP	comparison	https://www.uniprot.org/uniprotkb/P42768/entry
+Q8IZP0	ABI_like	Abl interactor 1	comparison	https://www.uniprot.org/uniprotkb/Q8IZP0/entry
+P07737	profilin	Profilin-1	comparison	https://www.uniprot.org/uniprotkb/P07737/entry
+P35080	profilin	Profilin-2	comparison	https://www.uniprot.org/uniprotkb/P35080/entry
+Q14247	cortactin_like	Cortactin	comparison	https://www.uniprot.org/uniprotkb/Q14247/entry
+P14317	cortactin_like	HS1	comparison	https://www.uniprot.org/uniprotkb/P14317/entry
+Q9UGI8	PET_LIM_like	Testin	comparison	https://www.uniprot.org/uniprotkb/Q9UGI8/entry
+Q14847	LASP_like	LASP1	comparison	https://www.uniprot.org/uniprotkb/Q14847/entry

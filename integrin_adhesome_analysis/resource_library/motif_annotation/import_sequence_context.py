@@ -16,8 +16,30 @@ from collections import defaultdict
 from pathlib import Path
 
 
+INPUT_ALIASES = {
+    'DeepLoc_adhesome_candidate_list.csv': 'adhesome_DeepLoc_results.csv',
+    'SignalP_adhesome_candidate_list.txt': 'adhesome_SiganP_prediction_results.txt',
+    'NCBI_CDD_adhesome_hitdata.txt': 'adhesome_NCBI_CDD_hitdata.txt',
+    'deeptmhmm_predicted_topologies.3line': 'adhesome_predicted_topologies.3line',
+}
+
+
+def context_files(directory, include_topology=True):
+    root = _layout_resource(Path(directory))
+    paths = {}
+    for canonical, alternative in INPUT_ALIASES.items():
+        if canonical.endswith('.3line') and not include_topology:
+            continue
+        source = next((path for path in (_layout_resource(root/canonical), _layout_resource(root/alternative))
+                       if path.is_file()), None)
+        if source is None:
+            raise ValueError(f'Missing returned context input: {root/canonical} (or {alternative})')
+        paths[canonical] = source.resolve()
+    return paths
+
+
 def load(context_dir, families, topology_audit, regions, include_all=False):
-    root = _layout_resource(Path(context_dir))
+    sources = context_files(context_dir, include_topology=False)
     exact = {r['sequence_id'] for r in topology_audit if r['status'] == 'exact_sequence_verified'}
     members = defaultdict(list)
     for family, records in families.items():
@@ -26,14 +48,14 @@ def load(context_dir, families, topology_audit, regions, include_all=False):
     for ident, entries in members.items():
         if len({r['sequence'] for _, r in entries}) != 1:
             raise ValueError('One ID has conflicting supplied sequences: ' + ident)
-    with (_layout_resource(root/'DeepLoc_adhesome_candidate_list.csv')).open(encoding='utf-8-sig', newline='') as handle:
+    with sources['DeepLoc_adhesome_candidate_list.csv'].open(encoding='utf-8-sig', newline='') as handle:
         deeploc = {}
         for row in csv.DictReader(handle):
             ident = row['Protein_ID']
             if ident in deeploc: raise ValueError('Duplicate DeepLoc ID: ' + ident)
             deeploc[ident] = row
     signalp = {}
-    with (_layout_resource(root/'SignalP_adhesome_candidate_list.txt')).open(encoding='utf-8-sig') as handle:
+    with sources['SignalP_adhesome_candidate_list.txt'].open(encoding='utf-8-sig') as handle:
         for line in handle:
             if not line.strip() or line.startswith('#'): continue
             cells = line.rstrip('\n').split('\t')
@@ -66,8 +88,7 @@ def load(context_dir, families, topology_audit, regions, include_all=False):
                 cdd_specific_hits=0)
     hits = []
     seen = set()
-    path = _layout_resource(root/'NCBI_CDD_adhesome_hitdata.txt')
-    with _layout_resource(path).open(encoding='utf-8-sig', newline='') as handle:
+    with sources['NCBI_CDD_adhesome_hitdata.txt'].open(encoding='utf-8-sig', newline='') as handle:
         for line in handle:
             if not line.startswith('Q#'): continue
             cells = line.rstrip('\n').split('\t')

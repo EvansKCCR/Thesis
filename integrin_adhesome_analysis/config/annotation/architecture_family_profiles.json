@@ -1,0 +1,724 @@
+{
+  "schema_version": "1.0",
+  "confidence_policy": {
+    "specific_cdd_complete": "Very high",
+    "complete_profile": "High",
+    "complete_divergent_profile": "Moderate",
+    "partial_profile": "Low"
+  },
+  "portable_profiles": [
+    "plastin_four_ch",
+    "class_ii_myosin_motor_and_rod",
+    "wasp_evh1_crib",
+    "abi_n_terminal_sh3",
+    "hs1_repeat_sh3",
+    "adf_sh3_cortactin_related",
+    "testin_limpetin_multi_lim",
+    "lasp_lim_nebulin_sh3",
+    "ptb_sh2_tensin_related",
+    "canonical_tensin",
+    "alpha_actinin_tandem_ch",
+    "filamin_ch_pair",
+    "parvin_ch_pair",
+    "talin_ferm_lobes",
+    "kindlin_ferm_lobes",
+    "pinch_five_lim",
+    "trio_rhogef_spec_ph",
+    "plekhg7_rhogef_ph",
+    "plekhg123_rhogef_ph",
+    "intersectin_eh_sh3_dh",
+    "paxillin_four_lim"
+  ],
+  "source": {
+    "path": "adhesome_atlas/adhesome_network/evidence_based_weighted/schistosoma_adhesome_node_evidence.csv",
+    "sha256": "b8660328589850c49040ece273d8352b9ffce8d9ad7f3bef32605ea035523bcc"
+  },
+  "profiles": [
+    {
+      "id": "plastin_four_ch",
+      "groups": [
+        "OG0000776"
+      ],
+      "inventory_role": "PLASTIN",
+      "family": "plastin_like",
+      "name": "Plastin/fimbrin family protein",
+      "core": [
+        "CH",
+        "CH",
+        "CH",
+        "CH"
+      ],
+      "optional": [
+        "EF_HAND"
+      ],
+      "anchor": [
+        "CH",
+        "CH",
+        "CH",
+        "CH"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_69000"
+      ],
+      "cdd_reference_id": "plastin_four_ch"
+    },
+    {
+      "id": "class_ii_myosin_motor_and_rod",
+      "groups": [
+        "OG0006868",
+        "OG0000785"
+      ],
+      "inventory_role": "MYOII",
+      "family": "myosin_II_like",
+      "name": "Class-II myosin heavy chain",
+      "core": [
+        "MYSc_class_II",
+        "MYOSIN_TAIL"
+      ],
+      "optional": [
+        "PF02736",
+        "Myosin_N",
+        "MYOSIN_MOTOR"
+      ],
+      "anchor": [
+        "MYSc_class_II"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_81860",
+        "Sbovis__SBOV2_13090"
+      ],
+      "compatible_prior": [
+        "myosin_like"
+      ],
+      "cdd_reference_id": "myosin_ii_motor"
+    },
+    {
+      "id": "class_ii_myosin_rod_only",
+      "groups": [
+        "OG0004277"
+      ],
+      "inventory_role": "MYOII_ROD",
+      "family": "myosin_II_like",
+      "name": "Myosin-II tail/rod-containing candidate",
+      "core": [
+        "MYSc_class_II",
+        "MYOSIN_TAIL"
+      ],
+      "anchor": [
+        "MYOSIN_TAIL"
+      ],
+      "partial_min_model_fraction": 0.5,
+      "examples": [
+        "Sbovis__SBOV2_39190"
+      ],
+      "compatible_prior": [
+        "myosin_like"
+      ]
+    },
+    {
+      "id": "wasp_evh1_crib",
+      "groups": [
+        "OG0001675"
+      ],
+      "inventory_role": "WASP",
+      "family": "WASP_like",
+      "name": "WASP-family actin regulator",
+      "core": [
+        "EVH1_WASP-like",
+        "CRIB"
+      ],
+      "anchor": [
+        "EVH1_WASP-like"
+      ],
+      "optional": [
+        "EVH1"
+      ],
+      "alternative_cores": [
+        [
+          "EVH1_WASP-like",
+          "PBD"
+        ],
+        [
+          "EVH1_WASP-like",
+          "CRIB/PBD"
+        ]
+      ],
+      "examples": [
+        "Sbovis__SBOV2_52210"
+      ],
+      "cdd_reference_id": "wasp_evh1_crib"
+    },
+    {
+      "id": "abi_n_terminal_sh3",
+      "groups": [
+        "OG0001574"
+      ],
+      "inventory_role": "ABI",
+      "family": "ABI_like",
+      "name": "ABI/Abl-interactor family protein",
+      "core": [
+        "PF07815",
+        "SH3_Abi"
+      ],
+      "anchor": [
+        "SH3_Abi"
+      ],
+      "optional": [
+        "PF27594",
+        "SH3"
+      ],
+      "alternative_cores": [
+        [
+          "PF27594",
+          "SH3_Abi"
+        ]
+      ],
+      "examples": [
+        "Sbovis__SBOV2_63240",
+        "Shae__MS3_00005392"
+      ],
+      "cdd_reference_id": "abi_n_terminal_sh3"
+    },
+    {
+      "id": "profilin_core",
+      "groups": [
+        "OG0006858"
+      ],
+      "inventory_role": "PROFILIN",
+      "family": "profilin",
+      "name": "Profilin family protein",
+      "core": [
+        "PF00235"
+      ],
+      "anchor": [
+        "PF00235"
+      ],
+      "partial_min_model_fraction": 0.5,
+      "examples": [
+        "Sbovis__SBOV2_9840"
+      ]
+    },
+    {
+      "id": "hs1_repeat_sh3",
+      "groups": [
+        "OG0002310"
+      ],
+      "inventory_role": "CORTACTIN",
+      "family": "cortactin_like",
+      "name": "HS1-repeat–SH3 cortactin-like family protein",
+      "core": [
+        "HS1_REPEAT",
+        "HS1_REPEAT",
+        "HS1_REPEAT",
+        "SH3"
+      ],
+      "anchor": [
+        "HS1_REPEAT",
+        "HS1_REPEAT"
+      ],
+      "optional": [
+        "HS1_REPEAT"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_83820",
+        "Sjap__EWB00_004484"
+      ]
+    },
+    {
+      "id": "adf_sh3_cortactin_related",
+      "groups": [
+        "OG0003713"
+      ],
+      "inventory_role": "CORTACTIN",
+      "family": "cortactin_like",
+      "name": "ADF–SH3 cortactin-like candidate",
+      "core": [
+        "HS1_REPEAT",
+        "HS1_REPEAT",
+        "HS1_REPEAT",
+        "SH3_Cortactin_like"
+      ],
+      "anchor": [
+        "SH3_Cortactin_like"
+      ],
+      "substitution": [
+        "ADF",
+        "SH3_Cortactin_like"
+      ],
+      "replace_prior": [
+        "drebrin_like",
+        "cofilin"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_75890",
+        "Scura__SCUR1_76240"
+      ],
+      "cdd_reference_id": "cortactin_adf_sh3"
+    },
+    {
+      "id": "testin_limpetin_multi_lim",
+      "groups": [
+        "OG0000337"
+      ],
+      "inventory_role": "TESTIN",
+      "family": "PET_LIM_like",
+      "name": "Testin/LIMPETin-like multi-LIM scaffold",
+      "core": [
+        "PF06297",
+        "LIM",
+        "LIM2_Testin_like",
+        "LIM",
+        "LIM"
+      ],
+      "anchor": [
+        "PF06297",
+        "LIM2_Testin_like"
+      ],
+      "optional": [
+        "LIM",
+        "PF25076"
+      ],
+      "complete_divergent": true,
+      "examples": [
+        "Sbovis__SBOV2_440",
+        "Srhoda__SRDH2_490"
+      ],
+      "cdd_reference_id": "testin_limpetin_multi_lim"
+    },
+    {
+      "id": "lasp_lim_nebulin_sh3",
+      "groups": [
+        "OG0002726"
+      ],
+      "inventory_role": "LASP",
+      "family": "LASP_like",
+      "name": "LASP-family LIM–nebulin-SH3 adaptor",
+      "core": [
+        "LIM",
+        "SH3_Nebulin_family_C"
+      ],
+      "anchor": [
+        "SH3_Nebulin_family_C"
+      ],
+      "alternative_cores": [
+        [
+          "LIM_LASP",
+          "SH3"
+        ]
+      ],
+      "optional": [
+        "SH3",
+        "LIM_LASP"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_77710",
+        "Shae__MS3_00007325"
+      ]
+    },
+    {
+      "id": "ptb_sh2_tensin_related",
+      "groups": [
+        "OG0007042",
+        "OG0003811"
+      ],
+      "inventory_roles": [
+        "CURATED_FAMILY:PTB–SH2 tensin-related signalling adaptor family",
+        "CURATED_FAMILY:Long-form PTB–SH2 tensin-related signalling adaptor family"
+      ],
+      "family": "tensin_related_like",
+      "name": "PTB–SH2 tensin-related signalling adaptor",
+      "long_form_min_length": 950,
+      "core": [
+        "TENSIN_RELATED_PTB",
+        "SH2"
+      ],
+      "anchor": [
+        "TENSIN_RELATED_PTB"
+      ],
+      "partial_context": [
+        "PTB",
+        "SH2"
+      ],
+      "optional": [
+        "PTB"
+      ],
+      "complete_divergent": true,
+      "allow_partial_context_candidate": true,
+      "examples": [
+        "Sbovis__SBOV2_52600",
+        "Scura__SCUR1_34900"
+      ],
+      "cdd_reference_id": "tensin_related_ptb_sh2"
+    },
+    {
+      "id": "canonical_tensin",
+      "groups": [
+        "OG0000356"
+      ],
+      "inventory_role": "TENSIN",
+      "family": "tensin_like",
+      "name": "Tensin-family focal-adhesion scaffold",
+      "core": [
+        "PF10409",
+        "SH2",
+        "PTB_tensin"
+      ],
+      "anchor": [
+        "PTB_tensin"
+      ],
+      "partial_context": [
+        "SH2_Tensin_like"
+      ],
+      "allow_partial_context_candidate": true,
+      "optional": [
+        "PTB",
+        "SH2_Tensin_like"
+      ],
+      "examples": [
+        "Sbovis__SBOV2_94960",
+        "Sbovis__SBOV2_95400"
+      ],
+      "cdd_reference_id": "tensin_ptb_sh2"
+    },
+    {
+      "id": "alpha_actinin_tandem_ch",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "alpha_actinin",
+      "name": "Alpha-actinin family protein",
+      "core": [
+        "CH",
+        "CH",
+        "SPECTRIN"
+      ],
+      "anchor": [
+        "CH",
+        "CH"
+      ],
+      "optional": [
+        "EF_HAND"
+      ],
+      "cdd_reference_id": "alpha_actinin_tandem_ch",
+      "examples": [
+        "Sbovis__SBOV2_"
+      ]
+    },
+    {
+      "id": "filamin_ch_pair",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "filamin",
+      "name": "Filamin-like actin cross-linker",
+      "core": [
+        "CH",
+        "CH",
+        "IG",
+        "IG"
+      ],
+      "anchor": [
+        "CH",
+        "IG"
+      ],
+      "optional": [
+        "IG"
+      ],
+      "cdd_reference_id": "filamin_ch_pair",
+      "examples": [
+        "Sbovis__SBOV2_67260",
+        "Sbovis__SBOV2_71230",
+        "Scura__SCUR1_67230"
+      ]
+    },
+    {
+      "id": "parvin_ch_pair",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "parvin_like",
+      "name": "Parvin-family adaptor protein",
+      "core": [
+        "CH",
+        "CH"
+      ],
+      "anchor": [
+        "CH",
+        "CH"
+      ],
+      "cdd_reference_id": "parvin_ch_pair",
+      "examples": [
+        "Sbovis__SBOV2_38730",
+        "Shae__MS3_00006206",
+        "Sinter__SINT2_27790"
+      ]
+    },
+    {
+      "id": "talin_ferm_lobes",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "talin",
+      "name": "Talin-family integrin adaptor",
+      "core": [
+        "FERM_F0",
+        "FERM_M",
+        "FERM_C_TALIN"
+      ],
+      "anchor": [
+        "FERM_F0",
+        "FERM_C_TALIN"
+      ],
+      "optional": [
+        "TALIN_ROD"
+      ],
+      "cdd_reference_id": "talin_ferm_lobes",
+      "examples": [
+        "Sbovis__SBOV2_29600",
+        "Sbovis__SBOV2_53870",
+        "Scura__SCUR1_38280"
+      ]
+    },
+    {
+      "id": "kindlin_ferm_lobes",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "kindlin",
+      "name": "Kindlin-family integrin adaptor",
+      "core": [
+        "FERM_F0_KINDLIN",
+        "FERM_M"
+      ],
+      "anchor": [
+        "FERM_F0_KINDLIN",
+        "FERM_M"
+      ],
+      "optional": [
+        "PH"
+      ],
+      "cdd_reference_id": "kindlin_ferm_lobes",
+      "examples": [
+        "Sbovis__SBOV2_8040",
+        "Scura__SCUR1_7270",
+        "Shae__MS3_00003235"
+      ]
+    },
+    {
+      "id": "pinch_five_lim",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "PINCH_like",
+      "name": "PINCH-family five-LIM adaptor",
+      "core": [
+        "LIM",
+        "LIM",
+        "LIM",
+        "LIM",
+        "LIM"
+      ],
+      "anchor": [
+        "LIM",
+        "LIM",
+        "LIM"
+      ],
+      "cdd_reference_id": "pinch_lim_repeats",
+      "examples": []
+    },
+    {
+      "id": "trio_rhogef_spec_ph",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "RhoGEF_like",
+      "name": "Trio/Kalirin-family RhoGEF",
+      "core": [
+        "SPECTRIN",
+        "RHO_GEF",
+        "PH"
+      ],
+      "anchor": [
+        "RHO_GEF"
+      ],
+      "optional": [
+        "SEC14"
+      ],
+      "cdd_reference_id": "trio_spec_dh_ph",
+      "long_form_min_length": 1000,
+      "examples": []
+    },
+    {
+      "id": "plekhg7_rhogef_ph",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "RhoGEF_like",
+      "name": "PLEKHG7-like DH–PH RhoGEF",
+      "core": [
+        "RHO_GEF",
+        "PH"
+      ],
+      "anchor": [
+        "PH"
+      ],
+      "cdd_reference_id": "plekhg7_dh_ph",
+      "examples": []
+    },
+    {
+      "id": "plekhg123_rhogef_ph",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "RhoGEF_like",
+      "name": "PLEKHG1/2/3-like DH–PH RhoGEF",
+      "core": [
+        "RHO_GEF",
+        "PH"
+      ],
+      "anchor": [
+        "PH"
+      ],
+      "cdd_reference_id": "plekhg123_dh_ph",
+      "examples": []
+    },
+    {
+      "id": "intersectin_eh_sh3_dh",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "RhoGEF_like",
+      "name": "Intersectin-like EH–SH3–DH RhoGEF",
+      "core": [
+        "EH",
+        "SH3",
+        "SH3",
+        "RHO_GEF"
+      ],
+      "anchor": [
+        "RHO_GEF",
+        "SH3"
+      ],
+      "optional": [
+        "SH3"
+      ],
+      "cdd_reference_id": "intersectin_eh_sh3_dh",
+      "examples": [
+        "Sbovis__SBOV2_12760",
+        "Scura__SCUR1_13100",
+        "Sinter__SINT2_12370"
+      ]
+    },
+    {
+      "id": "paxillin_four_lim",
+      "groups": [],
+      "inventory_role": "CDD_REFERENCE",
+      "family": "paxillin_like",
+      "name": "Leupaxin/paxillin-like four-LIM scaffold",
+      "core": [
+        "LIM",
+        "LIM",
+        "LIM",
+        "LIM"
+      ],
+      "anchor": [
+        "LIM",
+        "LIM",
+        "LIM"
+      ],
+      "cdd_reference_id": "paxillin_four_lim",
+      "cdd_reference_complete_divergent": true,
+      "examples": [
+        "Sbovis__SBOV2_33460",
+        "Scura__SCUR1_34350",
+        "Shae__MS3_00001381"
+      ]
+    }
+  ],
+  "model_aliases": {
+    "PF07679": "IG",
+    "PF13927": "IG",
+    "PF00047": "IG",
+    "PF13895": "IG",
+    "PF08205": "IG",
+    "Ig": "IG",
+    "Ig_3": "IG",
+    "IG_like": "IG",
+    "I-set": "IG",
+    "PF00018": "SH3",
+    "PF07653": "SH3",
+    "PF14604": "SH3",
+    "PF17902": "SH3",
+    "SH3": "SH3",
+    "SH3_1": "SH3",
+    "SH3_2": "SH3",
+    "SH3_3": "SH3",
+    "SH3_9": "SH3",
+    "PF00017": "SH2",
+    "SH2": "SH2",
+    "PF00307": "CH",
+    "CH": "CH",
+    "PF00435": "SPECTRIN",
+    "Spectrin": "SPECTRIN",
+    "SPEC": "SPECTRIN",
+    "PF00412": "LIM",
+    "LIM": "LIM",
+    "PF00169": "PH",
+    "PF22697": "PH",
+    "PH": "PH",
+    "PF00621": "RHO_GEF",
+    "RhoGEF": "RHO_GEF",
+    "PF00241": "ADF",
+    "ADF": "ADF",
+    "Cofilin_ADF": "ADF",
+    "ADF_cofilin_like": "ADF",
+    "PF00063": "MYOSIN_MOTOR",
+    "MYSc": "MYOSIN_MOTOR",
+    "Myosin_head": "MYOSIN_MOTOR",
+    "PF01576": "MYOSIN_TAIL",
+    "Myosin_tail": "MYOSIN_TAIL",
+    "PF00036": "EF_HAND",
+    "PF13405": "EF_HAND",
+    "PF13499": "EF_HAND",
+    "PF13833": "EF_HAND",
+    "EFh": "EF_HAND",
+    "EF-hand_7": "EF_HAND",
+    "EF-hand_6": "EF_HAND",
+    "PF00373": "FERM_M",
+    "FERM_M": "FERM_M",
+    "FERM_B-lobe": "FERM_M",
+    "PF16511": "FERM_F0",
+    "PF18124": "FERM_F0",
+    "FERM_f0": "FERM_F0",
+    "PF02174": "FERM_C_TALIN",
+    "FERM_C_Talin": "FERM_C_TALIN",
+    "PF00640": "PTB",
+    "PF08416": "PTB",
+    "PTB": "PTB",
+    "PF00568": "EVH1",
+    "EVH1": "EVH1",
+    "PF00786": "CRIB",
+    "PBD": "CRIB",
+    "CRIB": "CRIB",
+    "PF13716": "SEC14",
+    "SEC14": "SEC14",
+    "CRAL_TRIO_2": "SEC14",
+    "HS1_rep": "HS1_REPEAT",
+    "PF02218": "HS1_REPEAT",
+    "PTB_tensin-related": "TENSIN_RELATED_PTB",
+    "CH_ACTN_rpt1": "CH",
+    "CH_ACTN_rpt2": "CH",
+    "CH_dFLNA-like_rpt1": "CH",
+    "CH_FLN_rpt2": "CH",
+    "CH_PARV_rpt1": "CH",
+    "CH_PARV_rpt2": "CH",
+    "CH_PLS_rpt1": "CH",
+    "CH_PLS_FIM_rpt2": "CH",
+    "CH_PLS_rpt3": "CH",
+    "CH_PLS_rpt4": "CH",
+    "FERM_F0_TLN": "FERM_F0",
+    "FERM_F1_TLN": "FERM_M",
+    "FERM_F0_kindlins": "FERM_F0_KINDLIN",
+    "LIM1_PINCH": "LIM",
+    "LIM2_PINCH": "LIM",
+    "LIM3_PINCH": "LIM",
+    "LIM4_PINCH": "LIM",
+    "LIM5_PINCH": "LIM",
+    "LIM4_Leupaxin": "LIM",
+    "PH1_Kalirin_Trio_like": "PH",
+    "PH_PLEKHG7": "PH",
+    "PH_PLEKHG1_G2_G3": "PH",
+    "SH3_Intersectin_4": "SH3"
+  },
+  "cdd_reference_profile_library": "architecture_cdd_reference_profiles.json"
+}

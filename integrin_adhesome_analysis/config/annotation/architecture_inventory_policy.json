@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "inventory_filename": "compartment_family_inventory.csv",
+  "inventory_source": "adhesome_atlas/adhesome_network/evidence_based_weighted/compartment_family_inventory.csv",
+  "minimum_variant_members": 2,
+  "minimum_variant_species": 2,
+  "minimum_dominant_architecture_share": 0.5,
+  "maximum_variant_domains_in_label": 3,
+  "inventory_is_identity_evidence": false,
+  "inventory_is_compartment_prediction": false,
+  "allow_family_promotion_from_inventory": false,
+  "portable_rules": ["laminin_g_collagen", "vwc_collagen", "myth4_rhogap", "fn3_receptor_ptp",
+                     "tandem_alpha_tubulin"],
+  "reviewed_architecture_source": {
+    "path": "adhesome_atlas/adhesome_network/evidence_based_weighted/schistosoma_adhesome_node_evidence.csv",
+    "sha256": "b8660328589850c49040ece273d8352b9ffce8d9ad7f3bef32605ea035523bcc"
+  },
+  "reviewed_variants": [
+    {
+      "id": "four_lim_paxillin_leupaxin",
+      "orthogroups": ["OG0000097"],
+      "inventory_family": "Leupaxin/paxillin-like four-LIM focal-adhesion scaffold",
+      "family": "paxillin_like",
+      "label": "Four-C-terminal-LIM paxillin/leupaxin-like family",
+      "core": ["LIM", "LIM", "LIM", "LIM"],
+      "feature": [],
+      "order": ["LIM", "LIM", "LIM", "LIM"],
+      "maximum_domain_copies": {"LIM": 4},
+      "last_domain_end_within_c_terminal_residues": 30,
+      "first_domain_min_sequence_fraction": 0.45,
+      "diagnostic_cdd": {"model": "LIM4_Leupaxin", "overlaps_core": "LIM"},
+      "example_proteins": ["Sbovis__SBOV2_33460", "Sman__Smp_315700"]
+    },
+    {
+      "id": "compact_limless_zasp52",
+      "orthogroups": ["OG0000097"],
+      "inventory_family": "ZASP52-domain protein (LIM-less; ZASP-family-like)",
+      "family": "ZASP52_like",
+      "label": "ZASP52-associated PDZ-containing LIM-less ZASP-family-like",
+      "core": ["PDZ"],
+      "feature": [],
+      "order": ["PDZ"],
+      "maximum_domain_copies": {"PDZ": 1, "LIM": 0},
+      "maximum_length": 250,
+      "diagnostic_cdd": {"model": "PDZ_ZASP52-like", "overlaps_core": "PDZ"},
+      "example_proteins": ["Sbovis__SBOV2_53630", "Sman__Smp_045300"]
+    },
+    {
+      "id": "laminin_g_collagen",
+      "orthogroups": ["OG0000080", "OG0013536"],
+      "inventory_family": "Laminin-G-containing collagen-like extracellular-matrix protein",
+      "family": "collagen_like",
+      "label": "Laminin-G-containing collagen-like family",
+      "core": ["COLLAGEN", "COLLAGEN"],
+      "feature": ["LAM_G"],
+      "order": ["LAM_G", "COLLAGEN", "COLLAGEN"],
+      "example_proteins": ["Sbovis__SBOV2_30200", "Sbovis__SBOV2_25080"]
+    },
+    {
+      "id": "vwc_collagen",
+      "orthogroups": ["OG0000080"],
+      "inventory_family": "VWC-domain-containing collagen-like extracellular-matrix protein",
+      "family": "collagen_like",
+      "label": "VWC-containing collagen-like family",
+      "core": ["COLLAGEN", "COLLAGEN"],
+      "feature": ["VWC"],
+      "order": ["VWC", "COLLAGEN", "COLLAGEN"],
+      "example_proteins": ["Sbovis__SBOV2_65350", "Sman__Smp_164590"]
+    },
+    {
+      "id": "myth4_rhogap",
+      "orthogroups": ["OG0003693"],
+      "inventory_family": "MyTH4-containing RhoGAP",
+      "family": "RhoGAP_like",
+      "label": "MyTH4-containing RhoGAP family",
+      "core": ["RHO_GAP"],
+      "feature": ["MyTH4"],
+      "order": ["MyTH4", "RHO_GAP"],
+      "example_proteins": ["Sbovis__SBOV2_73270", "Sjap__EWB00_009109"]
+    },
+    {
+      "id": "fn3_receptor_ptp",
+      "orthogroups": ["OG0001250"],
+      "inventory_family": "FN3-containing receptor-type protein tyrosine phosphatase candidate",
+      "family": "receptor_type_ptp_like",
+      "label": "FN3-containing receptor-type protein tyrosine phosphatase family",
+      "core": ["PTP", "PTP"],
+      "feature": ["FN3"],
+      "order": ["FN3", "PTP", "PTP"],
+      "example_proteins": ["Sbovis__SBOV2_34760", "Sman__Smp_152750"]
+    },
+    {
+      "id": "tandem_alpha_tubulin",
+      "orthogroups": ["OG0000183"],
+      "inventory_family": "\u03b1-tubulin fusion candidate",
+      "family": "tubulin_like",
+      "label": "Tandem-core tubulin-like family",
+      "core": ["TUBULIN_N", "TUBULIN_C"],
+      "feature": ["TUBULIN_N", "TUBULIN_C"],
+      "order": ["TUBULIN_N", "TUBULIN_C", "TUBULIN_N", "TUBULIN_C"],
+      "example_proteins": ["Sjap__EWB00_003471"]
+    }
+  ]
+}

@@ -1,12 +1,13 @@
-# General protein homologue discovery and reciprocal BLASTP
+# Protein homologue discovery with reciprocal BLASTP
 
-I use this workflow to identify protein homologues across user-selected proteomes
-and retain the forward and reverse evidence supporting each candidate.
-`reciprocal_blast.py` reads reference FASTAs recursively, assigns each query to
-its corresponding source proteome, and searches any number of target proteomes.
-It uses Python's standard library and NCBI BLAST+ (`blastp`, `makeblastdb`).
-Reciprocal best-hit support is reported separately from broader homology; neither
-is treated as sufficient evidence for an exact protein-family assignment.
+Search user-selected target proteomes using curated query proteins and their source proteomes. The reports retain forward and reverse alignment evidence so you can inspect both broad homology and reciprocal best matches.
+
+- [Prepare the FASTA inputs](#directory-layout)
+- [Set up the environment](#local-environment)
+- [Check, run and resume](#check-inputs-run-and-resume)
+- [Interpret the reports](#outputs)
+
+Run the examples from `Thesis/homology_retrieval` in Linux or WSL2. Python and NCBI BLAST+ (`blastp` and `makeblastdb`) are required.
 
 ## Directory layout
 
@@ -34,8 +35,8 @@ Curated queries default to this bundle's `reference_fasta/` (the legacy
 proteomes default to the **main project**, independent of the caller's cwd:
 
 ```text
-../integrin_adhesome_analysis/input/reference_raw/  # reference_proteomes
-../integrin_adhesome_analysis/input/target_raw/     # target_proteomes
+../integrin_adhesome_analysis/inputs/reference_raw/  # reference_proteomes
+../integrin_adhesome_analysis/inputs/target_raw/     # target_proteomes
 ```
 
 These logical names are registered in the main project's
@@ -43,45 +44,6 @@ These logical names are registered in the main project's
 never used as implicit fallbacks. Explicit input flags still accept directories
 or individual protein FASTAs. Formats are `.fa`, `.faa`, `.fasta`, `.fas`, `.fsa`,
 `.pep`, `.aa`, optionally gzip-compressed. GFF/TSV sidecars are not protein inputs.
-
-## How references are matched to source proteomes
-
-Each query is routed to **one complete source proteome**, in this order:
-
-1. An explicit matching row in `--source-map`, if supplied.
-2. The species prefix before `|` in its ID, matched to a background filename or
-   species folder. Matching is case-insensitive for source labels only.
-3. A species-labelled reference folder or reference filename matching a background.
-4. An exact sequence found in one unique source-proteome file.
-Unidentified queries stop with an explicit `unidentified_input` assessment. A sole
-unrelated background is never substituted; supply `--source-map` when necessary.
-
-A species explicitly named in a reference header cannot silently route to a
-different species if its background is absent.
-
-Examples: `homo_sapiens|Q9NVD7|PARVA` maps to `Homo_sapiens.faa`, and
-`mus_musculus|...` maps to `Mus_musculus/primary.faa`. Arbitrary non-source
-prefixes such as `sp|...` can use unique exact-sequence matching or an explicit
-map. Multiple releases matching one species are ambiguous: select one release
-or map the required file explicitly. References are never assigned by
-approximate sequence similarity.
-
-After source assignment, the query must match an exact background sequence.
-An exact matching protein-ID token can disambiguate a sequence shared by more
-than one background record; reverse-score ties still prevent RBH acceptance.
-
-For exceptional identifiers, an optional tab-delimited source map contains:
-
-```text
-reference_file	reference_id	reference_proteome
-nested/family.faa	some_unlabelled_id	Homo_sapiens.faa
-```
-
-Use literal TAB separators. Paths are
-relative to their input roots. `reference_id=*` maps an entire reference file;
-an exact ID rule takes priority over `*`. Background paths or discovered labels
-are accepted. If `config/reference_sources.tsv` exists, it is loaded by default;
-otherwise no mapping file is needed. A supplied `--source-map` overrides it.
 
 ## Local environment
 
@@ -125,8 +87,8 @@ Explicit paths, including other directories or individual FASTA inputs:
 ```bash
 python -B reciprocal_blast.py \
   --reference-dir reference_fasta \
-  --background-dir ../integrin_adhesome_analysis/input/reference_raw \
-  --target-dir ../integrin_adhesome_analysis/input/target_raw \
+  --background-dir ../integrin_adhesome_analysis/inputs/reference_raw \
+  --target-dir ../integrin_adhesome_analysis/inputs/target_raw \
   --augment-reference-background \
   --outdir results/homology_run \
   --threads 4
@@ -159,6 +121,45 @@ If complete source proteomes are intentionally unavailable, explicitly select
 curated reference set alone and successful matches are labelled
 `provisional_reference_only_RBH`. Missing or ambiguous full-background inputs
 never silently switch to this mode.
+
+## How references are matched to source proteomes
+
+Each query is routed to **one complete source proteome**, in this order:
+
+1. An explicit matching row in `--source-map`, if supplied.
+2. The species prefix before `|` in its ID, matched to a background filename or
+   species folder. Matching is case-insensitive for source labels only.
+3. A species-labelled reference folder or reference filename matching a background.
+4. An exact sequence found in one unique source-proteome file.
+Unidentified queries stop with an explicit `unidentified_input` assessment. A sole
+unrelated background is never substituted; supply `--source-map` when necessary.
+
+A species explicitly named in a reference header cannot silently route to a
+different species if its background is absent.
+
+Examples: `homo_sapiens|Q9NVD7|PARVA` maps to `Homo_sapiens.faa`, and
+`mus_musculus|...` maps to `Mus_musculus/primary.faa`. Arbitrary non-source
+prefixes such as `sp|...` can use unique exact-sequence matching or an explicit
+map. Multiple releases matching one species are ambiguous: select one release
+or map the required file explicitly. References are never assigned by
+approximate sequence similarity.
+
+After source assignment, the query must match an exact background sequence.
+An exact matching protein-ID token can disambiguate a sequence shared by more
+than one background record; reverse-score ties still prevent RBH acceptance.
+
+For exceptional identifiers, an optional tab-delimited source map contains:
+
+```text
+reference_file	reference_id	reference_proteome
+nested/family.faa	some_unlabelled_id	Homo_sapiens.faa
+```
+
+Use literal TAB separators. Paths are
+relative to their input roots. `reference_id=*` maps an entire reference file;
+an exact ID rule takes priority over `*`. Background paths or discovered labels
+are accepted. If `config/reference_sources.tsv` exists, it is loaded by default;
+otherwise no mapping file is needed. A supplied `--source-map` overrides it.
 
 ## Search and evidence policy
 

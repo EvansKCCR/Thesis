@@ -1,0 +1,70 @@
+{
+  "version": "2.0",
+  "canonical_groups": [
+    {"match": "^LIG_Integrin_collagen|collagen-type|collagen GER precursor", "context": "collagen_ger"},
+    {"match": "CS1 LDV", "context": "fibronectin_ldv"},
+    {"match": "PHSRN synergy", "context": "fibronectin_synergy"},
+    {"match": "RGD-type", "context": "ecm_ligand"},
+    {"match": "IKVAV|YIGSR", "context": "laminin_ligand"},
+    {"match": "Integrin.alpha membrane", "context": "alpha_tail"},
+    {"match": "Integrin.beta-tail", "context": "beta_tail"},
+    {"match": "Paxillin LD", "context": "paxillin_ld"},
+    {"match": "Vinculin binding site", "context": "talin_vbs"},
+    {"match": "Actin.bind|Actin capping|profilin-binding|WAVE regulatory", "context": "cytoskeletal_adaptor"},
+    {"match": "\\b(?:SH2|SH3|PDZ|PTB|EVH1|WH1|WW|GBD)\\b", "context": "cytoskeletal_adaptor"}
+  ],
+  "contexts": {
+    "ecm_ligand": {"side": "outside", "family": "fibronectin|laminin|collagen|hemicentin|perlecan|spondin|thrombospondin|osteopontin|vitronectin|tenascin|extracellular.matrix", "site_domain": "PF00041|PF00052|PF00053|PF00090|PF00092|PF01391|PF00093|PF00059|PF00054|PF00057|PF02210|PF07679|PF00008|\\bFN3\\b|collagen|laminin|lam[ _-]?g|\\bVWC\\b|\\bTSP\\b|ligand.loop"},
+    "fibronectin_ldv": {"side": "outside", "family": "fibronectin", "architecture": "PF00041|PF00052|PF00053|\\bFN3\\b|fibronectin", "site_domain": "\\bCS1\\b|IIICS|connecting.segment|fibronectin.variable.region"},
+    "fibronectin_synergy": {"side": "outside", "family": "fibronectin", "site_domain": "PF00041|\\bFN3\\b|fibronectin.type.iii", "paired_rgd": true},
+    "collagen_ger": {"side": "outside", "family": "collagen", "site_domain": "PF01391|collagen|triple.hel", "claim": "Encoded collagen precursor pattern. Hydroxyproline and triple helix presentation require separate evidence."},
+    "laminin_ligand": {"side": "outside", "family": "laminin", "site_domain": "PF00052|PF00053|PF02210|PF00055|PF06008|laminin|lam[ _-]?g"},
+    "alpha_tail": {"side": "tail", "family": "integrin.alpha|\\bitga\\b", "architecture": "PF01839|PF08441|PF20805|PF20806|FG.GAP|integrin.alpha|Int_alpha", "tail_max_offset": 40},
+    "beta_tail": {"side": "tail", "family": "integrin.beta|\\bitgb\\b", "architecture": "PF00362|PF08725|PF07965|integrin.beta|\\bINB\\b"},
+    "alpha_ectodomain": {"side": "outside", "family": "integrin.alpha|\\bitga\\b", "site_domain": "PF01839|PF08441|PF20805|PF20806|FG.GAP|integrin.alpha|Int_alpha"},
+    "beta_ectodomain": {"side": "outside", "family": "integrin.beta|\\bitgb\\b", "site_domain": "PF00362|PF07965|PF00008|integrin.beta|\\bINB\\b|\\bEGF\\b"},
+    "paxillin_ld": {"side": "inside", "family": "paxillin|leupaxin", "architecture": "PF00412|\\bLIM\\b|LIM[1-5]_", "before_domain": "PF00412|\\bLIM\\b|LIM[1-5]_"},
+    "paxillin": {"side": "inside", "family": "paxillin|leupaxin", "architecture": "PF00412|PF03535|\\bLIM\\b|LIM[1-5]_"},
+    "talin_vbs": {"side": "inside", "family": "\\btalin\\b", "site_domain": "PF09141|PF08913|PF02174|talin|vinculin.binding"},
+    "cytoskeletal_adaptor": {"side": "inside", "module": "cytoskel|actin|signall?ing|scaffold|adaptor|focal.adhesion|Rho|junction", "family": "paxillin|leupaxin|talin|zyxin|ajuba|cortactin|\\bABI\\b|\\bWASP\\b|\\bVASP\\b|\\bFAK\\b|\\bSOS\\b|\\bSHC\\b|NCK|sorbin|tensin|p130CAS|Src", "outside_fold": true},
+    "kinase": {"side": "inside", "site_domain": "PF00069|PF07714|PTKc|STKc|PKc|TyrKc|S_TKc|STYKc|kinase"},
+    "phosphatase": {"side": "inside", "family": "phosphatase|ptp|ptpn|ptpr|\\bpten\\b", "site_domain": "PF00102|PF00782|PF22785|\\bPTP|DSP|phosphatase"},
+    "small_gtpase": {"side": "inside", "site_domain": "PF00071|small.GTPase|^(?:Rho(?!GEF|GAP)|Ras(?!GEF|GAP)|Rab(?!GEF|GAP)|Rap(?!GEF|GAP))"},
+    "cortactin": {"side": "inside", "family": "cortactin|\\bHS1\\b", "architecture": "PF02218|PF14604|HS1_rep|SH3|ADF", "first_fraction": 0.35},
+    "fak": {"side": "inside", "family": "\\bFAK\\b|PTK2|focal.adhesion.kinase", "architecture": "PF07714|PTKc_FAK|Focal_AT|FERM_C_FAK", "outside_fold": true},
+    "shc": {"side": "inside", "family": "\\bSHC\\b|SHC[1-4]|shc.transform", "architecture": "PF08416|PF00017|PTB|SH2", "outside_fold": true},
+    "sos": {"side": "inside", "family": "\\bSOS[12]?\\b|son.of.sevenless", "architecture": "PF00617|RasGEF", "last_fraction": 0.35, "outside_fold": true},
+    "srcin1": {"side": "inside", "family": "SRCIN1|SRC.kinase.signaling.inhibitor", "outside_fold": true},
+    "explicit_site": {"verified_site": true}
+  },
+  "variant_contexts": {
+    "ITGA_FG_GAP": "alpha_ectodomain", "ITGA_GFFKR": "alpha_tail", "ITGB_MIDAS": "beta_ectodomain",
+    "ITGB_NPXY_PROX": "beta_tail", "ITGB_NXXY_DIST": "beta_tail", "ITGB_TM_TAIL": "beta_tail",
+    "ITGB_BETA_I": "beta_ectodomain", "ECM_RGD": "ecm_ligand", "KIN_DFG": "kinase", "KIN_HRD": "kinase",
+    "KIN_LYS": "kinase", "PTP_CYS": "phosphatase", "PTEN_HCK": "phosphatase", "RHO_P_LOOP": "small_gtpase",
+    "PAX_LD": "paxillin_ld", "PAX_Y_SUB": "paxillin", "CORT_NTA_DDW": "cortactin", "SOS_PRR": "sos",
+    "FAK_GRB2_PY": "fak", "FAK_PRR": "fak", "SHC_PY": "shc", "SRCIN1_PRO": "srcin1"
+  },
+  "curated_role_aliases": [
+    {"source": "^(?!.*non.receptor).*receptor.*phosphatase", "family": "receptor.*(?:phosphatase|ptp)|\\bptpr[a-z]*\\b"},
+    {"source": "non.receptor.*phosphatase", "family": "non.receptor.*(?:phosphatase|ptp)|\\bptpn\\d*\\b"},
+    {"source": "PTPN3/PTPN4", "family": "\\bptpn[34]\\b|ferm.*pdz.*(?:phosphatase|ptp)"},
+    {"source": "hemicentin", "family": "hemicentin"},
+    {"source": "laminin.g.containing.collagen", "family": "laminin.g.*collagen"},
+    {"source": "vwc.domain.containing.collagen", "family": "vwc.*collagen"},
+    {"source": "^collagen.like", "family": "\\bcollagen\\b"},
+    {"source": "multi.lamg", "family": "multi.lamg|multi.lam.g"}
+  ],
+  "role_families": {
+    "SRC": "\\bsrc\\b|src.family|\\bsfk\\b|\\bfyn\\b|\\blyn\\b",
+    "RAF": "\\braf\\b|\\baraf\\b|\\bbraf\\b|\\braf1\\b",
+    "ERK": "\\berk\\b|\\berk[12]\\b|\\bmapk[13]\\b",
+    "ROCK": "\\brock[12]?\\b|rho.associated.*kinase",
+    "PTEN": "\\bpten\\b",
+    "RAB11": "rab[ -]?11", "RAB4_14": "rab[ -]?(?:4|14)", "RAB5": "rab[ -]?5",
+    "RAP1": "rap[ -]?1", "RAS": "\\bras\\b|\\b[hkn]ras\\b", "RHO_FAMILY": "\\brho[a-z]?\\d*\\b|\\brac\\d*\\b|cdc42",
+    "COLLAGEN_IV": "collagen", "LAMININ_ALPHA": "laminin.*alpha|lama[1-5]",
+    "LAMININ_BETA": "laminin.*beta|lamb[1-4]", "LAMININ_CHAIN": "laminin",
+    "PERLECAN": "perlecan|hspg2", "SPONDIN": "spondin"
+  }
+}

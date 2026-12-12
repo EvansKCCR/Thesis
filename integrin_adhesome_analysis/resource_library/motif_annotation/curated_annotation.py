@@ -17,11 +17,17 @@ AA=set("ACDEFGHIKLMNPQRSTVWY")
 
 
 def occurrences(regex,seq):
-    # match(pos) preserves full-sequence terminal anchors and original group numbering.
-    for i in range(len(seq)):
-        m=regex.match(seq,i)
-        if m and m.end()>i and set(m.group())<=AA:
-            yield i+1,m.end(),m.group()
+    # Search the full sequence, advancing one residue past each match start.
+    # This preserves overlapping hits and full-sequence anchors.
+    pos = 0
+    while pos < len(seq):
+        hit = regex.search(seq, pos)
+        if hit is None:
+            break
+        pos = hit.start() + 1
+        peptide = hit.group()
+        if peptide and set(peptide) <= AA:
+            yield pos, hit.end(), peptide
 
 
 def import_topology(paths,families,regions):

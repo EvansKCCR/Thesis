@@ -12,6 +12,7 @@ from pipeline_paths import (activate as _layout_activate, resource_path as _layo
                             default_thread_count as _default_thread_count,
                             warn_slow_wsl_mounts as _warn_slow_wsl_mounts)
 _layout_activate()
+from resource_library.orthology_phylogeny.scripts.tool_versions import iqtree_completed, resolve_iqtree, version_number
 
 import argparse
 from collections import Counter, defaultdict
@@ -27,7 +28,10 @@ import sys
 import threading
 import time
 
-from pipeline import SPECIES, table_species, digest, members, read_tsv, records, write_tsv, configure_species, VERSION
+if __package__:
+    from .pipeline import SPECIES, table_species, digest, members, read_tsv, records, write_tsv, configure_species, VERSION
+else:
+    from pipeline import SPECIES, table_species, digest, members, read_tsv, records, write_tsv, configure_species, VERSION
 
 
 def dump(path, value):
@@ -434,16 +438,20 @@ def run_locked(args):
         dump(_layout_resource(args.project/'run_summary.json'),dict(status='complete',counts={'skipped':len(skipped)},groups=skipped))
         print(f'SKIP: {len(skipped)} groups have too few taxa; no tree inference attempted')
         return
-    from Bio import Phylo  # Fail before starting expensive computation if unavailable.
+    try:
+        from Bio import Phylo
+    except ImportError as exc:
+        raise ValueError('Install Biopython from config/orthology_phylogeny/environment-phylogeny.yml') from exc
     iq_threads=getattr(args,'iqtree_threads',2)
     if args.threads<1 or iq_threads<1 or args.seed<1 or args.min_sites<1 or not 0<=args.max_gap<1:
         raise ValueError('Invalid threads/seed/QC settings')
-    tools = {name:shutil.which(value) for name,value in
-             [('mafft',args.mafft),('trimal',args.trimal),('iqtree',args.iqtree)]}
+    tools = {name:shutil.which(value) for name,value in [('mafft',args.mafft),('trimal',args.trimal)]}
     if any(v is None for v in tools.values()):
         raise ValueError(f'Missing executables: {tools}; install environment-phylogeny.yml')
-    versions = {}
-    for name, flag in [('mafft','--version'),('trimal','--version'),('iqtree','--version')]:
+    tools['iqtree'], iqtree_banner = resolve_iqtree(args.iqtree)
+    iqtree_version = version_number(iqtree_banner, 'IQ-TREE')
+    versions = {'iqtree': iqtree_banner}
+    for name, flag in [('mafft','--version'),('trimal','--version')]:
         result = subprocess.run([tools[name],flag],capture_output=True,text=True)
         versions[name] = result.stdout+result.stderr
     statuses = []
@@ -460,7 +468,13 @@ def run_locked(args):
         resuming=_layout_resource(work).exists() and getattr(args,'resume',False)
         previous=None
         if _layout_resource(work).exists() and (resuming or getattr(args,'retry_failed',False)):
-            previous=json.loads((_layout_resource(work/'run.json')).read_text())
+            receipt = _layout_resource(work/'run.json')
+            if not receipt.is_file():
+                if not resuming or any(work.iterdir()):
+                    raise ValueError(f'Missing inference receipt; inspect {work} before retrying')
+            else:
+                previous=json.loads(receipt.read_text())
+        if previous is not None:
             if resuming:resume_settings(previous,args,group)
             if previous['status']=='complete':
                 if resuming:
@@ -484,9 +498,9 @@ def run_locked(args):
                 while (_layout_resource(folder/f'inference_attempt_{attempt:03d}')).exists():attempt+=1
                 work.rename(_layout_resource(folder/f'inference_attempt_{attempt:03d}'))
         work.mkdir(exist_ok=resuming)
-        info = previous if resuming else {'pipeline_version':VERSION,'versions':versions,'commands':[],
+        info = previous if resuming and previous is not None else {'pipeline_version':VERSION,'versions':versions,'commands':[],
                 'input_hashes':group['files'],'started_utc':datetime.now(timezone.utc).isoformat()}
-        if resuming:
+        if resuming and previous is not None:
             info.setdefault('resume_events',[]).append(dict(previous_status=info['status'],utc=datetime.now(timezone.utc).isoformat(),
                 threads=args.threads,iqtree_threads=iq_threads,tool_versions=versions))
         info.update(status='running',settings=vars(args).copy(),pid=os.getpid(),reused_stages=[])
@@ -506,6 +520,9 @@ def run_locked(args):
                 assert process.stdout is not None and process.stderr is not None
                 print_lock=threading.Lock()
                 def relay(stream,destination,channel):
+                    if stdout_name and channel=='out':
+                        shutil.copyfileobj(stream,destination)
+                        return
                     pending=[]
                     while True:
                         char=stream.read(1)
@@ -522,8 +539,20 @@ def run_locked(args):
                 readers=[threading.Thread(target=relay,args=(process.stdout,out,'out'),daemon=True),
                          threading.Thread(target=relay,args=(process.stderr,err,'err'),daemon=True)]
                 for reader in readers:reader.start()
-                exit_code=process.wait()
-                for reader in readers:reader.join()
+                try:
+                    exit_code=process.wait()
+                except KeyboardInterrupt:
+                    if process.poll() is None:
+                        process.terminate()
+                        try:process.wait(timeout=5)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                            process.wait()
+                    raise
+                finally:
+                    for reader in readers:reader.join()
+                    process.stdout.close()
+                    process.stderr.close()
             elapsed=time.perf_counter()-started
             if exit_code:
                 print(f'{datetime.now(timezone.utc).isoformat()} | {group["group"]} {stage.upper()} FAILED {tool}; exit {exit_code}; elapsed {elapsed:.1f}s',flush=True)
@@ -574,9 +603,24 @@ def run_locked(args):
             dump(_layout_resource(work/'alignment_qc.json'),dict(before=before,after=after,retained_fraction=after['sites']/before['sites']))
             info['checkpoints']['trimmed.faa']=digest(_layout_resource(work/'trimmed.faa'));dump(_layout_resource(work/'run.json'),info)
             stage='iqtree'
-            execute([tools['iqtree'],'-s',str((_layout_resource(work/'trimmed.faa')).resolve()),'-st','AA','-m','MFP',
-                     '-B','1000','--alrt','1000','-bnni','-seed',str(args.seed),'-T',str(iq_threads),
-                     '-keep-ident','--prefix',str((_layout_resource(work/'gene_tree')).resolve())])
+            reusable_tree = resuming and reuse_trimmed and iqtree_completed(work/'gene_tree')
+            if not reusable_tree and resuming and any((work/name).is_file() for name in ('gene_tree.ckp.gz','gene_tree.model.gz')):
+                saved_version = info.get('iqtree_checkpoint_version') or version_number(
+                    info.get('versions', {}).get('iqtree', ''), 'IQ-TREE')
+                if not saved_version and (work/'gene_tree.log').is_file():
+                    with (work/'gene_tree.log').open(encoding='utf-8', errors='replace') as version_log:
+                        saved_version = version_number(version_log.read(4096), 'IQ-TREE')
+                if saved_version != iqtree_version:
+                    raise ValueError(f'IQ-TREE checkpoint requires version {saved_version or "recorded in its original log"}; '
+                                     f'active version is {iqtree_version}. Resume with the original IQ-TREE executable.')
+            if reusable_tree:
+                info['reused_stages'].append('iqtree')
+            else:
+                info['iqtree_checkpoint_version'] = iqtree_version
+                dump(_layout_resource(work/'run.json'),info)
+                execute([tools['iqtree'],'-s',str((_layout_resource(work/'trimmed.faa')).resolve()),'-st','AA','-m','MFP',
+                         '-B','1000','--alrt','1000','-bnni','-seed',str(args.seed),'-T',str(iq_threads),
+                         '-keep-ident','--prefix',str((_layout_resource(work/'gene_tree')).resolve())])
             treefile = _layout_resource(work/'gene_tree.treefile')
             names = [t.name for t in Phylo.read(treefile,'newick').get_terminals()]
             if len(names)!=len(raw) or set(names)!=set(raw):
@@ -647,7 +691,7 @@ def main():
     p.add_argument('--max-gap',type=float,default=0.9)
     p.add_argument('--mafft',default='mafft')
     p.add_argument('--trimal',default='trimal')
-    p.add_argument('--iqtree',default='iqtree2')
+    p.add_argument('--iqtree',help='IQ-TREE 2/3 executable; defaults to iqtree2, iqtree3 or iqtree on PATH')
     p.set_defaults(func=run)
     args=parser.parse_args()
     _warn_slow_wsl_mounts(value for value in vars(args).values() if isinstance(value,Path))

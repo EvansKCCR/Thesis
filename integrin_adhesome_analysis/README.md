@@ -1,52 +1,37 @@
 # Integrin-adhesome workflow 1.0
 
-This workflow supports the evidence-based identification and annotation of adhesome-associated proteins. I have kept the analysis modular so that candidate recruitment, external evidence, family assignment and downstream analyses can be inspected and resumed separately.
+Identify candidate adhesome-associated proteins, import external evidence for their exact sequences, and produce a family audit. Target runs can add orthology and optional trees. Calibration and validation runs evaluate the annotation and audit against their own labels.
 
-The maintained Stage 2 profile is **`calibrated_v1`**, using the expanded family and family-identity libraries. Target proteomes and reference panels are user-specified; the workflow is not restricted to a fixed set of schistosome species.
+## Quick start
 
-## Analysis pathway
+Use Bash on Linux or WSL2. Run these commands from `Thesis/integrin_adhesome_analysis`.
 
-1. **Recruit candidates.** Stage 1 combines domain and homology evidence, retains supported and provisional family hypotheses, and exports FASTA files for external analysis.
-2. **Return contextual evidence.** Resume with matching CDD, topology and localization results. Motif annotation uses compatible family, domain and regional context, with per-family exports.
-3. **Assign and audit families.** Evidence gates resolve specific or broad assignments and retain unresolved cases with their reasons. Post hoc refinement reassesses unresolved candidates and flags conflicting supported assignments; proposals remain separate from the original audit.
-4. **Extend target analysis.** Target runs support orthology and the post hoc orthogroup calibrator assessment. Candidate phylogeny is optional. Calibration and validation branches complete their audits and reports without mainstream orthology or phylogeny.
-
-Supported calls depend on the available sequence and contextual evidence, not on experimental annotation. Missing evidence, failed evidence gates and no qualifying match remain distinct.
-
-## Prepare the environment
-
-Run commands from this directory:
-
-```bash
-make info
+~~~bash
 make prepare
 conda activate adhesome-workflow-v1
 python -B main/run_pipeline.py --help
-python -B main/adhesome_workflow.py --help
-```
+~~~
 
-On module-managed HPC, load the required environment and run `make prepare USE_ACTIVE_ENV=1`. Use the scheduler allocation for the thread budget. Preparation checks the installation without launching analysis.
+`make prepare` uses Conda, Mamba or Micromamba to create the environment when needed and runs a dataset-free readiness check. On managed HPC, load the tools at your site first and use `make prepare USE_ACTIVE_ENV=1`.
 
-## Documentation
+For a target run, supply complete protein FASTAs, a [target configuration](config/targets.example.json), and matching reference proteomes. The [input checklist and first-run commands](docs/WORKFLOW.md#prepare-inputs) show where to put these files. The first analysis pass writes a candidate FASTA for external predictions. Resume that run with the returned files to finish the annotation and audit.
 
-| Guide | Contents |
+## Find the right guide
+
+| Guide | What it covers |
 | --- | --- |
-| [Manual](docs/MANUAL.md) | Scientific scope, evidence policies, resources and interpretation |
-| [Workflow](docs/WORKFLOW.md) | Input preparation, commands, external handoffs, audits and reports |
-| [Maintenance](docs/MAINTENANCE.md) | Recovery, resource updates and diagnostics |
-| [Standalone classifier](resource_library/adhesome_ml/README.md) | Raw FASTA prediction using calibration-derived features |
+| [Workflow](docs/WORKFLOW.md) | Start and resume a run, return external evidence, replay an audit, generate reports or run optional phylogeny |
+| [Manual](docs/MANUAL.md) | Evidence, family assignment, resources, report denominators and output interpretation |
+| [Maintenance](docs/MAINTENANCE.md) | Diagnose failures, verify checkpoints, update resources and check a deployment |
+| [Standalone classifier](resource_library/adhesome_ml/README.md) | Train and evaluate separately or predict from raw protein FASTA |
+| [Independent family phylogeny](../independent_family_phylogeny/README.md) | Use a separately prepared family library to build trees |
+| [Candidate motif network](../candidate_motif_network/README.md) | Review candidate-specific motif and evolutionary evidence |
 
-## Repository layout
+## Main outputs
 
-| Directory | Role |
-| --- | --- |
-| `main/` | Workflow and reporting entry points |
-| `maintenance/` | Explicit maintenance and recovery utilities |
-| `config/` | Family rules, motif rules, input registration and environment specifications |
-| `resource_library/` | Shared implementations and reusable scientific resources |
-| `validation/` | Labelled controls and calibration resources used by the analysis |
-| `docs/` | Operating documentation |
+- `handoff/external_candidates.faa` and `handoff/hypotheses.tsv` contain the sequences and supported or provisional Stage 1 hypotheses. A protein may have more than one family hypothesis.
+- `annotation/motifs/adhesion_motif_annotations_by_family/` contains accepted, context-specific motif loci and an index.
+- `downstream/final/Stage_2_output.xlsx` and `audited_family_assignments.tsv` contain the family audit. The default Stage 2 profile is `calibrated_v1` with the expanded family library.
+- `posthoc_refinement/` contains proposals and flags for review. Calibration and validation reports appear under the corresponding branchâ€™s `reports/` directory.
 
-The two root Python entry points are compatibility loaders. For normal use, follow the commands under `main/` rather than entering component directories. Raw inputs, returned evidence and generated runs retain their configured paths and are not release outputs.
-
-The Random Forest classifier remains a **standalone tool**. It can scan raw FASTA without Stage 1 using a locally prepared calibration context package. It does not replace the main audit. The separate [family phylogeny bundle](../independent_family_phylogeny/README.md) and [candidate motif library](../candidate_motif_network/README.md) also have their own execution and evidence policies.
+The [architecture review](docs/WORKFLOW.md#final-architecture-audit-and-calibration-homologue-recovery) can review an existing audit using literature-linked references, curated profiles and observed architectures.

@@ -23,6 +23,9 @@ if str(_LAYOUT_BUNDLE_ROOT) not in sys.path:
 from pipeline_paths import (activate as _layout_activate, default_thread_count as _default_thread_count,
                             warn_slow_wsl_mounts as _warn_slow_wsl_mounts)
 _layout_activate()
+from resource_library.orthology_phylogeny.scripts.tool_versions import (
+    orthofinder_log_error, require_core_assignment_numpy, require_orthofinder,
+)
 
 
 def sha256(path: Path) -> str:
@@ -82,7 +85,7 @@ def read_group_table(path: Path, species: set[str]):
                     raise ValueError(f'Cannot map OrthoFinder member {member!r} to one panel species in {path}')
                 name = matches[0]
                 observed.add(name)
-                row[name] = (row[name] + ' ' + member).strip()
+                row[name] = ', '.join(filter(None, (row[name], member)))
             rows.append(row)
     if not rows:
         raise ValueError(f'No orthogroups found in {path}')
@@ -91,37 +94,37 @@ def read_group_table(path: Path, species: set[str]):
 
 
 def find_results(root: Path, species: set[str]) -> Path:
-    matches = []
-    seen = set()
-    for table in [*root.rglob('Orthogroups.tsv'), *root.rglob('Orthogroups.txt')]:
-        result = table.parent.parent
-        if result in seen:
-            continue
-        seen.add(result)
-        try:
-            fields, _ = read_group_table(table, species)
-        except (OSError, ValueError):
-            continue
-        if set(species_columns(fields)) == species:
-            matches.append(result)
+    matches = find_results_optional(root, species)
     if len(matches) != 1:
         raise ValueError(f'Expected one OrthoFinder result with {len(species)} species; found {len(matches)}')
     return matches[0]
 
 
-def find_results_optional(root: Path, species: set[str]):
+def find_results_optional(root: Path, species: set[str], completed_only=False):
     matches = []
-    seen = set()
-    for table in [*root.rglob('Orthogroups.tsv'), *root.rglob('Orthogroups.txt')]:
-        result = table.parent.parent
-        if result in seen:
-            continue
-        seen.add(result)
+    tables = {('Orthogroups', 'Orthogroups.tsv'), ('Orthogroups', 'Orthogroups.txt'),
+              ('Phylogenetic_Hierarchical_Orthogroups', 'N0.tsv')}
+    candidates = {path.parent.parent for folder, name in tables for path in root.rglob(name)
+                  if path.parent.name == folder}
+    for result in sorted(candidates):
         try:
-            fields, _ = read_group_table(table, species)
+            if completed_only:
+                log = result / 'Log.txt'
+                if (not log.is_file() or 'OrthoFinder run completed' not in log.read_text(encoding='utf-8', errors='replace')
+                        or not any((result / 'Orthologues').rglob('*.tsv'))):
+                    continue
+            table = group_table(result)
+            if table.name == 'Orthogroups.txt':
+                fields, rows = read_group_table(table, species)
+                has_rows = bool(rows)
+            else:
+                with table.open(encoding='utf-8-sig', newline='') as stream:
+                    reader = csv.reader(stream, delimiter='\t')
+                    fields = next(reader, [])
+                    has_rows = next(reader, None) is not None
         except (OSError, ValueError):
             continue
-        if set(species_columns(fields)) == species:
+        if has_rows and set(species_columns(fields)) == species:
             matches.append(result)
     return matches
 
@@ -135,20 +138,9 @@ def run_command(command, logfile, label):
         result = subprocess.run([str(x) for x in command], stdout=stream, stderr=subprocess.STDOUT)
     if result.returncode:
         raise RuntimeError(f'{label} failed with exit status {result.returncode}; inspect {logfile}')
-    log_text = logfile.read_text(encoding='utf-8', errors='replace')
-    reported_errors = [line.strip() for line in log_text.splitlines() if line.lstrip().startswith('ERROR:')]
-    if reported_errors:
-        raise RuntimeError(f'{label} reported an error despite exit status 0: {reported_errors[0]}; inspect {logfile}')
-    traceback_logged = 'Traceback (most recent call last):' in log_text
-    unequal_alignment_logged = 'Sequences must all be the same length' in log_text
-    if traceback_logged or unequal_alignment_logged:
-        detail = next(
-            (line.strip() for line in reversed(log_text.splitlines())
-             if line.lstrip().startswith(('AttributeError:', 'ImportError:', 'ModuleNotFoundError:', 'TypeError:', 'ValueError:'))),
-            'Sequences must all be the same length' if unequal_alignment_logged
-            else 'Python traceback found in command log',
-        )
-        raise RuntimeError(f'{label} logged an internal error despite exit status 0: {detail}; inspect {logfile}')
+    error = orthofinder_log_error(logfile)
+    if error:
+        raise RuntimeError(f'{label} reported an error despite exit status 0: {error}; inspect {logfile}')
     print(f'STAGE {label} COMPLETE', flush=True)
 
 
@@ -318,7 +310,10 @@ def execute(args):
     quality=panel_quality_report(entries,inference)
     if state_path.exists():
         state = json.loads(state_path.read_text(encoding='utf-8'))
-        if state.get('settings') != settings:
+        saved_settings = state.get('settings', {})
+        cpu_settings = {'threads', 'analysis_threads'}
+        if {k: v for k, v in saved_settings.items() if k not in cpu_settings} != {
+                k: v for k, v in settings.items() if k not in cpu_settings}:
             raise ValueError('Core-assignment checkpoint settings or panel inputs changed; use a new output directory')
     else:
         state = dict(settings=settings, status='preparing')
@@ -338,31 +333,31 @@ def execute(args):
         state['inputs_prepared'] = True
         state['status'] = 'inputs_prepared'
         state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
-    help_file = inference / 'orthofinder_help.txt'
-    help_result = subprocess.run(['orthofinder', '-h'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    if help_result.returncode or '--assign' not in help_result.stdout or '--core' not in help_result.stdout:
-        raise ValueError('Installed OrthoFinder must support --assign and --core for benchmark-core inference')
-    help_file.write_text(help_result.stdout, encoding='utf-8')
     common = []
+    tools_checked = False
     if args.option:
         common.extend(args.option)
     core_result = Path(state['core_result']) if state.get('core_result') else None
-    if core_result is None or not core_result.is_dir() or not group_table(core_result).is_file():
+    if core_result is not None:
+        if not core_result.is_dir() or state.get('core_group_table_sha256') != sha256(group_table(core_result)):
+            raise ValueError('Saved core output is missing or the core orthogroup table changed since checkpoint')
+    else:
         core_out = inference / 'core_run'
-        recovered_core = find_results_optional(core_out, set(core_codes)) if args.resume and core_out.exists() else []
+        recovered_core = find_results_optional(core_out, set(core_codes), completed_only=True) if args.resume and core_out.exists() else []
         if len(recovered_core) > 1:
             raise ValueError('Multiple core OrthoFinder results found; inspect the checkpoint and use a new output if needed')
         if recovered_core:
             core_result = recovered_core[0]
             print(f'STAGE ORTHOLOGY CORE REUSE: {core_result}', flush=True)
         else:
+            require_orthofinder()
+            require_core_assignment_numpy()
+            tools_checked = True
             command = ['orthofinder', '-f', core_input, '-t', str(args.threads), '-a', str(args.analysis_threads), '-o', core_out, *common]
             run_command(command, inference / 'core.log', 'ORTHOLOGY CORE (12 benchmark species)')
             core_result = find_results(core_out, set(core_codes))
         state.update(core_result=str(core_result), core_group_table_sha256=sha256(group_table(core_result)), status='core_complete')
         state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
-    elif state.get('core_group_table_sha256') != sha256(group_table(core_result)):
-        raise ValueError('Core orthogroup table changed since checkpoint')
     _, core_group_count, consensus_count = consensus_table(core_result, core_codes, args.minimum_core_presence,
                                                             inference / 'core_consensus.tsv')
     state.update(core_group_count=core_group_count, consensus_group_count=consensus_count,
@@ -384,8 +379,10 @@ def execute(args):
             state['status'] = 'core_complete'
             state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
             final_result = None
+        elif state.get('final_group_table_sha256') != sha256(group_table(final_result)):
+            raise ValueError('Final orthogroup table changed since checkpoint')
     if final_result is None or not final_result.is_dir():
-        recovered = find_results_optional(inference, set(all_codes)) if args.resume else []
+        recovered = find_results_optional(inference, set(all_codes), completed_only=True) if args.resume else []
         if len(recovered) > 1:
             raise ValueError('Multiple completed full-panel OrthoFinder results found; select a clean new output directory')
         if recovered:
@@ -394,9 +391,17 @@ def execute(args):
                          final_group_table_sha256=sha256(group_table(final_result)), status='complete')
             state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
     if final_result is None or not final_result.is_dir():
+        if not tools_checked:
+            require_orthofinder()
+            require_core_assignment_numpy()
         repair_core_alignments(core_result,args.threads,inference/'alignment_repairs.tsv')
+        assignment_options = list(common)
+        if core_group_count <= 50 and '-nk' not in assignment_options:
+            # OrthoFinder 3.1.5 otherwise excludes every core tree from ASTRAL-Pro.
+            assignment_options.extend(('-nk', '0'))
+            print(f'ORTHOLOGY ASSIGN: retain gene trees for ASTRAL-Pro in the {core_group_count}-group core', flush=True)
         command = ['orthofinder', '--assign', added_input, '--core', core_result,
-                   '-t', str(args.threads), '-a', str(args.analysis_threads), *common]
+                   '-t', str(args.threads), '-a', str(args.analysis_threads), *assignment_options]
         run_command(command, inference / 'assign.log', f'ORTHOLOGY ASSIGN (remaining {len(added)} species)')
         final_result = find_results(inference, set(all_codes))
         state.update(final_result=str(final_result),

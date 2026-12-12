@@ -37,6 +37,11 @@ from evaluate_validation import after_audit as evaluate_controls,resource_hashes
 from orthogroup_context import validate_weight,configuration as context_configuration
 from stage2_evidence import default_profile
 from input_dependencies import InputRegistry, raw_input
+from run_artifacts import BRANCHES, resolve_artifact
+from resource_library.orthology_phylogeny.scripts.orthology_core_assignment import (
+    find_results, find_results_optional, group_table as core_group_table,
+)
+from resource_library.orthology_phylogeny.scripts.tool_versions import orthofinder_log_error, require_orthofinder
 
 ROOT = _LAYOUT_BUNDLE_ROOT
 VERSION = '1.0'
@@ -135,6 +140,7 @@ def execute(command, logdir, label=None):
     n = len(list(_layout_resource(logdir).glob('command_*.json')))+1
     record = dict(command=[str(x) for x in command], cwd=str(ROOT), status='running')
     dest = _layout_resource(logdir/f'command_{n:03}.json')
+    orf_inference = Path(str(command[0])).name.lower() in {'orthofinder', 'orthofinder.exe'}
     if not label:
         if str(command[0])=='orthofinder':label='OrthoFinder inference'
         else:
@@ -143,9 +149,12 @@ def execute(command, logdir, label=None):
     started=time.perf_counter()
     record['started_utc']=datetime.now(timezone.utc).isoformat()
     dump(dest, record)
-    progress(f'START {label}; command log: {logdir/f"command_{n:03}.log"}')
-    with (_layout_resource(logdir/f'command_{n:03}.log')).open('w', encoding='utf-8') as log:
+    logfile = _layout_resource(logdir/f'command_{n:03}.log')
+    progress(f'START {label}; command log: {logfile}')
+    with logfile.open('w', encoding='utf-8') as log:
         try:
+            if orf_inference:
+                record['tool_version'] = require_orthofinder(record['command'][0])
             proc=subprocess.Popen(record['command'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                                   text=True,encoding='utf-8',errors='replace',bufsize=1)
             assert proc.stdout is not None
@@ -170,12 +179,18 @@ def execute(command, logdir, label=None):
             duration=time.perf_counter()-started
             record.update(status='complete' if exit_code==0 else 'failed',exit_code=exit_code,
                           elapsed_seconds=round(duration,3),completed_utc=datetime.now(timezone.utc).isoformat())
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
+            log.write(str(exc)+'\n')
             record.update(status='failed', error=str(exc))
             dump(dest, record)
             progress(f'FAILED {label}; elapsed {elapsed_text(time.perf_counter()-started)}; {exc}')
             raise
+    tool_error = orthofinder_log_error(logfile) if orf_inference and exit_code == 0 else None
+    if tool_error:
+        record.update(status='failed',error=tool_error)
     dump(dest, record)
+    if tool_error:
+        raise ValueError(f'{label} reported an error despite exit status 0: {tool_error}; inspect {logfile}')
     if exit_code:
         progress(f'FAILED {label}; exit status {exit_code}; elapsed {elapsed_text(duration)}; inspect {logdir/f"command_{n:03}.log"}')
         raise ValueError(f'Command failed; inspect {logdir}/command_{n:03}.log')
@@ -265,7 +280,11 @@ def compact_isolated_gate_orthology(out):
 
 
 def verify(folder, kind, required_files=None):
-    data = json.loads((_layout_resource(folder/'workflow_manifest.json')).read_text(encoding='utf-8'))
+    manifest = _layout_resource(folder/'workflow_manifest.json')
+    if not manifest.is_file():
+        raise ValueError(f'Missing {kind} checkpoint: {manifest}. Use a completed stage directory '
+                         'or select its branch from an isolated run with --branch.')
+    data = json.loads(manifest.read_text(encoding='utf-8'))
     if data['kind'] != kind:
         raise ValueError(f'Expected {kind}: {folder}')
     files={name.replace('\\','/'):sha for name,sha in data['files'].items()}
@@ -463,7 +482,7 @@ def context_rows(path, sequences):
 
 
 def resume(args):
-    handoff = _layout_resource(args.handoff).resolve()
+    handoff, branch = resolve_artifact(args.handoff, 'handoff', getattr(args,'branch',None))
     verify(handoff, 'handoff')
     if not any((args.topology_file, args.context_dir, args.external_evidence, args.allow_missing_context)):
         raise ValueError('Supply external results or explicitly use --allow-missing-context')
@@ -477,7 +496,10 @@ def resume(args):
     motif_library=_layout_resource(motif_library).resolve()
     if motif_library.is_file():cmd+=['--library',motif_library]
     elif getattr(args,'motif_library',None):raise ValueError(f'Missing motif library: {motif_library}')
-    inputs, copies = {}, []
+    from import_sequence_context import context_files
+    motif_config=ROOT/'config/motif_annotation'
+    inputs={str(path):digest(path) for path in (motif_config/'site_context_policy.json',
+                                                motif_config/'schistosoma_evolutionary_motif_variants.tsv')}
     if motif_library.is_file():inputs[str(motif_library)]=digest(motif_library)
     stage1=getattr(args,'stage1_output',None) or handoff/'Stage_1_output.xlsx'
     stage1=_layout_resource(stage1).resolve()
@@ -489,23 +511,8 @@ def resume(args):
     for flag in ('topology_file','context_dir','evidence'):
         value = getattr(args, flag)
         if value:
-            paths = _layout_resource(value).rglob('*') if _layout_resource(value).is_dir() else [value]
+            paths = context_files(value, include_topology=not args.topology_file).values() if flag == 'context_dir' else [value]
             inputs.update({str(_layout_resource(p).resolve()):digest(p) for p in paths if _layout_resource(p).is_file()})
-            if flag == 'context_dir':
-                staged = _layout_resource(out/'context')
-                aliases = {
-                    'DeepLoc_adhesome_candidate_list.csv':'adhesome_DeepLoc_results.csv',
-                    'SignalP_adhesome_candidate_list.txt':'adhesome_SiganP_prediction_results.txt',
-                    'NCBI_CDD_adhesome_hitdata.txt':'adhesome_NCBI_CDD_hitdata.txt',
-                    'deeptmhmm_predicted_topologies.3line':'adhesome_predicted_topologies.3line'}
-                for canonical, alternative in aliases.items():
-                    source = value/canonical if (_layout_resource(value/canonical)).exists() else value/alternative
-                    if canonical.endswith('.3line') and args.topology_file:
-                        continue
-                    if not _layout_resource(source).is_file():
-                        raise ValueError(f'Missing context input: {source}')
-                    copies.append((source, staged/canonical))
-                value = staged
             cmd += ['--'+flag.replace('_','-'), _layout_resource(value).resolve()]
     if args.external_evidence:
         inputs[str(_layout_resource(args.external_evidence).resolve())] = digest(args.external_evidence)
@@ -527,25 +534,13 @@ def resume(args):
             if previous.get('status')!='failed' or previous.get('contract')!=contract:
                 raise ValueError('Failed annotation inputs/settings changed or attempt is not marked failed; retry refused')
         else:
-            # Older releases did not checkpoint annotation. Adopt only the narrow
-            # pre-output failure with an identical logged command and staged inputs.
-            logs=sorted((_layout_resource(out/'logs')).glob('command_*.json'))
-            previous=json.loads(_layout_resource(logs[-1]).read_text(encoding='utf-8')) if logs else {}
-            if (previous.get('status')!='failed' or previous.get('command',[])[1:]!=contract['command']
-                    or args.topology_file or args.evidence or args.external_evidence or not copies
-                    or any(p.name not in ('context','logs') for p in out.iterdir())):
-                raise ValueError('Cannot verify this older failed annotation for in-place retry')
-            if any(not _layout_resource(dest).is_file() or digest(source)!=digest(dest) for source,dest in copies):
-                raise ValueError('Returned context differs from the failed attempt; retry refused')
+            raise ValueError('Older annotation lacks a verifiable retry checkpoint; choose a new annotation output')
     elif retrying:
         raise ValueError('--retry-failed requires the existing failed annotation directory')
     out.mkdir(parents=True, exist_ok=retrying)
     state=dict(status='running',contract=contract)
     dump(checkpoint,state)
     try:
-        for source,dest in copies:
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            if _layout_resource(source).resolve()!=_layout_resource(dest).resolve():shutil.copyfile(source,dest)
         if args.external_evidence:write(_layout_resource(out/'external_evidence.tsv'),external)
         execute(cmd, _layout_resource(out/'logs'))
     except (ValueError,OSError,KeyError) as exc:
@@ -559,6 +554,7 @@ def resume(args):
     print(f'Annotation complete: {out}.')
     if not getattr(args, 'annotation_only', False):
         downstream(argparse.Namespace(annotation=out,out=_layout_resource(out/'downstream'),
+            isolated_branch=branch,
             reference_raw=args.reference_raw,threads=args.threads,analysis_threads=args.analysis_threads,
             compare=args.compare,phylogeny=getattr(args,'phylogeny',False),
             benchmark_refogs=getattr(args,'benchmark_refogs',None),benchmark_input_dir=getattr(args,'benchmark_input_dir',None),
@@ -577,20 +573,27 @@ def resume(args):
 
 
 def downstream(args):
-    isolated_branch=os.environ.get('SCHISTO_ISOLATED_BRANCH','')
-    evaluation_only=isolated_branch in ('calibration','validation')
-    annotation=_layout_resource(args.annotation).resolve()
+    isolated_branch=os.environ.get('SCHISTO_ISOLATED_BRANCH') or getattr(args,'isolated_branch',None)
+    annotation, branch=resolve_artifact(args.annotation,'annotation',getattr(args,'branch',None) or isolated_branch)
+    isolated_branch=isolated_branch or branch
     meta=verify(annotation,'annotation')
-    handoff=_layout_resource(Path(meta['handoff']))
+    handoff, handoff_branch=resolve_artifact(meta['handoff'],'handoff',isolated_branch)
+    isolated_branch=isolated_branch or handoff_branch
+    evaluation_only=isolated_branch in ('calibration','validation')
+    if evaluation_only and getattr(args,'phylogeny',False):
+        raise ValueError(f'Phylogeny is a target-only workflow stage; selected branch is {isolated_branch}')
     verify(handoff,'handoff')
     if digest(_layout_resource(handoff/'workflow_manifest.json'))!=meta['handoff_manifest']:
         raise ValueError('Annotation handoff changed')
     out=_layout_resource(args.out).resolve()
     recovering=getattr(args,'recovering',False)
     if recovering and (_layout_resource(out/'workflow_manifest.json')).exists():
-        verify(out,'completed_workflow')
+        completed=verify(out,'completed_workflow')
         prior=json.loads((_layout_resource(out/'recovery.json')).read_text())
-        retry_trees=bool(getattr(args,'phylogeny',False) and prior['stages'].get('phylogeny_run',{}).get('status')!='complete')
+        retry_trees=bool(getattr(args,'phylogeny',False) and (
+            completed.get('phylogeny_status')=='partial_failure' or
+            prior['stages'].get('phylogeny_run',{}).get('status')!='complete' and
+            completed.get('phylogeny_status')!='no_candidate_groups'))
         retry_benchmark=bool(getattr(args,'retry_benchmark',False) or prior['stages'].get('benchmark',{}).get('status')=='failed')
         if retry_trees or retry_benchmark:
             archive_attempt(_layout_resource(out/'workflow_manifest.json'))
@@ -611,6 +614,8 @@ def downstream(args):
         audit_meta=_layout_resource(out/'final/workflow_manifest.json')
         if state['stages'].get('audit',{}).get('status')=='complete' and _layout_resource(audit_meta).exists():
             saved=json.loads(_layout_resource(audit_meta).read_text())
+            motif_receipt=_layout_resource(annotation/'motifs/manifest.json')
+            motif_hash=digest(motif_receipt) if motif_receipt.is_file() else None
             selected_rules,selected_identity=audit_configuration(state['settings'].get('family_coverage',DEFAULT_FAMILY_COVERAGE))
             if (saved.get('rules_sha256')!=digest(selected_rules) or saved.get('audit_script_sha256')!=digest(AUDIT)
                     or saved.get('audit_policy_sha256')!=digest(AUDIT_POLICY) or saved.get('audit_evidence_sha256')!=digest(AUDIT_EVIDENCE)
@@ -628,7 +633,8 @@ def downstream(args):
                     or saved.get('orthogroup_context_code_sha256')!=digest(_layout_resource(ROOT/'scripts/orthogroup_context.py'))
                     or saved.get('identity_probability_resources')!=probability_resources()
                     or ('validation_evaluation_resources' in saved and saved['validation_evaluation_resources']!=validation_resources())
-                    or saved.get('motif_snapshot_sha256')!=digest(_layout_resource(MOTIF/'Motif_library/adhesion_core.json'))):
+                    or 'motif_annotation_manifest_sha256' not in saved
+                    or saved['motif_annotation_manifest_sha256']!=motif_hash):
                 state['stages'].pop('audit',None)
                 if state['settings'].get('phylogeny_grouping')=='family':
                     state['stages'].pop('phylogeny_prepare',None);state['stages'].pop('phylogeny_run',None)
@@ -780,10 +786,6 @@ def downstream(args):
       try:
         dump(_layout_resource(out/'phylogeny_status.json'),dict(status='requested'))
         if read(_layout_resource(candidates/'candidate_HOGs.tsv')) or getattr(args,'phylogeny_grouping','orthogroup')=='family':
-            if state['stages'].get('phylogeny_run',{}).get('status')!='complete':
-                missing=[name for name in ('mafft','trimal','iqtree2') if not shutil.which(name)]
-                if missing:
-                    raise ValueError('Audit completed. Missing phylogeny executables: '+', '.join(missing)+'. Recover after installing them.')
             cmd=[sys.executable,_layout_resource(ORTH/'phylogeny.py'),'prepare','--hogs',_layout_resource(candidates/'candidate_HOGs.tsv'),
                  '--orthologues',_layout_resource(candidates/'direct_orthologues.tsv'),'--proteomes',_layout_resource(out/'panel/proteomes'),
                  '--species-list',_layout_resource(out/'panel/species.json'),'--output',_layout_resource(out/'phylogeny')]
@@ -798,9 +800,11 @@ def downstream(args):
             if getattr(args,'allow_partial_phylogeny',False):
                 tree_cmd+=['--allow-partial']
             if recovering:
-                tree_cmd+=['--retry-failed']
-            stage('phylogeny_run',_layout_resource(out/'phylogeny'),lambda:execute(tree_cmd,_layout_resource(out/'logs')),preserve=True)
+                tree_cmd+=['--resume','--retry-failed']
             tree_summary=_layout_resource(out/'phylogeny/run_summary.json')
+            if recovering and tree_summary.is_file() and json.loads(tree_summary.read_text()).get('status')=='partial_failure':
+                state['stages'].pop('phylogeny_run',None)
+            stage('phylogeny_run',_layout_resource(out/'phylogeny'),lambda:execute(tree_cmd,_layout_resource(out/'logs')),preserve=True)
             dump(_layout_resource(out/'phylogeny_status.json'),dict(status=json.loads(_layout_resource(tree_summary).read_text()).get('status','complete') if _layout_resource(tree_summary).exists() else 'complete'))
         else:
             dump(_layout_resource(out/'phylogeny_status.json'),dict(status='no_candidate_groups',trees_inferred=0))
@@ -833,13 +837,14 @@ def archive_attempt(folder):
 
 
 def recover(args):
-    run=_layout_resource(args.run).resolve()
+    run,branch=resolve_artifact(args.run,'downstream',getattr(args,'branch',None) or os.environ.get('SCHISTO_ISOLATED_BRANCH'))
     if not (_layout_resource(run/'recovery.json')).exists() and (_layout_resource(run/'downstream/recovery.json')).exists():
         run=_layout_resource(run/'downstream')
     if not (_layout_resource(run/'recovery.json')).exists() and getattr(args,'adopt_existing',False):
         if (_layout_resource(run/'downstream/panel')).exists():
             run=_layout_resource(run/'downstream')
-        annotation=(_layout_resource(args.annotation or run.parent)).resolve()
+        source=args.annotation or (run.parent/'annotation' if branch else run.parent)
+        annotation,_=resolve_artifact(source,'annotation',branch)
         ann=verify(annotation,'annotation')
         if (_layout_resource(run/'workflow_manifest.json')).exists():
             raise ValueError('Existing run is sealed as complete; do not modify it in place')
@@ -881,7 +886,8 @@ def recover(args):
             adopt('phylogeny_prepare',prepared_files)
         dump(_layout_resource(run/'recovery.json'),state)
     if not (_layout_resource(run/'recovery.json')).exists():
-        raise ValueError('No recovery checkpoint found. For a run created before checkpoints were added, use --adopt-existing and --annotation with its completed annotation directory.')
+        raise ValueError(f'No recovery checkpoint found at {run}/recovery.json. '
+                         'For a run created before checkpoints were added, use --adopt-existing and --annotation with its completed annotation directory.')
     state=json.loads((_layout_resource(run/'recovery.json')).read_text())
     settings=state['settings']
     settings.setdefault('stage2_profile','original')  # Older checkpoints retain historical behavior.
@@ -889,6 +895,7 @@ def recover(args):
         if settings.get(key) is not None:
             settings[key]=_layout_resource(Path(settings[key]))
     settings['out']=run
+    settings['isolated_branch']=branch or settings.get('isolated_branch')
     settings['phylogeny']=settings.get('phylogeny',False)
     settings.setdefault('phylogenetic_identity_resolution',False)
     if settings.get('phylogenetic_identity_evidence'):settings['phylogenetic_identity_evidence']=_layout_resource(Path(settings['phylogenetic_identity_evidence']))
@@ -911,7 +918,7 @@ def recover(args):
 
 
 def calibrate(args):
-    handoff = _layout_resource(args.handoff).resolve()
+    handoff,_ = resolve_artifact(args.handoff,'handoff',getattr(args,'branch',None))
     handoff_meta = verify(handoff, 'handoff')
     targets = set(handoff_meta.get('target_species') or [r['Specie'] for r in read(_layout_resource(handoff/'hypotheses.tsv'))])
     config = json.loads(_layout_resource(args.panel).read_text(encoding='utf-8'))
@@ -960,13 +967,14 @@ def orthofinder_configuration(args):
     inflation=settings['inflation']
     if inflation is not None and (isinstance(inflation,bool) or not math.isfinite(inflation) or not 1<=inflation<=10):
         raise ValueError('OrthoFinder inflation must be finite and between 1 and 10')
-    if settings['search'] not in (None,'diamond','diamond_ultra_sens','blast','mmseqs'):
+    if settings['search'] not in (None,'diamond','diamond_ultra_sens','blast','blastp','mmseqs'):
         raise ValueError('Unsupported OrthoFinder search configuration')
     if settings['method'] not in (None,'msa','dendroblast'):
         raise ValueError('Unsupported OrthoFinder inference method')
     options=[]
     for name,flag in [('inflation','-I'),('search','-S'),('method','-M')]:
-        if settings[name] is not None:options.extend([flag,str(settings[name])])
+        if settings[name] is not None:
+            options.extend([flag,'blastp' if name=='search' and settings[name]=='blast' else str(settings[name])])
     return settings,options
 
 
@@ -1011,7 +1019,7 @@ def _core_assignment_checkpoint_valid(inference_dir,results,panel_species):
     table=_orthology_result_table(results)
     if table is None or _orthology_result_species(results,expected)!=expected:return False
     expected_table_hash=state.get('final_group_table_sha256')
-    if expected_table_hash and digest(table)!=expected_table_hash:return False
+    if expected_table_hash and digest(core_group_table(results))!=expected_table_hash:return False
     return True
 
 
@@ -1030,7 +1038,7 @@ def orthology(args):
     inference_settings,inference_options=orthofinder_configuration(args)
     if args.results and inference_options:
         raise ValueError('Inference tuning options cannot change imported results; run new inference instead')
-    panel = _layout_resource(args.panel).resolve()
+    panel,_ = resolve_artifact(args.panel,'panel',getattr(args,'branch',None))
     panel_meta = verify(panel, 'panel')
     panel_snapshot=json.loads((_layout_resource(panel/'panel.snapshot.json')).read_text(encoding='utf-8'))
     has_benchmark_core=sum(entry.get('orthology_role')=='benchmark_core' for entry in panel_snapshot.get('proteomes',[]))==12
@@ -1092,14 +1100,19 @@ def orthology(args):
                     raise ValueError('Core-assignment stage completed without final_results.txt')
                 results=_layout_resource(Path(result_pointer.read_text().strip())).resolve()
             else:
-                if inference_dir.exists():
-                    archive_attempt(inference_dir)
                 inference_command=['orthofinder','-f',_layout_resource(panel/'proteomes'),'-t',args.threads,'-a',args.analysis_threads,'-o',inference_dir,*inference_options]
-                execute(inference_command, _layout_resource(out/'logs'))
-                hits = list(inference_dir.glob('Results_*'))
-                if len(hits)!=1:
-                    raise ValueError('Cannot identify one Results_* directory; use explicit --results on a new output')
-                results=hits[0]
+                species={entry['species'] for entry in panel_snapshot['proteomes']}
+                found=find_results_optional(inference_dir,species,completed_only=True) if recovering else []
+                if len(found)>1:
+                    raise ValueError('Multiple completed OrthoFinder results match the panel; specify --results and --input-manifest')
+                if found:
+                    results=found[0]
+                    progress(f'REUSE completed OrthoFinder inference: {results}')
+                else:
+                    if inference_dir.exists():
+                        archive_attempt(inference_dir)
+                    execute(inference_command, _layout_resource(out/'logs'))
+                    results=find_results(inference_dir,species)
             dump(receipt,dict(receipt_version=2,panel_manifest=digest(_layout_resource(panel/'workflow_manifest.json')),inference_settings=inference_settings,
                 inference_command=[str(item) for item in inference_command],results=str(_layout_resource(results).resolve()),
                 files=_inference_receipt_files(inference_dir,results)))
@@ -1157,7 +1170,7 @@ def benchmark_command(results,panel,raw,out,logs,refogs=None,input_dir=None,prot
 
 
 def benchmark(args):
-    orthology_dir=_layout_resource(args.orthology).resolve()
+    orthology_dir,_=resolve_artifact(args.orthology,'orthology',getattr(args,'branch',None))
     meta=verify(orthology_dir,'orthology',required_files=['candidates/candidate_report.tsv','candidates/provenance.json'])
     panel=_layout_resource(Path(meta['panel']))
     verify(panel,'panel')
@@ -1258,9 +1271,11 @@ def audit(args):
     stage2_profile=getattr(args,'stage2_profile',default_profile())
     if stage2_profile not in stage2_configuration()['profiles']:raise ValueError('Unknown Stage 2 profile')
     selected_rules,selected_identity=audit_configuration(coverage)
-    annotation=_layout_resource(args.annotation).resolve()
+    annotation,branch=resolve_artifact(args.annotation,'annotation',getattr(args,'branch',None))
     ann=verify(annotation,'annotation')
-    orthology_dir=_layout_resource(args.orthology).resolve() if getattr(args,'orthology',None) else None
+    branch=branch or getattr(args,'branch',None)
+    orthology_dir=resolve_artifact(args.orthology,'orthology',branch)[0] if getattr(args,'orthology',None) else None
+    benchmark_dir=resolve_artifact(args.benchmark,'evolutionary_benchmark',branch)[0] if getattr(args,'benchmark',None) else None
     handoff=_layout_resource(Path(ann['handoff']));hand=verify(handoff,'handoff')
     if digest(_layout_resource(handoff/'workflow_manifest.json'))!=ann['handoff_manifest']:
         raise ValueError('Annotation handoff changed')
@@ -1301,7 +1316,7 @@ def audit(args):
             Orthology_benchmark_f1='',Orthology_benchmark_precision='',Orthology_benchmark_recall='',
             Orthology_benchmark_refogs='',orthology_benchmark_weight_status='not_applied')
     else:
-        benchmark_folder=getattr(args,'benchmark',None)
+        benchmark_folder=benchmark_dir
         if benchmark_folder is None:
             benchmark_folder=next((p for p in (_layout_resource(orthology_dir/'benchmark'),_layout_resource(orthology_dir.parent/'benchmark')) if (_layout_resource(p/'summary.json')).exists()),_layout_resource(orthology_dir/'benchmark'))
         benchmark_fields,benchmark_sha=benchmark_evidence(benchmark_folder,orthology_dir,ort,panel)
@@ -1336,7 +1351,7 @@ def audit(args):
     execute(audit_command,_layout_resource(out/'logs'))
     validation=(dict(status='isolated_branch_evaluation',branch=os.environ['SCHISTO_ISOLATED_BRANCH'])
                 if os.environ.get('SCHISTO_ISOLATED_BRANCH') else evaluate_controls(out,handoff))
-    motif_snapshot=_layout_resource(MOTIF/'Motif_library/adhesion_core.json')
+    motif_receipt=_layout_resource(annotation/'motifs/manifest.json')
     seal(out,'audit',annotation=str(annotation),orthology=str(orthology_dir) if orthology_dir is not None else None,
         audit_scope='orthology_enriched' if orthology_dir is not None else 'preliminary_without_orthology',benchmark_summary_sha256=benchmark_sha,
         phylogenetic_identity_resolution=bool(getattr(args,'phylogenetic_identity_resolution',False)),
@@ -1346,7 +1361,8 @@ def audit(args):
         family_coverage=coverage,family_rules_source=str(selected_rules),identity_library_source=str(selected_identity),
         orthogroup_context_weight=context_weight,orthogroup_context_configuration=context_configuration(context_weight),
         orthogroup_context_code_sha256=digest(_layout_resource(ROOT/'scripts/orthogroup_context.py')),
-        motif_snapshot_sha256=digest(motif_snapshot),rules_sha256=digest(rules),audit_script_sha256=digest(AUDIT),
+        motif_annotation_manifest_sha256=digest(motif_receipt) if motif_receipt.is_file() else None,
+        rules_sha256=digest(rules),audit_script_sha256=digest(AUDIT),
         audit_policy_sha256=digest(AUDIT_POLICY),audit_evidence_sha256=digest(AUDIT_EVIDENCE),
         classification_contract_sha256=digest(_layout_resource(ROOT/'scripts/classification_contract.py')),output_schema_sha256=digest(_layout_resource(ROOT/'templates/output_schema.json')),stage1_source_tables=source_tables,
         identity_code_sha256=digest(IDENTITY_CODE),identity_library_sha256=digest(identities),audit_report_sha256=digest(AUDIT_REPORT),
@@ -1484,7 +1500,7 @@ def main(argv=None):
     s.set_defaults(func=audit)
     for name in ('resume','continue','orthology'):
         sub.choices[name].add_argument('--orthofinder-inflation',type=float,help='Explicit MCL inflation for new inference (1-10); unset preserves the installed OrthoFinder default')
-        sub.choices[name].add_argument('--orthofinder-search',choices=['diamond','diamond_ultra_sens','blast','mmseqs'])
+        sub.choices[name].add_argument('--orthofinder-search',choices=['diamond','diamond_ultra_sens','blast','blastp','mmseqs'])
         sub.choices[name].add_argument('--orthofinder-method',choices=['msa','dendroblast'])
     for name in ('resume','continue','audit'):
         sub.choices[name].add_argument('--phylogenetic-identity-resolution',action='store_true',help='Optional review using existing tree placements; independent of --phylogeny inference')
@@ -1519,6 +1535,8 @@ def main(argv=None):
     s.add_argument('--reference-column',action='append',default=[],metavar='SPECIES=COLUMN')
     s.add_argument('--out',type=Path,required=True,help='New separate report directory')
     s.set_defaults(func=report_refinement)
+    from architecture_audit import add_command as add_architecture_audit_command
+    add_architecture_audit_command(sub)
     s=sub.add_parser('recover',help='Resume a checkpointed failed downstream run in place')
     s.add_argument('--run',type=Path,required=True,help='Failed downstream directory or its parent annotation directory')
     identity_switch=s.add_mutually_exclusive_group()
@@ -1540,6 +1558,9 @@ def main(argv=None):
     phylo.add_argument('--skip-phylogeny',dest='phylogeny',action='store_false',default=None)
     s.add_argument('--phylogeny-grouping',choices=['orthogroup','family'],default=None)
     s.set_defaults(func=recover)
+    for name in ('resume','continue','calibrate','orthology','benchmark','audit','recover'):
+        sub.choices[name].add_argument('--branch',choices=BRANCHES,
+            help='Select the branch when an input points to a parallel isolated run root')
     args = p.parse_args(argv)
     _warn_slow_wsl_mounts(value for value in vars(args).values() if isinstance(value,Path))
     if getattr(args,'analysis_threads',None) is None and hasattr(args,'threads') and args.threads is not None:

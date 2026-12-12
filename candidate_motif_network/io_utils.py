@@ -1,5 +1,6 @@
 """Streaming source adapters; no source files are modified."""
 import csv
+import gzip
 import hashlib
 import json
 import math
@@ -23,7 +24,9 @@ def table(path, rows, fields):
 
 def fasta(path):
     ident=None; seq=[]
-    with Path(path).open(encoding='utf-8-sig') as f:
+    path=Path(path)
+    opener=gzip.open if path.suffix.lower()=='.gz' else open
+    with opener(path,'rt',encoding='utf-8-sig') as f:
         for line in f:
             if line.startswith('>'):
                 if ident: yield ident,''.join(seq).upper()

@@ -1,9 +1,13 @@
-# Integrin-adhesome workflow 1.0: maintenance and troubleshooting
+# Maintain and troubleshoot the integrin-adhesome workflow
 
-Use [MANUAL.md](MANUAL.md) for current policy and [WORKFLOW.md](WORKFLOW.md) for
-routine commands. Run maintenance commands from the maintained bundle root in
-`adhesome-workflow-v1`. Resource changes, experiments and recovery are explicit
-user operations; documentation cleanup does not execute them.
+Start with the [workflow guide](WORKFLOW.md) for routine commands and the [manual](MANUAL.md) for evidence interpretation. Run maintenance commands from `Thesis/integrin_adhesome_analysis` in the workflow environment.
+
+- [Diagnose a failed stage](#troubleshooting-guide)
+- [Check a fresh installation](#clean-state-deployment-validation)
+- [Run read-only checks](#read-only-checks-and-synthetic-tests)
+- [Maintain Pfam and reference resources](#pfam-and-component-reference-resources)
+- [Maintain audit and motif rules](#rules-motifs-and-probability-model-maintenance)
+- [Maintain documentation and the release index](#documentation-and-cleanup-policy)
 
 ## Protect reusable analyses
 
@@ -63,7 +67,9 @@ remain visible; do not describe skipped parser/inference checks as passed.
 
 | Symptom | Check and appropriate response |
 | --- | --- |
-| Missing `workflow_manifest.json` | Confirm the actual annotation directory and successful sealing; do not substitute an example `runs/resumed` path |
+| Missing `handoff/workflow_manifest.json` | Check that recruitment reached the handoff stage. An isolated run stores each manifest under `<run>/<branch>/handoff/`. Pass that directory or select the run root with `--branch`. See [branch paths](WORKFLOW.md#find-the-files-for-each-branch). |
+| Missing `annotation/workflow_manifest.json` or `recovery.json` | Check the corresponding branch status and log. Annotation and downstream recovery checkpoints appear as their stages progress. |
+| `numpy.chararray` missing or OrthoFinder core assignment fails with NumPy 2.5 | Use OrthoFinder 3.1.5 with `numpy>=1.26.4,<2.5`. Repair the environment, then recover from the saved downstream directory. |
 | Missing phylogeny `manifest.json` | Verify the original prepared tree project; a new folder does not recreate its membership |
 | No gene mapping for pipe-delimited IDs | Use a validated per-target regex or explicit protein/gene map; do not reuse gene-tag assumptions for controls |
 | HMMER 100,000-residue failure or overwhelmingly nucleotide FASTA | Check whether an mRNA/transcript file was supplied; use its matching protein FASTA or explicitly exclude the target |
@@ -76,8 +82,7 @@ remain visible; do not describe skipped parser/inference checks as passed.
 | Optional tree/benchmark failure | Keep the completed audit; inspect status/recovery files rather than requiring successful trees for classification |
 | Label-file checksum mismatch in report generation | Use the original frozen labels. The calibration-only semantic-equivalence flag is narrowly scoped and does not relax validation truth |
 
-Completed targets can be retained during `start --resume`; the historical Sguin
-transcript input was explicitly excluded rather than translated or relabelled.
+Completed targets can be retained with `start --resume`. Use `--exclude-target CODE` only to deliberately omit an unfinished invalid target from the handoff.
 Preflight now rejects invalid protein inputs before expensive scanning. An old
 standalone evidence CSV may document observed hits, but it cannot establish
 search coverage for families with no rows.
@@ -257,34 +262,11 @@ unrecruited Defensin-6 needs a separate recruitment-stage change.
 
 ## Documentation and cleanup policy
 
-The only operational guides are `docs/MANUAL.md`, `docs/WORKFLOW.md` and this file.
-The root README is a navigation index. Stage READMEs and duplicate `README/` guides
-were merged and removed. The two JSON target examples were moved unchanged into
-`config/`, and their test/reference paths updated. `maintenance/check_workspace.py`
-checks the new guide locations and recursively validates current Markdown links
-while excluding historical inputs/results. The workspace-level README points to
-the consolidated guides. Historical path-repair/organization receipts retain
-their original recorded filenames as provenance, not as current commands.
+The main [README](../README.md) is the quick start. Use [WORKFLOW.md](WORKFLOW.md) for procedures, [MANUAL.md](MANUAL.md) for evidence and output definitions, and this guide for diagnostics and resource maintenance. Standalone tools maintain their own READMEs. Keep links relative to the repository so they work in a clone and on GitHub.
 
-`resource_library/annotation/family_coverage_expansion_report.md` remains a historical curation
-report accompanying its manifest/resource bundle, not an alternate operating
-manual. Its old 96/57/190/136 counts describe that proposal, not the active 222/197
-pair. Generated run READMEs/reports and raw resource documentation captured as
-historical evidence are not rewritten by cleanup.
+The family-coverage expansion report documents a historical curation proposal. Dataset READMEs, provenance receipts and generated run reports describe their recorded inputs and outputs. Keep them with those artifacts.
 
-Only superseded operational Markdown files and disposable Python bytecode caches
-outside input/output directories are removed. No scripts are deleted merely
-because routine runs do not import an optional command. Keep configuration,
-source caches, dependencies, tests, MEGA projects, failed-run diagnostics, sealed
-outputs and checkpoints. No recursive deletion of runs, library resources,
-reference inputs or separate installations is part of this cleanup.
-
-The consolidation receipt is
-[documentation_consolidation.json](../maintenance/documentation_consolidation.json).
-It records superseded source-document hashes, relocated configurations and
-verification results without preserving duplicate document bodies or creating
-backups. After future edits rerun the workspace checker, keep relative guide
-links current and update the receipt only as a new documented maintenance event.
+After an intentional documentation edit, check paths, links and command help, then refresh the source release manifest. The manifest records code, documents and reusable resources. It excludes local tests, input proteomes and analysis results. Do not use a documentation or source-inventory update to alter a scientific run's frozen contract.
 
 ## Source-layout maintenance
 
@@ -315,7 +297,8 @@ Historical control-panel construction scripts are retained in
 `resource_library/build_calibration_set/build_calibration_set.py` and
 `resource_library/build_validation_set/retrieve_orthologues.py`. Their original
 input tables/caches remain under `validation/build_calibration_set/` and
-`validation/build_validation_set/`. Supply explicit input/output paths when using
+`validation/build_validation_set/`. The [orthologue retrieval guide](../validation/build_validation_set/README_orthologues.txt)
+describes the validation input table and API outputs. Supply explicit input/output paths when using
 these separate resource-construction utilities; they are not launched by the
 main workflow or the read-only workspace checker.
 
@@ -407,7 +390,7 @@ benchmark proteomes. Include the matching benchmark input taxa explicitly if
 that selected panel is intended to support benchmark scoring. Default unselected
 orthology behavior and benchmark acceptance thresholds remain unchanged.
 
-### Changed-file map
+### Source map for maintainers
 
 | Files | Purpose |
 | --- | --- |

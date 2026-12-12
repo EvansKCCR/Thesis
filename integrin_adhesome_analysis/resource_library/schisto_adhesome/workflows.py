@@ -23,6 +23,7 @@ import sys
 
 from .datasets import ROOT, sha, dump, table, load_dataset, overlaps, materialize, reference_inventory, reference_matches, fasta
 from input_dependencies import InputRegistry
+from run_artifacts import branch_artifacts
 
 
 def algorithm_inventory():
@@ -153,8 +154,8 @@ def _audit_join_resume_checkpoint(out,mode):
 
 
 def _orthology_recovery_resume_checkpoint(out,mode):
-    """Permit the orthology recovery adapter to change only after that stage failed."""
-    kinds=list(dict.fromkeys(['calibration',mode])) if mode in ('validation','target') else []
+    """Permit tool compatibility fixes at a verified orthology/tree checkpoint."""
+    kinds=['target'] if mode=='target' else ['calibration','validation'] if mode=='validation' else []
     if not kinds:return False
     for kind in kinds:
         branch=_layout_resource(out/kind)
@@ -170,16 +171,30 @@ def _orthology_recovery_resume_checkpoint(out,mode):
         if state.get('annotation_sha256')!=sha(_layout_resource(annotation/'workflow_manifest.json')):
             return False
         stages=state.get('stages',{})
-        if stages.get('audit',{}).get('status')=='complete':return False
-        if _layout_resource(downstream/'workflow_manifest.json').exists() or _layout_resource(downstream/'final/workflow_manifest.json').exists():
-            return False
         for stage_name in ('references','panel'):
             receipt=stages.get(stage_name,{})
             if receipt.get('status')!='complete':return False
             for name,expected in receipt.get('files',{}).items():
                 path=_layout_resource(downstream/name)
                 if not _layout_resource(path).is_file() or sha(path)!=expected:return False
-        if stages.get('orthology',{}).get('status')!='failed':return False
+        orthology_status=stages.get('orthology',{}).get('status')
+        if orthology_status in ('failed','running'):
+            if _layout_resource(downstream/'workflow_manifest.json').exists() or _layout_resource(downstream/'final/workflow_manifest.json').exists():
+                return False
+            continue
+        if mode!='target' or orthology_status!='complete' or not _verified_folder(downstream/'orthology','orthology'):
+            return False
+        if not _verified_folder(downstream/'final','audit'):
+            return False
+        receipt=_layout_resource(downstream/'workflow_manifest.json')
+        if receipt.exists():
+            if not _verified_folder(downstream,'completed_workflow'):
+                return False
+            status=json.loads(receipt.read_text(encoding='utf-8')).get('phylogeny_status')
+            if status not in ('not_requested','failed','partial_failure'):
+                return False
+        elif not state.get('settings',{}).get('phylogeny') or stages.get('phylogeny_run',{}).get('status')=='complete':
+            return False
     return True
 
 
@@ -248,8 +263,13 @@ def reconcile_resume_contract(out,contract):
                      and 'resource_library/scripts/audit_join.py' in changed_files
                      and _audit_join_resume_checkpoint(out,contract.get('mode')))
     orthology_recovery_only=(bool(changed_files) and set(changed_files)<= {
+                                'config/environment.yml',
+                                'config/orthology_phylogeny/environment.yml',
                                 'resource_library/orthology_phylogeny/scripts/orthology_core_assignment.py',
                                 'resource_library/orthology_phylogeny/scripts/pipeline.py',
+                                'resource_library/orthology_phylogeny/scripts/tool_versions.py',
+                                'resource_library/orthology_phylogeny/scripts/phylogeny.py',
+                                'resource_library/orthology_phylogeny/scripts/species_phylogeny.py',
                                 'resource_library/orthology_phylogeny/scripts/blind_orthogroup_test.py',
                                 'resource_library/schisto_adhesome/reports.py',
                                 'resource_library/schisto_adhesome/validation_review.py',
@@ -263,12 +283,18 @@ def reconcile_resume_contract(out,contract):
                         'resource_library/schisto_adhesome/workflows.py'}
                     and 'resource_library/schisto_adhesome/stage_performance_report.py' in changed_files
                     and _post_audit_reporting_resume_checkpoint(out,contract.get('mode')))
-    if not _awaiting_context_checkpoint(out,contract.get('mode')) and not audit_join_only and not orthology_recovery_only and not reporting_only:
+    navigation_only=('resource_library/scripts/run_artifacts.py' not in old_files
+                    and 'resource_library/scripts/run_artifacts.py' in changed_files and set(changed_files)<= {
+                        'resource_library/scripts/run_artifacts.py', 'main/adhesome_workflow.py',
+                        'main/report_audits.py', 'resource_library/schisto_adhesome/workflows.py'}
+                    and _navigation_resume_checkpoint(out,contract.get('datasets',{})))
+    if not _awaiting_context_checkpoint(out,contract.get('mode')) and not audit_join_only and not orthology_recovery_only and not reporting_only and not navigation_only:
         raise ValueError('Workflow code changed outside an eligible checkpoint; keep the original code or start a new output directory.')
     log_path=_layout_resource(out/'run_contract_adoptions.json')
     history=json.loads(_layout_resource(log_path).read_text(encoding='utf-8')) if _layout_resource(log_path).is_file() else dict(adoptions=[])
-    scope=('post_audit_reporting_only' if reporting_only else
-           'orthology_recovery_after_failed_stage' if orthology_recovery_only else
+    scope=('branch_navigation_only' if navigation_only else
+           'post_audit_reporting_only' if reporting_only else
+           'orthology_or_phylogeny_compatibility_recovery' if orthology_recovery_only else
            'audit_join_only_before_audit' if audit_join_only else 'sealed_detection_handoff')
     history.setdefault('adoptions',[]).append(dict(from_contract_sha256=old.get('contract_sha256'),
         to_contract_sha256=contract.get('contract_sha256'),changed_algorithm_files=changed_files,
@@ -277,6 +303,28 @@ def reconcile_resume_contract(out,contract):
     dump(log_path,history);dump(path,contract)
     print('RESUME CONTRACT: '+scope.replace('_',' ')+' adopted after verifying the eligible sealed checkpoint',flush=True)
     return contract
+
+
+def _navigation_resume_checkpoint(out,datasets):
+    """Verify existing branch receipts before adopting the path-only update."""
+    if not datasets or not set(datasets) <= {'target','calibration','validation'}:
+        return False
+    stage_paths = {'detection':('handoff','handoff'), 'annotation':('annotation','annotation'),
+                   'orthology_audit':('downstream','completed_workflow')}
+    for kind in datasets:
+        branch = _layout_resource(out/kind)
+        state = branch/'stages.json'
+        stages = json.loads(state.read_text(encoding='utf-8')) if state.is_file() else {}
+        for name,(relative,receipt_kind) in stage_paths.items():
+            folder = branch/relative
+            receipt = folder/'workflow_manifest.json'
+            stage = stages.get(name,{})
+            if stage.get('status')=='complete':
+                if not receipt.is_file() or sha(receipt)!=stage.get('manifest_sha256'):
+                    return False
+            elif receipt.is_file() and not _verified_folder(folder,receipt_kind):
+                return False
+    return True
 
 
 def prepare(args):
@@ -486,15 +534,21 @@ def run(args):
     verify_frozen(contract)
     status = 'complete' if all(g.get('status')=='complete' for g in gates.values()) else (
         'failed' if any(g.get('status')=='failed' for g in gates.values()) else 'awaiting_external_evidence')
+    artifacts={kind:branch_artifacts(out,kind) for kind in gates}
     summary = dict(version='1.0',selected_mode=args.mode,status=status,timestamp=started,
         completed_at=datetime.now(timezone.utc).isoformat(),scheduler=dict(workers=workers,threads_per_branch=per_branch),
         frozen_contract_sha256=contract['contract_sha256'],weights=contract['frozen_settings'].get('orthogroup_context_weight'),
-        automatic_recalibration=False,gates=gates,skipped_gates=skipped_gates)
+        automatic_recalibration=False,gates=gates,skipped_gates=skipped_gates,artifacts=artifacts)
     dump(_layout_resource(out/'run_summary.json'),summary)
-    links = '\n'.join(f'- {kind}: {gate.get("status")} — [{kind} report]({kind}/reports/'+
-        ('validation_review.html' if kind=='validation' and gate.get('validation_review') else 'report.html')+
-        f'), [{kind} log]({kind}/branch.log)' for kind,gate in gates.items())
-    links += ''.join(f"\n- {kind}: skipped — {gate['reason']}" for kind,gate in skipped_gates.items())
-    (_layout_resource(out/'README.md')).write_text(f'# Workflow 1.0: {args.mode}\n\nStatus: {status}\n\n{links}\n\nCalibration is a frozen internal self-test. No fitting occurs.\n',encoding='utf-8')
+    lines=[f'# {args.mode.title()} workflow run', '', f'Run status is `{status}`.', '',
+           '[Run summary](run_summary.json) · [Run contract](run_contract.json)']
+    for kind,gate in gates.items():
+        lines.extend(('',f'## {kind.title()}', '',f'Branch status is `{gate.get("status")}`.'))
+        if artifacts[kind]:
+            lines.append('')
+            lines.extend(f'- [{label.capitalize()}]({relative})' for label,relative in artifacts[kind].items())
+    for kind,gate in skipped_gates.items():
+        lines.extend(('',f'## {kind.title()}', '',f'Skipped. {gate["reason"]}'))
+    (_layout_resource(out/'README.md')).write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps(summary,indent=2))
     return 1 if status=='failed' else 2 if status!='complete' else 0

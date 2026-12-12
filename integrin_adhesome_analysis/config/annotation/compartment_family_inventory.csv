@@ -1,0 +1,411 @@
+Tier,Branch,Role,Family,Orthogroup,Candidates,Connected,Isolated,Schistosoma bovis,Schistosoma curassoni,Schistosoma haematobium,Schistosoma intercalatum,Schistosoma japonicum,Schistosoma mansoni,Schistosoma rodhaini
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,ADAM,ADAM/adamalysin-family disintegrin metalloprotease,OG0010175,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,ADAMTS,Compact ADAMTS-like metalloprotease family,OG0001765,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,COLLAGEN_IV,Type IV collagen-like basement-membrane protein,OG0001550,26,26,0,4,4,3,3,4,4,4
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,"CURATED_FAMILY:Collagen-like extracellular-matrix protein, subtype unresolved","Collagen-like extracellular-matrix protein, subtype unresolved",OG0000080,25,0,25,3,3,4,3,4,4,4
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,"CURATED_FAMILY:Collagen-like extracellular-matrix protein, subtype unresolved","Collagen-like extracellular-matrix protein, subtype unresolved",OG0014177,3,0,3,0,0,0,0,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Extended ADAMTS-like metalloprotease family,Extended ADAMTS-like metalloprotease family,OG0000364,7,0,7,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Extended incomplete ADAM-family metalloprotease candidate,Extended incomplete ADAM-family metalloprotease candidate,OG0008490,6,0,6,1,1,1,1,0,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Hemicentin-family extracellular-matrix glycoprotein,Hemicentin-family extracellular-matrix glycoprotein,OG0000445,5,0,5,1,1,1,0,0,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Incomplete collagen-repeat protein,Incomplete collagen-repeat protein,OG0009242,7,0,7,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Incomplete hemicentin-family extracellular-matrix protein,Incomplete hemicentin-family extracellular-matrix protein,OG0000445,3,0,3,0,1,0,1,1,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Incomplete hemicentin-like Ig–TSP1–EGF extracellular protein,Incomplete hemicentin-like Ig–TSP1–EGF extracellular protein,OG0000445,1,0,1,0,1,0,0,0,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Incomplete/shortened hemicentin-family extracellular-matrix protein,Incomplete/shortened hemicentin-family extracellular-matrix protein,OG0000445,1,0,1,0,0,0,1,0,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Laminin-G-containing collagen-like extracellular-matrix protein,Laminin-G-containing collagen-like extracellular-matrix protein,OG0000080,5,0,5,1,1,1,1,1,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Laminin-G-containing collagen-like extracellular-matrix protein,Laminin-G-containing collagen-like extracellular-matrix protein,OG0013536,4,0,4,1,1,1,1,0,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Multi-LamG extracellular matrix protein,Multi-LamG extracellular matrix protein,OG0000212,31,0,31,4,4,4,5,5,4,5
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Noncatalytic ADAM-family disintegrin/cysteine-rich protein,Noncatalytic ADAM-family disintegrin/cysteine-rich protein,OG0013065,1,0,1,0,0,0,0,1,0,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:Peroxidasin-like extracellular matrix peroxidase,Peroxidasin-like extracellular matrix peroxidase,OG0000790,5,0,5,1,1,1,1,0,1,0
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,CURATED_FAMILY:VWC-domain-containing collagen-like extracellular-matrix protein,VWC-domain-containing collagen-like extracellular-matrix protein,OG0000080,5,0,5,1,1,0,1,0,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,LAMININ_ALPHA,Laminin α chain,OG0001967,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,LAMININ_BETA,Laminin β chain,OG0000800,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,LAMININ_CHAIN,Laminin-chain protein,OG0002613,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,MMP,Matrix metalloproteinase family,OG0008593,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,PERLECAN,Perlecan-like ECM protein,OG0003633,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,SPONDIN,Spondin-like extracellular matrix protein,OG0002969,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,ECM / extracellular remodeling interface,TOLLOID,Tolloid-like astacin metalloprotease,OG0001075,7,7,0,1,1,1,1,1,1,1
+Adhesome-associated extracellular remodelers,Not assigned,CURATED_FAMILY:LRR–Ig–peroxidase extracellular protein,LRR–Ig–peroxidase extracellular protein,OG0000790,1,0,1,0,0,0,0,0,0,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ABI,ABI/Abl-interactor family,OG0001574,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ACTIN,Actin (conventional),OG0003406,10,10,0,1,1,2,0,2,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,ACTIN,Actin (conventional),OG0003882,12,12,0,2,2,2,1,1,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,ACTIN,Actin (conventional),OG0004862,8,8,0,1,1,1,1,1,2,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ACTIN,Actin (conventional),OG0005518,6,6,0,1,1,1,0,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ARP2,ARP2,OG0003535,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ARP3,ARP3,OG0002111,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,ARPC2,ARPC2,OG0002184,14,14,0,2,2,2,2,2,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,COFILIN,ADF/cofilin-family actin-depolymerizing factor,OG0000578,11,11,0,1,2,0,1,2,2,3
+Core-supporting actin module,Actin cytoskeleton organization branch,COFILIN,ADF/cofilin-family actin-remodelling protein,OG0012338,5,5,0,0,1,1,1,0,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CORTACTIN,Cortactin/HS1-like actin regulatory protein,OG0003713,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CORTACTIN,HS1/cortactin-repeat actin regulatory protein,OG0002310,8,8,0,1,1,1,1,2,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:CapG-like three-domain gelsolin-family actin regulator,CapG-like three-domain gelsolin-family actin regulator,OG0000245,3,0,3,0,0,0,0,0,0,3
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:CapG-like three-repeat gelsolin-family actin regulator,CapG-like three-repeat gelsolin-family actin regulator,OG0000245,16,0,16,3,3,2,3,2,3,0
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Composite Sec14–DH/PH RhoGEF–Flightless/gelsolin actin-regulatory protein,Composite Sec14–DH/PH RhoGEF–Flightless/gelsolin actin-regulatory protein,OG0005079,2,0,2,0,0,0,0,1,0,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Coronin-like,Coronin-like,OG0000333,7,0,7,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:EPS8-family actin-regulatory adaptor,EPS8-family actin-regulatory adaptor,OG0000366,10,0,10,1,1,1,2,2,1,2
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Flightless-I-like LRR–gelsolin actin-regulatory family,Flightless-I-like LRR–gelsolin actin-regulatory family,OG0005079,5,0,5,1,1,1,1,0,1,0
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:GMF-family ADF-H actin regulator,GMF-family ADF-H actin regulator,OG0001483,6,0,6,1,1,1,1,0,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Gelsolin-repeat actin-regulatory protein candidate,Gelsolin-repeat actin-regulatory protein candidate,OG0002623,7,0,7,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Twinfilin-family,Twinfilin-family,OG0002011,6,0,6,1,0,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:Twinfilin-family protein fragment,Twinfilin-family protein fragment,OG0002011,2,0,2,0,2,0,0,0,0,0
+Core-supporting actin module,Actin cytoskeleton organization branch,CURATED_FAMILY:abLIM-family actin-binding LIM–VHP protein,abLIM-family actin-binding LIM–VHP protein,OG0000651,11,0,11,2,2,1,2,0,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,MYOII,Class-II myosin heavy chain,OG0000785,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,MYOII,Class-II myosin heavy chain,OG0006868,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,MYOII_ROD,Class-II myosin tail/rod protein,OG0004277,14,0,14,2,2,2,2,2,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,PLASTIN,Plastin/fimbrin family,OG0000776,14,14,0,2,2,2,2,2,2,2
+Core-supporting actin module,Actin cytoskeleton organization branch,PROFILIN,Profilin,OG0006858,4,4,0,1,1,0,0,0,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,VASP,Ena/VASP family,OG0000727,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Actin cytoskeleton organization branch,WASP,WASP-family actin-regulatory protein,OG0001675,7,7,0,1,1,1,1,1,1,1
+Core-supporting actin module,Mechanosensing and mechanotransduction branch,MYO_UNCONV,Unconventional myosin motor protein,OG0002199,6,0,6,1,1,1,1,1,0,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:C2-RhoGAP protein,C2-RhoGAP protein,OG0002618,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Chimerin-family RhoGAP,Chimerin-family RhoGAP,OG0001688,8,0,8,1,1,1,1,2,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:DOCK-like,DOCK-like,OG0000436,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Dbl-family RhoGEF with conserved C-terminal regulatory domain,Dbl-family RhoGEF with conserved C-terminal regulatory domain,OG0004477,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, PH domain unresolved","Dbl-family RhoGEF, PH domain unresolved",OG0004699,1,0,1,0,0,1,0,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0000299,13,0,13,1,2,2,2,2,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0001284,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0002250,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0002585,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0004699,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0005435,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:Dbl-family RhoGEF, subtype unresolved","Dbl-family RhoGEF, subtype unresolved",OG0015362,2,0,2,0,0,0,0,1,0,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:ELMO/CED-12-family protein fragment,ELMO/CED-12-family protein fragment,OG0002312,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Ephexin-like DH–PH RhoGEF family,Ephexin-like DH–PH RhoGEF family,OG0000299,1,0,1,1,0,0,0,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Exo/Endo-phosphatase-associated RhoGAP protein,Exo/Endo-phosphatase-associated RhoGAP protein,OG0001602,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:GRAF-family BAR–PH RhoGAP,GRAF-family BAR–PH RhoGAP,OG0000604,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Incomplete Trio/Kalirin-like RhoGEF candidate,Incomplete Trio/Kalirin-like RhoGEF candidate,OG0001026,5,0,5,1,1,1,1,0,1,0
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Intersectin-like EH–SH3–DH RhoGEF,Intersectin-like EH–SH3–DH RhoGEF,OG0001996,6,0,6,1,1,0,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:MgcRacGAP-like RhoGAP,MgcRacGAP-like RhoGAP,OG0003005,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:MyTH4-containing RhoGAP,MyTH4-containing RhoGAP,OG0003693,6,0,6,1,1,0,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:PF03114-associated RhoGAP,PF03114-associated RhoGAP,OG0001063,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:PH-RhoGAP protein,PH-RhoGAP protein,OG0004403,3,0,3,1,1,0,1,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:PH-RhoGAP protein,PH-RhoGAP protein,OG0007034,4,0,4,0,0,1,0,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:PLEKHG1/2/3-like DH–PH RhoGEF,PLEKHG1/2/3-like DH–PH RhoGEF,OG0001742,5,0,5,0,0,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:PLEKHG7-like DH–PH RhoGEF,PLEKHG7-like DH–PH RhoGEF,OG0006647,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:RhoGAP,RhoGAP,OG0001025,8,0,8,2,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, family unresolved","RhoGAP-domain protein, family unresolved",OG0000604,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0000000,1,0,1,0,0,0,1,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0000617,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0000642,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0000812,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0001737,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0001769,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0001964,6,0,6,1,0,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0002089,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0003692,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0004243,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,"CURATED_FAMILY:RhoGAP-domain protein, subtype unresolved","RhoGAP-domain protein, subtype unresolved",OG0005981,13,0,13,2,1,2,2,2,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:RhoGEF,RhoGEF,OG0000490,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:RhoGEF,RhoGEF,OG0001228,6,0,6,0,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:SEC14-RhoGAP protein,SEC14-RhoGAP protein,OG0002321,7,0,7,1,1,1,0,1,2,1
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:SynGAP-like C2–RasGAP protein,SynGAP-like C2–RasGAP protein,OG0000380,8,0,8,1,0,1,1,1,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Trio/Kalirin-family RhoGEF,Trio/Kalirin-family RhoGEF,OG0000872,15,0,15,2,2,3,2,2,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Trio/Kalirin-like SEC14–DH–PH RhoGEF,Trio/Kalirin-like SEC14–DH–PH RhoGEF,OG0001026,5,0,5,1,1,1,1,0,1,0
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:Vav-family Rho RhoGEF,Vav-family Rho RhoGEF,OG0001228,1,0,1,1,0,0,0,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,CURATED_FAMILY:srGAP family RhoGAP,srGAP family RhoGAP,OG0000680,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,DOCK,DOCK-C subfamily RhoGEF,OG0001186,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,DOCK,DOCK-family atypical RhoGEF,OG0001241,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,PAK,PAK-like,OG0000309,28,0,28,4,4,4,4,4,4,4
+Expanded regulatory module,Actin cytoskeleton organization branch,PIX_PARTIAL,"PIX-family RhoGEF, incomplete/short form",OG0002105,8,8,0,1,1,1,1,1,1,2
+Expanded regulatory module,Actin cytoskeleton organization branch,RHO_FAMILY,Rho-family small GTPase,OG0000157,40,40,0,6,5,6,6,5,6,6
+Expanded regulatory module,Actin cytoskeleton organization branch,RHO_FAMILY,Rho-family small GTPase,OG0000915,12,12,0,2,2,2,2,0,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,RHO_FAMILY,Rho-family small GTPase,OG0001002,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Actin cytoskeleton organization branch,ROCK,ROCK-family Rho-associated protein kinase,OG0001041,12,12,0,1,2,2,2,1,2,2
+Expanded regulatory module,Actin cytoskeleton organization branch,ROCK_PARTIAL,Truncated ROCK-family Rho-associated protein kinase,OG0001041,4,0,4,2,1,0,1,0,0,0
+Expanded regulatory module,Actin cytoskeleton organization branch,SRCIN1,SRCIN1-family Src-inhibitory adaptor,OG0001674,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Endocytic and recycling trafficking branch,CURATED_FAMILY:HD-PTP/PTPN23-like ESCRT regulator,HD-PTP/PTPN23-like ESCRT regulator,OG0004197,8,0,8,1,1,1,1,2,1,1
+Expanded regulatory module,Endocytic and recycling trafficking branch,GIT,GIT-family Arf GTPase-activating protein,OG0002441,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Endocytic and recycling trafficking branch,RIAM,APBB1IP/RIAM-like PH-domain signalling protein,OG0001190,6,6,0,1,2,1,0,0,1,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:FN3-containing receptor-type protein tyrosine phosphatase candidate,FN3-containing receptor-type protein tyrosine phosphatase candidate,OG0001250,8,0,8,1,1,1,1,1,2,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Large C-terminal protein tyrosine phosphatase,Large C-terminal protein tyrosine phosphatase,OG0002047,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Metallophosphoesterase with IQ/EF-hand modules,Metallophosphoesterase with IQ/EF-hand modules,OG0001529,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Multi-PTP-domain receptor-like phosphatase candidate,Multi-PTP-domain receptor-like phosphatase candidate,OG0000753,2,0,2,0,0,1,0,0,1,0
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:PKA catalytic-subunit-like kinase,PKA catalytic-subunit-like kinase,OG0001922,4,0,4,1,0,0,1,0,1,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,"CURATED_FAMILY:SH2-containing non-receptor tyrosine kinase, subtype unresolved","SH2-containing non-receptor tyrosine kinase, subtype unresolved",OG0001151,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,SRC,Src-family non-receptor tyrosine kinase,OG0001151,23,23,0,3,4,3,2,3,4,4
+Expanded regulatory module,Mechanosensing and mechanotransduction branch,SRC,Src-family non-receptor tyrosine kinase,OG0001412,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CALPAIN,Calpain-family cysteine protease,OG0002529,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CALPAIN,Classical PEF-containing calpain family,OG0000208,14,14,0,2,2,1,2,3,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Abl-family non-receptor tyrosine kinase,Abl-family non-receptor tyrosine kinase,OG0001462,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CBL,CBL,OG0001447,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000402,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000558,1,0,1,1,0,0,0,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000562,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000628,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000702,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0000742,1,0,1,0,1,0,0,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0001700,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0005420,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0008039,5,0,5,1,1,1,1,0,1,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0009133,6,0,6,1,1,0,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB-like calcium-binding protein,CIB-like calcium-binding protein,OG0013545,3,0,3,1,1,0,1,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:CIB/Frq1-like EF-hand calcium-sensor family,CIB/Frq1-like EF-hand calcium-sensor family,OG0010866,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Calpain family (Peptidase C2),Calpain family (Peptidase C2),OG0005430,1,0,1,0,0,0,0,0,0,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Calpain-A/B-like PEF-containing calpain family,Calpain-A/B-like PEF-containing calpain family,OG0000191,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Calpain-A/B-like PEF-containing calpain family,Calpain-A/B-like PEF-containing calpain family,OG0000208,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Fes/Fps-family non-receptor tyrosine kinase,Fes/Fps-family non-receptor tyrosine kinase,OG0001310,14,0,14,1,1,1,1,1,3,6
+Expanded regulatory module,Not assigned,"CURATED_FAMILY:GRB2-family SH2–SH3 adaptor candidate, incomplete","GRB2-family SH2–SH3 adaptor candidate, incomplete",OG0002934,3,0,3,0,0,1,0,0,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:LAR/PTPRF,LAR/PTPRF,OG0000189,37,0,37,5,5,4,5,7,4,7
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Large REM-RasGEF family,Large REM-RasGEF family,OG0001528,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:PKN-family HR1-containing kinase,PKN-family HR1-containing kinase,OG0001296,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:PTC1-like PP2C/PPM phosphatase,PTC1-like PP2C/PPM phosphatase,OG0000906,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:PTPN2-like,PTPN2-like,OG0001411,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:PTPN2-like,PTPN2-like,OG0012918,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:PTPN3/PTPN4-family FERM–PDZ protein tyrosine phosphatase,PTPN3/PTPN4-family FERM–PDZ protein tyrosine phosphatase,OG0001898,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:REM-RasGEF family,REM-RasGEF family,OG0002521,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:RasGEF-domain signalling protein,RasGEF-domain signalling protein,OG0000930,6,0,6,1,1,0,1,1,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:RasGEF-domain signalling protein,RasGEF-domain signalling protein,OG0001466,13,0,13,2,2,2,2,1,2,2
+Expanded regulatory module,Not assigned,CURATED_FAMILY:RasGEF-domain signalling protein,RasGEF-domain signalling protein,OG0008435,1,0,1,0,0,0,1,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Receptor protein tyrosine phosphatase,Receptor protein tyrosine phosphatase,OG0002360,2,0,2,0,1,0,1,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Receptor protein tyrosine phosphatase fragment,Receptor protein tyrosine phosphatase fragment,OG0002360,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Not assigned,"CURATED_FAMILY:SH2-containing non-receptor tyrosine kinase, subtype unresolved","SH2-containing non-receptor tyrosine kinase, subtype unresolved",OG0001412,1,0,1,0,0,1,0,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:SHP/PTPN6/11-like,SHP/PTPN6/11-like,OG0001377,7,0,7,0,1,1,1,2,1,1
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Src-family kinase regulatory-region fragment,Src-family kinase regulatory-region fragment,OG0001412,1,0,1,1,0,0,0,0,0,0
+Expanded regulatory module,Not assigned,CURATED_FAMILY:Tec family,Tec family,OG0001021,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,NCK,NCK,OG0001895,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,PKC,PKC-like,OG0000691,13,0,13,2,2,2,2,1,2,2
+Expanded regulatory module,Not assigned,PKC_ATYPICAL,Atypical protein kinase C family,OG0002164,8,0,8,1,1,1,1,2,1,1
+Expanded regulatory module,Not assigned,PKC_NOVEL,"Novel protein kinase C family, PKCε-like",OG0002554,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,PPP1R12,PPP1R12-associated ankyrin protein,OG0000941,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Not assigned,RAP1,Rap1-like small GTPase,OG0001270,14,10,4,2,2,2,2,2,2,2
+Expanded regulatory module,Not assigned,SYK,Syk/ZAP70-family tyrosine kinase,OG0001461,7,7,0,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:C-terminal protein tyrosine phosphatase,C-terminal protein tyrosine phosphatase,OG0001875,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:DAB2IP-like C2–RasGAP protein,DAB2IP-like C2–RasGAP protein,OG0000380,6,0,6,1,1,1,1,0,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:EPAC-like cyclic-nucleotide-responsive RapGEF,EPAC-like cyclic-nucleotide-responsive RapGEF,OG0002126,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,"CURATED_FAMILY:Large RasGAP protein, subtype unresolved","Large RasGAP protein, subtype unresolved",OG0000380,4,0,4,1,1,1,1,0,0,0
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:Non-receptor protein tyrosine phosphatase,Non-receptor protein tyrosine phosphatase,OG0001250,2,0,2,1,0,1,0,0,0,0
+Expanded regulatory module,Survival and proliferation branch,"CURATED_FAMILY:PKA/PRKX-like catalytic kinase, subtype unresolved","PKA/PRKX-like catalytic kinase, subtype unresolved",OG0001922,10,0,10,1,2,2,1,2,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2A-like catalytic phosphatase,PP2A-like catalytic phosphatase,OG0007797,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2A/PP4/PP6-family catalytic phosphatase,PP2A/PP4/PP6-family catalytic phosphatase,OG0002053,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2A/PP4/PP6-family catalytic phosphatase,PP2A/PP4/PP6-family catalytic phosphatase,OG0004295,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2A/PP4/PP6-family catalytic phosphatase,PP2A/PP4/PP6-family catalytic phosphatase,OG0004296,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2B/calcineurin-like phosphatase,PP2B/calcineurin-like phosphatase,OG0000609,15,0,15,2,2,2,2,3,2,2
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2C/PPM-type phosphatase,PP2C/PPM-type phosphatase,OG0003207,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP2C/PPM-type phosphatase,PP2C/PPM-type phosphatase,OG0004779,8,0,8,2,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PP5-family TPR serine/threonine phosphatase,PP5-family TPR serine/threonine phosphatase,OG0002049,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PPKL/PP1-like phosphatase,PPKL/PP1-like phosphatase,OG0000544,14,0,14,2,2,2,2,2,2,2
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:PPKL/PP1-like phosphatase,PPKL/PP1-like phosphatase,OG0007305,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,"CURATED_FAMILY:Protein tyrosine phosphatase, receptor class unresolved","Protein tyrosine phosphatase, receptor class unresolved",OG0001250,1,0,1,0,0,0,0,1,0,0
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:Rap2-like small GTPase,Rap2-like small GTPase,OG0001214,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,CURATED_FAMILY:Tandem protein tyrosine phosphatase-domain protein,Tandem protein tyrosine phosphatase-domain protein,OG0001682,7,0,7,1,1,1,1,1,1,1
+Expanded regulatory module,Survival and proliferation branch,GRB2,Grb2-family SH2/SH3 adaptor,OG0001169,12,12,0,1,2,2,2,1,2,2
+Expanded regulatory module,Survival and proliferation branch,SHC,Shc-family adaptor protein,OG0000981,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:AGAP-family GTPase-like–PH–ArfGAP–ankyrin protein,AGAP-family GTPase-like–PH–ArfGAP–ankyrin protein,OG0000937,4,0,4,1,1,1,1,0,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:AGAP-family GTPase-like–PH–ArfGAP–ankyrin protein,AGAP-family GTPase-like–PH–ArfGAP–ankyrin protein,OG0001175,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:AGAP-like ArfGAP protein,AGAP-like ArfGAP protein,OG0000937,3,0,3,0,0,0,0,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ARF-family small GTPase,ARF-family small GTPase,OG0001626,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ARF-family small GTPase,ARF-family small GTPase,OG0002351,6,0,6,1,1,1,1,1,1,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ARFGAP1-like ARF GTPase-activating protein family,ARFGAP1-like ARF GTPase-activating protein family,OG0002632,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ARFGAP1-like ARF GTPase-activating protein family,ARFGAP1-like ARF GTPase-activating protein family,OG0002788,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ARFGAP1-like ARF GTPase-activating protein family,ARFGAP1-like ARF GTPase-activating protein family,OG0005248,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ASAP-family BAR–PH–ArfGAP–ankyrin–SH3 protein,ASAP-family BAR–PH–ArfGAP–ankyrin–SH3 protein,OG0001237,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Ankyrin-FYVE endosomal trafficking protein,Ankyrin-FYVE endosomal trafficking protein,OG0003842,8,0,8,1,2,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Arf6-like small GTPase,Arf6-like small GTPase,OG0004859,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Arl1-like small GTPase,Arl1-like small GTPase,OG0004239,6,0,6,1,0,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Arl1-like small GTPase,Arl1-like small GTPase,OG0010860,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Arl5/Arl8-like ARF-family small GTPase,Arl5/Arl8-like ARF-family small GTPase,OG0001580,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:BIG-family large Sec7 ARF-GEF,BIG-family large Sec7 ARF-GEF,OG0002021,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:CIP4-family F-BAR–SH3 membrane-remodelling protein,CIP4-family F-BAR–SH3 membrane-remodelling protein,OG0000684,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:COPA/coatomer alpha subunit,COPA/coatomer alpha subunit,OG0005080,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:COPB/coatomer beta-prime subunit,COPB/coatomer beta-prime subunit,OG0004488,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Classical dynamin-family membrane-fission GTPase,Classical dynamin-family membrane-fission GTPase,OG0000688,12,0,12,2,2,2,2,0,2,2
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Classical dynamin-family membrane-remodelling GTPase,Classical dynamin-family membrane-remodelling GTPase,OG0000688,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Compact F-box-like–Sec7 ARF-GEF,Compact F-box-like–Sec7 ARF-GEF,OG0006604,6,0,6,1,0,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Cytohesin-like ARF-GEF with an unusual C-terminal LYRM-like extension,Cytohesin-like ARF-GEF with an unusual C-terminal LYRM-like extension,OG0000761,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Cytohesin/GRP1-like Sec7–PH ARF-GEF,Cytohesin/GRP1-like Sec7–PH ARF-GEF,OG0000761,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:DENN-domain Rab guanine nucleotide exchange factor,DENN-domain Rab guanine nucleotide exchange factor,OG0001672,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Dynamin-family large GTPase,Dynamin-family large GTPase,OG0002487,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:EEA1-like FYVE-domain tether candidate,EEA1-like FYVE-domain tether candidate,OG0003840,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Extended Rab-like small GTPase,Extended Rab-like small GTPase,OG0000742,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:FYVE-domain endosomal protein,FYVE-domain endosomal protein,OG0002419,6,0,6,1,1,1,0,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:FYVE-domain protein, subtype unresolved","FYVE-domain protein, subtype unresolved",OG0005178,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:GIPC-family PDZ trafficking adaptor,GIPC-family PDZ trafficking adaptor,OG0001666,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:HRS-family endosomal sorting protein,HRS-family endosomal sorting protein,OG0005689,5,0,5,1,1,1,1,0,1,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:HUS/Sec7-containing large ARF-GEF family,HUS/Sec7-containing large ARF-GEF family,OG0004676,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:IQSEC/BRAG-like ARF guanine nucleotide exchange factor,IQSEC/BRAG-like ARF guanine nucleotide exchange factor,OG0000737,3,0,3,1,1,1,0,0,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:IQSEC/BRAG-like Sec7–PH ARF-GEF,IQSEC/BRAG-like Sec7–PH ARF-GEF,OG0000737,4,0,4,0,0,0,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:IQSEC/BRAG-related ARF-GEF, PH domain unresolved","IQSEC/BRAG-related ARF-GEF, PH domain unresolved",OG0000737,14,0,14,2,2,2,2,2,2,2
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Large C-terminal FYVE-domain protein,Large C-terminal FYVE-domain protein,OG0003525,6,0,6,1,1,1,1,1,0,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Large FYVE-domain protein,Large FYVE-domain protein,OG0002848,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Large Sec7-domain ARF-GEF, subtype unresolved","Large Sec7-domain ARF-GEF, subtype unresolved",OG0000975,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:PACSIN/Syndapin family F-BAR adaptor,PACSIN/Syndapin family F-BAR adaptor,OG0001121,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:PH–FYVE endosomal membrane protein,PH–FYVE endosomal membrane protein,OG0000645,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:PICK1-family PDZ–BAR scaffold,PICK1-family PDZ–BAR scaffold,OG0004763,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Phafin2-like PH-FYVE protein,Phafin2-like PH-FYVE protein,OG0003073,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:RIM/Rab3-interacting molecule family,RIM/Rab3-interacting molecule family,OG0000601,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:RUFY1-like FYVE-domain protein,RUFY1-like FYVE-domain protein,OG0001081,7,0,7,1,1,1,1,2,1,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab-family small GTPase,Rab-family small GTPase,OG0017339,1,0,1,0,1,0,0,0,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab-family small GTPase,Rab-family small GTPase,OG0017439,1,0,1,0,0,0,0,0,0,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Rab-family small GTPase, subtype unresolved","Rab-family small GTPase, subtype unresolved",OG0002349,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Rab-family small GTPase, subtype unresolved","Rab-family small GTPase, subtype unresolved",OG0003615,6,0,6,1,1,1,1,1,1,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Rab-family small GTPase, subtype unresolved","Rab-family small GTPase, subtype unresolved",OG0007016,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Rab-family small GTPase, subtype unresolved","Rab-family small GTPase, subtype unresolved",OG0007313,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab1/Ypt1-like small GTPase,Rab1/Ypt1-like small GTPase,OG0002539,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab18-like small GTPase,Rab18-like small GTPase,OG0003420,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab2-like small GTPase,Rab2-like small GTPase,OG0004310,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab2-like small GTPase,Rab2-like small GTPase,OG0007314,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab27-like small GTPase,Rab27-like small GTPase,OG0002020,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab3-like small GTPase,Rab3-like small GTPase,OG0000587,5,0,5,0,0,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab3-like small GTPase,Rab3-like small GTPase,OG0007440,1,0,1,1,0,0,0,0,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,"CURATED_FAMILY:Rab3-like small GTPase candidate, divergent","Rab3-like small GTPase candidate, divergent",OG0007440,1,0,1,0,1,0,0,0,0,0
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab39-like small GTPase,Rab39-like small GTPase,OG0001179,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab6-like small GTPase,Rab6-like small GTPase,OG0001082,14,0,14,2,2,2,2,2,2,2
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab7-like small GTPase,Rab7-like small GTPase,OG0001114,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab8/Rab10/Rab13-like small GTPase,Rab8/Rab10/Rab13-like small GTPase,OG0002041,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Rab8/Rab10/Rab13-like small GTPase,Rab8/Rab10/Rab13-like small GTPase,OG0004858,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:SMAP-family ARF GTPase-activating protein,SMAP-family ARF GTPase-activating protein,OG0002154,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:SNX1/2-family PX–BAR sorting nexin,SNX1/2-family PX–BAR sorting nexin,OG0002009,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:SNX3-family sorting nexin,SNX3-family sorting nexin,OG0002987,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:SNX5/6-family PX–BAR sorting nexin,SNX5/6-family PX–BAR sorting nexin,OG0001454,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:SNX9/18-family SH3-PX protein,SNX9/18-family SH3-PX protein,OG0001232,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:STAM-family endosomal adaptor protein,STAM-family endosomal adaptor protein,OG0002320,9,0,9,1,2,1,2,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:STAM-like SH3-GAT endosomal adaptor,STAM-like SH3-GAT endosomal adaptor,OG0003356,1,0,1,0,0,0,0,0,0,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:Sec23/Sec24-family COPII coat protein,Sec23/Sec24-family COPII coat protein,OG0002253,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:TBC-domain Rab GTPase-activating protein,TBC-domain Rab GTPase-activating protein,OG0008498,6,0,6,1,0,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:VPS29-family metallophosphoesterase,VPS29-family metallophosphoesterase,OG0004632,2,0,2,0,0,0,0,1,0,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:WDFY1-like WD40-FYVE protein,WDFY1-like WD40-FYVE protein,OG0001692,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,CURATED_FAMILY:ZFYVE1/DFCP1-like double-FYVE protein,ZFYVE1/DFCP1-like double-FYVE protein,OG0009121,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Endocytic and recycling trafficking branch,EHD,EHD-family dynamin-related membrane-trafficking ATPase,OG0000625,14,14,0,2,2,2,2,2,2,2
+Specialized downstream branch,Endocytic and recycling trafficking branch,ENDOPHILIN,Endophilin A-like BAR–SH3 protein,OG0000458,14,14,0,2,2,2,2,2,2,2
+Specialized downstream branch,Endocytic and recycling trafficking branch,RAB11,Rab11-like small GTPase,OG0000424,23,23,0,4,3,3,2,3,4,4
+Specialized downstream branch,Endocytic and recycling trafficking branch,RAB4_14,Rab4/Rab14-like small GTPase,OG0000513,21,21,0,3,3,3,3,3,3,3
+Specialized downstream branch,Endocytic and recycling trafficking branch,RAB5,Rab5-like small GTPase,OG0001416,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Intermediate filament anchorage branch,"CURATED_FAMILY:Cytoplasmic intermediate-filament protein, subtype unresolved","Cytoplasmic intermediate-filament protein, subtype unresolved",OG0007807,2,0,2,1,0,0,1,0,0,0
+Specialized downstream branch,Intermediate filament anchorage branch,CURATED_FAMILY:Lamin-tail-domain-containing intermediate-filament protein,Lamin-tail-domain-containing intermediate-filament protein,OG0006002,3,0,3,1,1,1,0,0,0,0
+Specialized downstream branch,Intermediate filament anchorage branch,CURATED_FAMILY:Long-tail cytoplasmic intermediate-filament protein,Long-tail cytoplasmic intermediate-filament protein,OG0006002,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Intermediate filament anchorage branch,CURATED_FAMILY:MACF1/dystonin-like spectraplakin,MACF1/dystonin-like spectraplakin,OG0000744,10,0,10,2,1,1,2,2,1,1
+Specialized downstream branch,Intermediate filament anchorage branch,CURATED_FAMILY:Plectin S10-domain protein fragment,Plectin S10-domain protein fragment,OG0001096,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Diacylglycerol kinase-like protein,Diacylglycerol kinase-like protein,OG0001597,9,0,9,1,2,1,2,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:FABP,FABP,OG0000225,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:FABP,FABP,OG0008115,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:HYOU1/ORP150-like HSP70,HYOU1/ORP150-like HSP70,OG0004701,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Myotubularin-family FYVE phosphatase,Myotubularin-family FYVE phosphatase,OG0001684,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:ORP10/11-like oxysterol-binding protein,ORP10/11-like oxysterol-binding protein,OG0002959,6,0,6,1,1,1,1,1,1,0
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:ORP4-like oxysterol-binding protein,ORP4-like oxysterol-binding protein,OG0000994,14,0,14,2,2,2,2,2,2,2
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:OSBP/ORP-family oxysterol-binding protein,OSBP/ORP-family oxysterol-binding protein,OG0004214,5,0,5,1,1,0,1,0,1,1
+Specialized downstream branch,Lipid-signaling branch,"CURATED_FAMILY:PI3/PI4-kinase-like catalytic protein, unresolved","PI3/PI4-kinase-like catalytic protein, unresolved",OG0002262,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:PI4KA-family phosphatidylinositol 4-kinase,PI4KA-family phosphatidylinositol 4-kinase,OG0003549,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:PI4KB-family phosphatidylinositol 4-kinase,PI4KB-family phosphatidylinositol 4-kinase,OG0004124,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:PIKfyve-family phosphoinositide kinase,PIKfyve-family phosphoinositide kinase,OG0003838,9,0,9,2,2,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Patatin-domain phospholipase,Patatin-domain phospholipase,OG0003024,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Phosphoinositide-specific PLC family,Phosphoinositide-specific PLC family,OG0002147,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Phospholipase D-family phosphodiesterase,Phospholipase D-family phosphodiesterase,OG0002127,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,CURATED_FAMILY:Synaptojanin-family inositol-polyphosphate 5-phosphatase,Synaptojanin-family inositol-polyphosphate 5-phosphatase,OG0002502,4,0,4,1,1,1,1,0,0,0
+Specialized downstream branch,Lipid-signaling branch,DGK,Diacylglycerol kinase theta-like protein,OG0002528,14,14,0,2,2,2,2,2,2,2
+Specialized downstream branch,Lipid-signaling branch,PI3K,Class I PI3K,OG0000616,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,PI3K_II,Class II PI3K,OG0001428,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,PIK3R,C1-containing PIK3R/p85-like class IA PI3K regulatory subunit,OG0001019,6,6,0,1,1,1,1,0,1,1
+Specialized downstream branch,Lipid-signaling branch,PIK3R,PIK3R/p85-like class IA PI3K regulatory subunit,OG0001019,1,1,0,0,0,0,0,1,0,0
+Specialized downstream branch,Lipid-signaling branch,PIP5K,Type-I phosphatidylinositol-4-phosphate 5-kinase,OG0001017,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Lipid-signaling branch,PIPK,Type-I/II phosphatidylinositol-phosphate kinase family,OG0000769,12,12,0,2,2,2,2,1,1,2
+Specialized downstream branch,Lipid-signaling branch,PLC_BETA,Phosphoinositide-specific phospholipase C-beta family,OG0000647,6,6,0,1,1,1,0,1,1,1
+Specialized downstream branch,Lipid-signaling branch,PTEN,PTEN-family phosphoinositide phosphatase,OG0001658,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Mechanosensing and mechanotransduction branch,"CURATED_FAMILY:Ig-domain-containing serine/threonine kinase, subtype unresolved","Ig-domain-containing serine/threonine kinase, subtype unresolved",OG0000461,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Myosin-III-like kinase/CNH-domain protein,Myosin-III-like kinase/CNH-domain protein,OG0001173,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Na⁺/H⁺ exchanger family,Na⁺/H⁺ exchanger family,OG0001419,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Mechanosensing and mechanotransduction branch,MLCK,MLCK-family serine/threonine kinase,OG0000461,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Arl2-like small GTPase,Arl2-like small GTPase,OG0005517,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Arl3-like small GTPase,Arl3-like small GTPase,OG0003051,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:CAP-Gly ankyrin-repeat protein,CAP-Gly ankyrin-repeat protein,OG0000355,6,0,6,0,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:CAP-Gly ankyrin-repeat protein,CAP-Gly ankyrin-repeat protein,OG0006998,1,0,1,1,0,0,0,0,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:EB1-associated CH-domain microtubule protein,EB1-associated CH-domain microtubule protein,OG0000682,8,0,8,1,1,1,1,1,1,2
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:EML family microtubule-associated protein,EML family microtubule-associated protein,OG0000897,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:IFT80 family protein,IFT80 family protein,OG0000768,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Incomplete β-tubulin,Incomplete β-tubulin,OG0000202,5,0,5,0,1,2,1,1,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Incomplete ε-tubulin candidate,Incomplete ε-tubulin candidate,OG0004242,2,0,2,0,0,1,0,1,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:KIF1-family kinesin motor protein,KIF1-family kinesin motor protein,OG0001156,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:KIF21-like kinesin-WD40 motor,KIF21-like kinesin-WD40 motor,OG0002427,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Katanin p80 regulatory subunit,Katanin p80 regulatory subunit,OG0004815,6,0,6,1,1,1,0,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:NEK6/7-like NIMA-related kinase family,NEK6/7-like NIMA-related kinase family,OG0000484,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Neuron-navigator-like cytoskeletal protein,Neuron-navigator-like cytoskeletal protein,OG0000405,4,0,4,0,1,0,1,0,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Tau-tubulin kinase family,Tau-tubulin kinase family,OG0000064,21,0,21,3,3,3,3,3,3,3
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:Twitchin/projectin-like giant muscle kinase family,Twitchin/projectin-like giant muscle kinase family,OG0000483,2,0,2,1,0,1,0,0,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:α-tubulin fusion candidate,α-tubulin fusion candidate,OG0000183,1,0,1,0,0,0,0,1,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:α-tubulin paralogue/isotype 2,α-tubulin paralogue/isotype 2,OG0000879,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:α-tubulin paralogue/isotype 3,α-tubulin paralogue/isotype 3,OG0000880,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:β-tubulin fragment,β-tubulin fragment,OG0013066,3,0,3,0,0,1,2,0,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:β-tubulin fusion candidate,β-tubulin fusion candidate,OG0006636,1,0,1,0,0,1,0,0,0,0
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:γ-tubulin,γ-tubulin,OG0003307,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:δ/ζ-tubulin-like protein,δ/ζ-tubulin-like protein,OG0005961,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,CURATED_FAMILY:ε-tubulin,ε-tubulin,OG0004242,5,0,5,1,1,0,1,0,1,1
+Specialized downstream branch,Microtubule organization and trafficking branch,DYNEIN,Dynein intermediate chain WD40 protein,OG0001036,14,0,14,2,2,2,2,2,2,2
+Specialized downstream branch,Microtubule organization and trafficking branch,MARK,MARK/PAR-1 kinase family,OG0000108,34,0,34,6,5,4,5,4,5,5
+Specialized downstream branch,Microtubule organization and trafficking branch,TUBULIN,α-tubulin,OG0000183,20,0,20,3,3,2,3,3,3,3
+Specialized downstream branch,Microtubule organization and trafficking branch,TUBULIN,β-tubulin,OG0000202,26,0,26,4,3,3,3,2,5,6
+Specialized downstream branch,Microtubule organization and trafficking branch,TUBULIN,β-tubulin,OG0006636,11,0,11,2,2,0,2,2,2,1
+Specialized downstream branch,Microtubule organization and trafficking branch,TUBULIN,β-tubulin,OG0013066,1,0,1,0,0,0,1,0,0,0
+Specialized downstream branch,Survival and proliferation branch,AKT,AKT/PKB-family serine/threonine kinase,OG0001291,5,5,0,1,0,1,1,0,1,1
+Specialized downstream branch,Survival and proliferation branch,AKT_VARIANT,AKT/PKB-family kinase with C-terminal PICOT-like glutaredoxin domain,OG0001291,2,2,0,0,1,0,0,1,0,0
+Specialized downstream branch,Survival and proliferation branch,CASPASE,Caspase-family cysteine protease,OG0000203,24,0,24,4,4,3,4,3,3,3
+Specialized downstream branch,Survival and proliferation branch,CASPASE,Caspase-family cysteine protease,OG0005407,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:AMP-activated protein kinase alpha family,AMP-activated protein kinase alpha family,OG0002629,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CCRK/CDK20-like kinase family,CCRK/CDK20-like kinase family,OG0003887,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDC2L1-like cyclin-dependent kinase family,CDC2L1-like cyclin-dependent kinase family,OG0004515,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK10-like kinase family,CDK10-like kinase family,OG0006319,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK4/6-like kinase family,CDK4/6-like kinase family,OG0002670,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK5-like kinase family,CDK5-like kinase family,OG0004288,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK7-like kinase family,CDK7-like kinase family,OG0004867,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK8-like kinase family,CDK8-like kinase family,OG0002802,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CDK9-like kinase family,CDK9-like kinase family,OG0001927,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CaMKI-family calcium/calmodulin-dependent serine/threonine kinase,CaMKI-family calcium/calmodulin-dependent serine/threonine kinase,OG0000483,9,0,9,2,1,1,1,1,2,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CaMKI-family kinase with N-terminal extension,CaMKI-family kinase with N-terminal extension,OG0000483,1,0,1,0,0,1,0,0,0,0
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:CaMKII-family calcium/calmodulin-dependent kinase,CaMKII-family calcium/calmodulin-dependent kinase,OG0000529,5,0,5,1,0,1,1,1,1,0
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:FGFR-like receptor tyrosine kinase,FGFR-like receptor tyrosine kinase,OG0000069,6,0,6,1,1,1,1,0,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:INSR-like,INSR-like,OG0000267,22,0,22,3,3,4,3,2,3,4
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:INSR-like,INSR-like,OG0000308,27,0,27,4,3,4,3,4,4,5
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:JNK MAP kinase family,JNK MAP kinase family,OG0001358,6,0,6,1,1,0,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:MAPK-activated protein kinase family,MAPK-activated protein kinase family,OG0002646,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:MAPK15/ERK8-like MAP kinase,MAPK15/ERK8-like MAP kinase,OG0001414,18,0,18,3,3,2,2,2,3,3
+Specialized downstream branch,Survival and proliferation branch,"CURATED_FAMILY:Mixed-lineage kinase family, MLK-like MAP3K","Mixed-lineage kinase family, MLK-like MAP3K",OG0000974,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:Notch-family receptor,Notch-family receptor,OG0000764,8,0,8,1,2,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:Notch-family receptor,Notch-family receptor,OG0000998,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:PKA catalytic-subunit-like kinase,PKA catalytic-subunit-like kinase,OG0000605,12,0,12,1,2,2,2,1,2,2
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:ROR-family receptor tyrosine kinase,ROR-family receptor tyrosine kinase,OG0002103,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:RSK family dual-kinase protein,RSK family dual-kinase protein,OG0000472,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,"CURATED_FAMILY:Ras-family small GTPase, subtype unresolved","Ras-family small GTPase, subtype unresolved",OG0002693,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:SMA-6-like type I TGF-beta-superfamily receptor kinase,SMA-6-like type I TGF-beta-superfamily receptor kinase,OG0000106,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:SNRK-like AMPK-related kinase family,SNRK-like AMPK-related kinase family,OG0000108,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:SNRK/NUAK-like kinase family,SNRK/NUAK-like kinase family,OG0003351,8,0,8,1,2,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:Type I TGF-beta/BMP/activin receptor serine/threonine kinase family,Type I TGF-beta/BMP/activin receptor serine/threonine kinase family,OG0000106,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:Type II activin receptor kinase family,Type II activin receptor kinase family,OG0000515,14,0,14,2,2,2,2,2,2,2
+Specialized downstream branch,Survival and proliferation branch,CURATED_FAMILY:p38 MAP kinase family,p38 MAP kinase family,OG0000662,7,0,7,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,ERK,ERK1/2-like MAP kinase family,OG0001268,10,10,0,1,1,1,1,2,2,2
+Specialized downstream branch,Survival and proliferation branch,GSK3,GSK3-family kinase,OG0000698,20,15,5,3,3,3,3,2,3,3
+Specialized downstream branch,Survival and proliferation branch,MTOR,mTOR-family PIKK kinase,OG0003414,6,6,0,1,1,1,1,0,1,1
+Specialized downstream branch,Survival and proliferation branch,PDPK1,PDPK1-family protein kinase,OG0004014,6,6,0,1,1,0,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,RAF,RAF-family MAP3K,OG0001501,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,RAPTOR,Raptor-family mTORC1 scaffold,OG0004196,5,4,1,0,1,0,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,RAS,H/N/K-Ras-like small GTPase,OG0000571,7,7,0,1,1,1,1,1,1,1
+Specialized downstream branch,Survival and proliferation branch,S6K,p70 S6 kinase family,OG0001316,14,12,2,3,2,1,2,2,2,2
+Strict core adhesome,Mechanosensing and mechanotransduction branch,ACTN,Alpha-actinin family,OG0000533,15,15,0,3,2,2,2,2,2,2
+Strict core adhesome,Mechanosensing and mechanotransduction branch,FAK,FAK/PTK2-family focal-adhesion tyrosine kinase,OG0001773,6,6,0,1,1,1,1,0,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,ILK,"Integrin-linked kinase, ILK, pseudokinase family",OG0004142,8,8,0,2,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,ITGA,Integrin alpha,OG0000422,10,10,0,2,1,2,1,2,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,ITGA,Integrin alpha,OG0001172,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,ITGB,Integrin beta,OG0000266,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,KINDLIN,Kindlin-family integrin-associated adaptor,OG0000774,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,PARVIN,Parvin family,OG0000655,10,10,0,2,1,2,1,1,2,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,PARVIN,Parvin family,OG0006788,1,1,0,0,0,0,0,1,0,0
+Strict core adhesome,Mechanosensing and mechanotransduction branch,PINCH,PINCH,OG0001569,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,PINCH,PINCH-family five-LIM focal-adhesion adaptor,OG0008613,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,TLN,Talin,OG0001393,14,14,0,2,2,2,2,2,2,2
+Strict core adhesome,Mechanosensing and mechanotransduction branch,VCL,Vinculin,OG0001659,7,7,0,1,1,1,1,1,1,1
+Strict core adhesome,Mechanosensing and mechanotransduction branch,VCL,Vinculin,OG0003754,7,7,0,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization,ZASP_LIKE,ZASP52-domain protein (LIM-less; ZASP-family-like),OG0000097,7,7,0,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,CURATED_FAMILY:Ankyrin-SH3 cytoskeletal adaptor,Ankyrin-SH3 cytoskeletal adaptor,OG0001230,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,CURATED_FAMILY:CAS-family SH3 scaffold candidate,CAS-family SH3 scaffold candidate,OG0006292,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,CURATED_FAMILY:ERM/NF2-family cytoskeletal linker,ERM/NF2-family cytoskeletal linker,OG0000335,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,CURATED_FAMILY:Supervillin-like,Supervillin-like,OG0002836,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,LASP,LASP-family LIM–nebulin–SH3 cytoskeletal adaptor,OG0002726,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Actin cytoskeleton organization branch,NEURABIN,Neurabin-like actin-associated scaffold,OG0001685,7,7,0,1,1,1,1,1,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,AJUBA,Ajuba-family three-LIM scaffold,OG0000199,14,0,14,2,2,2,2,2,2,2
+Structural adhesome,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Long-form PTB–SH2 tensin-related signalling adaptor family,Long-form PTB–SH2 tensin-related signalling adaptor family,OG0003811,4,0,4,0,1,1,1,0,1,0
+Structural adhesome,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:PTB–SH2 tensin-related signalling adaptor family,PTB–SH2 tensin-related signalling adaptor family,OG0007042,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Palladin-family-like Ig-domain protein,Palladin-family-like Ig-domain protein,OG0009172,1,0,1,0,0,0,0,0,0,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Palladin/myotilin-family-like multi-Ig cytoskeletal protein candidate,Palladin/myotilin-family-like multi-Ig cytoskeletal protein candidate,OG0001919,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,CURATED_FAMILY:Palladin/myotilin-family-like multi-Ig cytoskeletal protein candidate,Palladin/myotilin-family-like multi-Ig cytoskeletal protein candidate,OG0006639,5,0,5,0,1,1,1,0,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,FILAMIN,Filamin,OG0000775,14,14,0,2,2,2,2,2,2,2
+Structural adhesome,Mechanosensing and mechanotransduction branch,PAXILLIN,Leupaxin/paxillin-like four-LIM focal-adhesion scaffold,OG0000097,7,7,0,1,1,1,1,1,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,TENSIN,Tensin-family focal-adhesion scaffold,OG0000356,7,7,0,1,1,1,1,1,1,1
+Structural adhesome,Mechanosensing and mechanotransduction branch,TESTIN,Testin/LIMPETin-related multi-LIM scaffold family,OG0000337,7,0,7,1,1,1,1,1,1,1
+Structural adhesome,Not assigned,CURATED_FAMILY:Syntrophin-family PDZ–PH scaffold,Syntrophin-family PDZ–PH scaffold,OG0001552,7,0,7,1,1,1,1,1,1,1
+Unassigned / insufficient adhesome evidence,Not assigned,SOS,SOS-like dual Rho/Ras guanine-nucleotide exchange factor,OG0001792,4,4,0,1,0,0,1,0,1,1

@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "naming_policy_version": "1.2",
+  "family_evidence_priority": [
+    "reviewed_corrections_with_literature_support",
+    "unique_literature_linked_reference_architecture",
+    "family_compatible_architecture_plus_specific_CDD_hit",
+    "complete_ordered_multidomain_Pfam_architecture_plus_family_literature",
+    "reviewed_inventory_linked_family_core_and_extra_feature",
+    "orthogroup_context_qualified_fusion_or_fragment_candidate"
+  ],
+  "orthogroup_context": {
+    "minimum_supported_peer_members": 2,
+    "minimum_supported_peer_species": 2,
+    "fragment_max_length_fraction": 0.8,
+    "maximum_domains_in_variant_label": 3
+  },
+  "shared_cdd_models": "^(?:Sec7|CysPc|Calpain_III|PAS(?:_.*)?|Ion_trans|RasGEF|MPP_PP2A_PP4_PP6|Recep_L_domain|SH[23]|PDZ|RRM(?:_1)?|EFh|EF-hand_7|PH|GTPase|S_TKc|Pkinase|TyrKc|LIM|IG_like|ANKYR|MFS)$",
+  "diagnostic_overrides": {
+    "cytohesin_like": "PH_(?:GRP1|cytohesin)(?:[-_].*)?",
+    "calpain_like": "EFh_PEF_CalpA_B",
+    "KCNH_like": "(?:^|_)(?:KCNH|ERG|EAG|ELK)(?:_|[0-9]|$)",
+    "RAPGEF_like": "(?:^|_)(?:EPAC|RAPGEF[1-6]|RasGEF_Rap)(?:_|$)"
+  },
+  "reviewed_corrections": [
+    {
+      "id": "dynamin_architecture_in_gab_calls",
+      "from_families": ["GAB_like"],
+      "cdd_order": ["DLP_1|Dynamin_N|DYNc", "Dynamin_M", "PH_dynamin", "GED"],
+      "family": "dynamin_like",
+      "name": "Putative dynamin family protein",
+      "scope": "specific_family",
+      "role": "adhesome_family",
+      "basis": "The ordered dynamin GTPase, middle, PH and GED modules support a dynamin family assignment.",
+      "source": "https://doi.org/10.1038/nrm3266"
+    },
+    {
+      "id": "partial_dynamin_architecture",
+      "from_families": ["GAB_like"],
+      "protein_ids": ["Sjap__EWB00_006494"],
+      "cdd_order": ["PH_dynamin", "GED"],
+      "family": "dynamin_like",
+      "name": "Putative dynamin family protein with partial architecture",
+      "scope": "broad_family",
+      "role": "adhesome_family",
+      "basis": "Dynamin PH and GED modules support a broad dynamin name; the GTPase core is unconfirmed.",
+      "source": "https://doi.org/10.1038/nrm3266"
+    },
+    {
+      "id": "alpha_spectrin_architecture_in_sh3kbp1_calls",
+      "from_families": ["SH3KBP1_like"],
+      "pfam_min": {"PF00435": 8},
+      "cdd_order": ["SH3_Alpha_Spectrin"],
+      "family": "spectrin_like",
+      "name": "Putative alpha-spectrin family protein",
+      "scope": "specific_family",
+      "role": "alternate_family",
+      "basis": "The alpha-spectrin SH3 signature and extended spectrin repeats define a spectrin architecture.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5046693/"
+    },
+    {
+      "id": "partial_spectrin_architecture",
+      "from_families": ["CIB_family"],
+      "protein_ids": ["Sinter__SINT2_37790"],
+      "pfam_min": {"PF00435": 5},
+      "family": "spectrin_like",
+      "name": "Putative spectrin-like protein with partial architecture",
+      "scope": "broad_family",
+      "role": "alternate_family",
+      "basis": "The extended spectrin repeats and terminal EF-hands support a broad spectrin assignment, with subtype unresolved.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5046693/"
+    },
+    {
+      "id": "heterotrimeric_g_alpha_in_arf_calls",
+      "from_families": ["ARF_GTPase_like"],
+      "minimum_length": 250,
+      "cdd_coverage": {"pattern": "G[_-]alpha", "minimum_fraction": 0.65},
+      "family": "heterotrimeric_G_alpha_like",
+      "name": "Putative heterotrimeric G protein alpha subunit",
+      "scope": "specific_family",
+      "role": "alternate_family",
+      "basis": "A full-span heterotrimeric G alpha CDD signature distinguishes the protein from an ARF small GTPase.",
+      "source": "https://www.ncbi.nlm.nih.gov/Structure/cdd/cd00066"
+    },
+    {
+      "id": "alpha_actinin_region_in_long_cib_call",
+      "from_families": ["CIB_family"],
+      "protein_ids": ["Sbovis__SBOV2_53110"],
+      "minimum_length": 1350,
+      "pfam_min": {"PF00435": 2},
+      "cdd_order": ["CH_ACTN_rpt1", "CH_ACTN_rpt2", "EF-hand_7|EFh"],
+      "family": "alpha_actinin",
+      "name": "Putative alpha-actinin-like region in a long protein model",
+      "scope": "region_only",
+      "role": "review_only",
+      "basis": "Observed alpha-actinin architecture supports the region; the extra length leaves full-length identity unresolved.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4259493/"
+    },
+    {
+      "id": "iqsec_architecture_in_cytohesin_calls",
+      "from_families": ["cytohesin_like"],
+      "cdd_order": ["Sec7", "PH_IQSEC"],
+      "family": "IQSEC_like",
+      "name": "Putative IQSEC family Arf guanine nucleotide exchange factor",
+      "scope": "specific_family",
+      "role": "alternate_family",
+      "basis": "Sec7 followed by the IQSEC-specific PH model supports IQSEC family identity.",
+      "source": "https://www.ncbi.nlm.nih.gov/Structure/cdd/cd13318"
+    },
+    {
+      "id": "mit_calpain_architecture",
+      "from_families": ["calpain_like"],
+      "pfam_min": {"PF04212": 1, "PF00648": 1},
+      "cdd_order": ["MIT", "CysPc"],
+      "family": "nonclassical_calpain",
+      "name": "Putative MIT-containing nonclassical calpain protease",
+      "scope": "broad_family",
+      "role": "alternate_family",
+      "basis": "MIT plus the calpain protease domain supports a nonclassical calpain, with lineage unresolved.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/"
+    },
+    {
+      "id": "partial_calpain_lineage_unresolved",
+      "from_families": ["calpain_like"],
+      "protein_ids": ["Srhoda__SRDH2_60950"],
+      "cdd_order": ["CysPc"],
+      "family": "calpain_like",
+      "name": "Putative calpain family protease, lineage unresolved",
+      "scope": "broad_family",
+      "role": "adhesome_family",
+      "basis": "The calpain protease core supports broad naming, while the MIT module was not recovered.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3153876/"
+    },
+    {
+      "id": "vinculin_alpha_catenin_unresolved",
+      "from_families": ["vinculin"],
+      "pfam_min": {"PF01044": 1},
+      "reference_family": "alpha_catenin",
+      "family": "vinculin_alpha_catenin_like",
+      "name": "Putative vinculin/alpha-catenin superfamily protein",
+      "scope": "broad_family",
+      "role": "review_only",
+      "basis": "The shared vinculin/alpha-catenin model and alpha-catenin comparison do not resolve the two families.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3668747/"
+    },
+    {
+      "id": "dishevelled_architecture_in_syntenin_calls",
+      "from_families": ["syntenin_like"],
+      "cdd_order": ["DIX|DAX", "PDZ_Dishevelled-like", "DEP_dishevelled"],
+      "family": "dishevelled_like",
+      "name": "Putative Dishevelled family protein",
+      "scope": "specific_family",
+      "role": "alternate_family",
+      "basis": "Ordered DIX, Dishevelled PDZ and DEP domains support Dishevelled family identity.",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5065529/"
+    },
+    {
+      "id": "lasp_architecture_in_reviewed_migfilin_calls",
+      "from_families": ["migfilin_like"],
+      "protein_ids": ["Sbovis__SBOV2_77710", "Srhoda__SRDH2_80560"],
+      "cdd_order": ["LIM", "SH3_Nebulin_family_C"],
+      "family": "LASP_like",
+      "name": "Putative LASP family protein",
+      "scope": "specific_family",
+      "role": "adhesome_family",
+      "basis": "N-terminal LIM and C-terminal nebulin-family SH3 support LASP with the saved reciprocal homology evidence.",
+      "source": "https://www.uniprot.org/uniprotkb/Q14847/entry"
+    },
+    {
+      "id": "pdl_im_architecture_in_ambiguous_adaptors",
+      "from_families": ["migfilin_like", "syntenin_like"],
+      "cdd_order": ["PDZ_ZASP52-like", "LIM|LIM_ALP_like"],
+      "family": "PDLIM_family",
+      "name": "Putative PDZ and LIM domain family protein",
+      "scope": "broad_family",
+      "role": "review_only",
+      "basis": "Observed PDLIM-related PDZ followed by LIM supports a broad PDZ/LIM name; the specific lineage is unresolved.",
+      "source": "https://www.uniprot.org/uniprotkb/O00151/entry"
+    }
+  ],
+  "domain_only_fallbacks": [
+    {"families": ["MAPK_like", "PKA_like"], "pfam_any": ["PF00069", "PF07714"], "name": "Putative protein kinase domain-containing protein"},
+    {"families": ["RAVER1_like"], "pfam_any": ["PF00076"], "name": "Putative RNA recognition motif-containing protein"},
+    {"families": ["CIB_family"], "pfam_any": ["PF13499", "PF00036", "PF13405", "PF13833"], "name": "Putative EF-hand domain-containing protein"},
+    {"families": ["SLC16_like"], "pfam_any": ["PF07690"], "name": "Putative major facilitator superfamily transporter"},
+    {"families": ["syntenin_like"], "pfam_any": ["PF00595"], "name": "Putative PDZ domain-containing protein"},
+    {"families": ["ANKRD28_like"], "pfam_any": ["PF00023", "PF12796"], "name": "Putative ankyrin repeat-containing protein"},
+    {"families": ["THY1_like"], "pfam_any": ["PF00047"], "name": "Putative immunoglobulin domain-containing protein"},
+    {"families": ["GAB_like"], "pfam_any": ["PF00169"], "name": "Putative pleckstrin homology domain-containing protein"},
+    {"families": ["KCNH_like"], "pfam_any": ["PF00520", "PF00027"], "name": "Putative ion channel domain-containing protein"},
+    {"families": ["RAPGEF_like", "RhoGEF_like"], "pfam_any": ["PF00617", "PF00618", "PF00621"], "name": "Putative guanine nucleotide exchange factor domain-containing protein"},
+    {"families": ["PPP2_like"], "pfam_any": ["PF00149"], "name": "Putative serine/threonine phosphatase domain-containing protein"},
+    {"families": ["ARF_GTPase_like"], "pfam_any": ["PF00025"], "name": "Putative GTPase domain-containing protein"},
+    {"families": ["migfilin_like", "SH3KBP1_like"], "pfam_any": ["PF00412", "PF00018"], "name": "Putative adaptor domain-containing protein"}
+  ]
+}
