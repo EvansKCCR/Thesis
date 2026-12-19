@@ -18,6 +18,7 @@ A fresh clone provides the software, reusable resources and evaluation assets sh
 | Tool | Use it when you want to |
 | --- | --- |
 | [Integrin-adhesome workflow](integrin_adhesome_analysis/README.md) | Recruit candidates, import external evidence, annotate families and audit the results |
+| [Jupyter workflow notebook](integrin_adhesome_analysis/main/adhesome_workflow.ipynb) | Configure and launch the integrated stages from one notebook |
 | [Reciprocal BLASTP](homology_retrieval/RBH_README.md) | Retrieve homologues of your reference proteins from target proteomes |
 | [Independent family phylogeny](independent_family_phylogeny/README.md) | Build trees for selected orthogroups or family groupings |
 | [Candidate motif network](candidate_motif_network/README.md) | Evaluate motif loci and evolutionary context for candidate interactions |

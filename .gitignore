@@ -6,6 +6,7 @@
 **/test_*.py
 **/__pycache__/
 **/.pytest_cache/
+**/.ipynb_checkpoints/
 *.py[cod]
 *.joblib
 # User datasets, model packages and generated analyses are not public releases.

@@ -107,10 +107,30 @@ def diagnostics(run,kind,out):
     return result
 
 
+def audit_rule_inputs(audit):
+    receipt=_layout_resource(audit/'configuration/resources.json')
+    if not receipt.is_file():
+        return tuple(_layout_resource(audit/'configuration'/f'{name}.json')
+                     for name in ('family_rules','family_identity_rules'))
+    checkpoint=json.loads(_layout_resource(audit/'workflow_manifest.json').read_text(encoding='utf-8'))
+    expected=next((digest for name,digest in checkpoint['files'].items()
+                   if name.replace('\\','/')=='configuration/resources.json'),None)
+    if sha(receipt)!=expected:
+        raise ValueError('Audit configuration receipt changed: '+str(receipt))
+    resources=json.loads(receipt.read_text(encoding='utf-8'))
+    paths=[]
+    for name in ('family_rules','family_identity_rules'):
+        entry=resources[name]
+        path=_layout_resource(Path(entry['path']))
+        if not path.is_file() or sha(path)!=entry['sha256']:
+            raise ValueError('Restore the recorded audit rule file: '+str(path))
+        paths.append(path)
+    return paths
+
+
 def run_arm(module,run,kind,out,name,profile,weight,family_pair=None,ablation=None):
     branch,audit,rows,manifest=cohort(run,kind)
-    rules_path=_layout_resource(audit/'configuration/family_rules.json');identity_path=_layout_resource(audit/'configuration/family_identity_rules.json')
-    if family_pair:rules_path,identity_path=family_pair
+    rules_path,identity_path=family_pair or audit_rule_inputs(audit)
     rules=json.loads(_layout_resource(rules_path).read_text());rules['_sha256']=sha(rules_path)
     rules['_audit_policy']=json.loads((_layout_resource(ROOT/'annotation/audit_policy.json')).read_text())
     rules['_orthogroup_context_weight']=weight;rules['_stage2_profile']=profile

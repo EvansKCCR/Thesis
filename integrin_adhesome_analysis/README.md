@@ -18,6 +18,8 @@ For a target run, supply complete protein FASTAs, a [target configuration](confi
 
 ## Find the right guide
 
+Use the [Jupyter workflow notebook](main/adhesome_workflow.ipynb) for an interactive entry point with the library inventory, input configuration, run controls and result previews. Open it with a kernel in the installed workflow environment.
+
 | Guide | What it covers |
 | --- | --- |
 | [Workflow](docs/WORKFLOW.md) | Start and resume a run, return external evidence, replay an audit, generate reports or run optional phylogeny |

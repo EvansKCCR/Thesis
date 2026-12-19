@@ -17,7 +17,6 @@ if str(_ORTHOLOGY_SCRIPTS) not in _layout_sys.path:
 import argparse
 from collections import Counter, defaultdict
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -29,6 +28,7 @@ from adhesome_core import fasta, write_fasta, table, write_table, digest, save_j
 from adhesome_components import annotate_components, load_crosswalk, CANDIDATE_FIELDS
 from reference_identity import identity_evidence, IDENTITY_FIELDS
 from parse_adhesome_domtblout import parse, FIELDS
+from shared_inputs import pressed_hmm
 
 PROJECT_ROOT = _layout_resource(Path(__file__)).resolve().parent
 CONFIG = _layout_resource(PROJECT_ROOT / 'config')
@@ -61,11 +61,10 @@ def prepare(config, output):
         if mapping_path is not None and not mapping_path.is_file():
             raise ValueError(f'{species["code"]}: configured protein_gene.tsv not found: {mapping_path}')
         prep_dir=output/'_sequence_qc'/species['code']
+        prefix=output/species['code']
         prepared=prepare_gene_level(species['code'],source,mapping_path,prep_dir,
             internal_stop_policy='mask',gene_regex=species.get('gene_regex'),qc=qc,
-            cdhit=species.get('cdhit_executable','cd-hit'))
-        prefix=output/species['code']
-        shutil.copyfile(prepared,str(prefix)+'.faa')
+            cdhit=species.get('cdhit_executable','cd-hit'),fasta_output=prefix.with_suffix('.faa'))
         _, map_rows = read_tsv(prep_dir/'identifier_map.tsv')
         mapped=[]
         for row in map_rows:
@@ -80,7 +79,7 @@ def prepare(config, output):
             input=str(source), input_sha256=digest(source), input_proteins=prep_meta['input_protein_ids'],
             genes=prep_meta['genes'],retained=prep_meta['sequence_qc']['retained'],
             excluded=prep_meta['sequence_qc']['excluded'],sequence_qc=prep_meta['sequence_qc'],
-            output_sha256=digest(str(prefix)+'.faa'))
+            output_sha256=digest(prepared))
     save_json(_layout_resource(output / 'preparation.json'), dict(pipeline_version=VERSION,config=settings, config_sha256=digest(config), species=summaries))
     print(json.dumps(summaries, indent=2))
 
@@ -134,16 +133,11 @@ def scan(args):
             raise ValueError(f'{kind} library checksum mismatch')
         if not _layout_resource(Path(library)).stat().st_size:
             continue
-        if os.environ.get('SCHISTO_ISOLATED_BRANCH'):
-            # hmmpress writes sidecar indexes. Each parallel gate needs its own
-            # writable runtime index, never concurrent writes to the frozen HMMs.
-            local_library=output/(kind+'.library.hmm')
-            if not _layout_resource(local_library).exists() or digest(local_library)!=digest(library):
-                shutil.copyfile(library,local_library)
-            library=str(local_library)
-        command = ['hmmpress', '-f', library]
-        commands.append(command)
-        run(command, output / (kind + '.hmmpress.log'))
+        def press(command):
+            commands.append(command)
+            run(command, output / (kind + '.hmmpress.log'))
+
+        library = str(pressed_hmm(_layout_resource(library), metadata['split_sha256'][kind], press))
         part = output / (kind + '.domtblout')
         command = ['hmmscan', '--cpu', str(args.cpu), '--noali', '-Z', str(len(models)),
                    '--domZ', str(len(models)), '--domtblout', str(part)]
@@ -154,7 +148,10 @@ def scan(args):
         run(command, output / (kind + '.hmmscan.log'))
         parts.append(part)
     combined = _layout_resource(output / 'combined.domtblout')
-    combined.write_text(''.join(_layout_resource(p).read_text(encoding='utf-8') for p in parts), encoding='utf-8')
+    with combined.open('wb') as handle:
+        for part in parts:
+            with _layout_resource(part).open('rb') as stream:
+                shutil.copyfileobj(stream, handle)
     rows = parse(combined, mapping, models, args.max_i, args.max_c, args.min_coverage)
     write_table(_layout_resource(output / 'domains.csv'), [r for r in rows if r['decision'] == 'retained'], FIELDS)
     write_table(_layout_resource(output / 'domains.audit.csv'), rows, FIELDS)
@@ -239,31 +236,25 @@ def homology(args):
     for row in broad_rows:
         if row.get('sequence_sha256') and hashlib.sha256(broad_sequences[row['reference_id']].encode()).hexdigest() != row['sequence_sha256']:
             raise ValueError(f'Reciprocal catalogue/sequence checksum mismatch: {row["reference_id"]}')
-    snapshot = _layout_resource(output / 'reference_snapshot')
-    snapshot.mkdir(exist_ok=True)
     paths = {'search_references.faa':args.references,'search_catalogue.csv':args.catalogue,
              'metazoan_references.faa':args.metazoan,'metazoan_catalogue.csv':args.metazoan_catalogue}
+    paths = {name:_layout_resource(Path(source)).resolve() for name,source in paths.items()}
+    reference_hashes = {name:digest(source) for name,source in paths.items()}
     lock_path = _layout_resource(Path(args.references).resolve().parent / 'reference_lock.json')
     if _layout_resource(lock_path).exists():
         lock = json.loads(_layout_resource(lock_path).read_text(encoding='utf-8'))
         for name, source in paths.items():
-            if lock['files'].get(_layout_resource(Path(source)).name) != digest(source):
+            if lock['files'].get(source.name) != reference_hashes[name]:
                 raise ValueError(f'Reference lock mismatch: {name}; rebuild or select a consistent reference set')
-    # Every run keeps the exact search sequences, not just a pointer to mutable databases.
-    for name, source in paths.items():
-        destination = snapshot / name
-        if _layout_resource(destination).exists() and digest(destination) != digest(source):
-            raise ValueError('Reference snapshot differs; choose a new output directory for this reference release')
-        if _layout_resource(Path(source)).resolve() != _layout_resource(destination).resolve():
-            shutil.copy2(source,destination)
+    reference_inputs = {name:dict(path=str(source),sha256=reference_hashes[name]) for name,source in paths.items()}
     for name in ('reference_lock.json','experimental_annotations.csv','resolution_audit.json',
                  'component_catalogue.csv','component_family_catalogue.csv','component_coverage.csv','component_expansion.json'):
         source = _layout_resource(Path(args.references)).resolve().parent / name
         if _layout_resource(source).exists():
-            shutil.copy2(source,snapshot/name)
+            reference_inputs[name] = dict(path=str(source),sha256=digest(source))
     commands = []
-    for label, query, subject in [('forward', str(_layout_resource(snapshot/'search_references.faa')), args.proteome),
-                                  ('reverse', args.proteome, str(_layout_resource(snapshot/'metazoan_references.faa')))]:
+    for label, query, subject in [('forward', str(paths['search_references.faa']), args.proteome),
+                                  ('reverse', args.proteome, str(paths['metazoan_references.faa']))]:
         command = ['blastp', '-query', query, '-subject', subject, '-evalue', str(args.evalue),
                    '-num_threads', str(args.cpu), '-max_target_seqs', '1000000', '-max_hsps', '1',
                    '-outfmt', '6 ' + BLAST_FIELDS, '-out', str(output / (label + '.tsv'))]
@@ -296,7 +287,7 @@ def homology(args):
                          reverse_reference_tiers=';'.join(sorted({r.get('reference_tier','legacy_unverified') for r in broad_rows if r['reference_id'] in {h['subject'] for h in top}})),
                          reference_sequence_sha256=hashlib.sha256(reference_sequences[hit['query']].encode()).hexdigest(),
                          component_symbol=refs[hit['query']].get('component_symbol',''),
-                         source=str(_layout_resource(snapshot/'search_catalogue.csv'))))
+                         source=str(paths['search_catalogue.csv'])))
     write_table(_layout_resource(output / 'homology.csv'), rows, ['protein_id','family','reference_id','similarity','reciprocal',
                 'evalue','bitscore','query_coverage','subject_coverage','subject_start','subject_end','reverse_families','reverse_reference_ids',
                 'reference_accession','reference_species','reference_evidence_source','reference_evidence_status','reference_tier',
@@ -306,10 +297,8 @@ def homology(args):
     write_table(_layout_resource(output/'matched_reference_catalogue.csv'),[refs[rid] for rid in matched_ids],list(next(iter(refs.values()))))
     save_json(_layout_resource(output / 'homology.json'), dict(pipeline_version=VERSION,commands=commands, evalue=args.evalue, coverage=args.coverage,
         artifact_checksums={name:digest(output/name) for name in ('forward.tsv','reverse.tsv','homology.csv')},
-        tie_fraction=args.tie_fraction, reference_snapshot=str(snapshot),snapshot_source_mapping={name:str(p) for name,p in paths.items()},
-        snapshot_checksums={p.name:digest(p) for p in snapshot.iterdir() if _layout_resource(p).is_file()},
-        checksums={str(p): digest(p) for p in [args.proteome,args.references,
-        args.catalogue,args.metazoan,args.metazoan_catalogue]}))
+        tie_fraction=args.tie_fraction, reference_inputs=reference_inputs,
+        checksums={args.proteome:digest(args.proteome),**{str(source):reference_hashes[name] for name,source in paths.items()}}))
 
 def architecture_matches(domains, rule):
     if rule.get('ordered_domain_groups'):

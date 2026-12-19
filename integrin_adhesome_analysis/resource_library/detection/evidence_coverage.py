@@ -22,11 +22,25 @@ REPORT_FIELDS = ['homology_check', 'reference_count', 'similarity_reason', 'reci
                  'related_reciprocal', 'related_evidence_sources']
 
 
+def reference_input(folder, meta, name):
+    """Return a verified shared reference or a legacy run-local snapshot."""
+    if 'reference_inputs' in meta:
+        entry = meta['reference_inputs'].get(name, {})
+        path = _layout_resource(Path(entry['path'])) if entry.get('path') else None
+        expected = entry.get('sha256')
+    else:
+        path = _layout_resource(folder/'reference_snapshot'/name)
+        expected = meta.get('snapshot_checksums', {}).get(name)
+    if not expected or path is None or not path.is_file() or digest(path) != expected:
+        raise ValueError(f'Homology reference missing or changed: {path or name}. Restore the recorded reference release.')
+    return path
+
+
 def search_coverage(homology, proteome):
     """Only a completed, input-matched paired search can document a missing hit.
 
-    Read the run-local snapshot, so moved runs do not need their original absolute
-    reference paths. Standalone imported evidence has unknown search coverage.
+    The receipt pins shared inputs by checksum or records a legacy snapshot.
+    Standalone imported evidence has unknown search coverage.
     """
     if not homology:
         return None, []
@@ -48,7 +62,6 @@ def search_coverage(homology, proteome):
         raise ValueError('Invalid paired homology completion record') from exc
     if meta.get('checksums', {}).get(target) != digest(proteome):
         raise ValueError('Homology search target checksum does not match the classified proteome')
-    snapshot = _layout_resource(folder/'reference_snapshot')
     paths = [manifest]
     for name, expected in meta.get('artifact_checksums', {}).items():
         if name not in ('forward.tsv', 'reverse.tsv', 'homology.csv'):
@@ -57,12 +70,10 @@ def search_coverage(homology, proteome):
         if not _layout_resource(path).is_file() or digest(path) != expected:
             raise ValueError('Homology search artifact missing or changed: '+str(path))
         paths.append(path)
-    for name in ('search_catalogue.csv', 'search_references.faa', 'metazoan_catalogue.csv', 'metazoan_references.faa'):
-        path = snapshot/name
-        if not _layout_resource(path).is_file() or meta.get('snapshot_checksums', {}).get(name) != digest(path):
-            raise ValueError('Homology reference snapshot missing or changed: '+str(path))
-        paths.append(path)
-    return Counter(row['family'] for row in table(_layout_resource(snapshot/'search_catalogue.csv'))), paths
+    names = ('search_catalogue.csv', 'search_references.faa', 'metazoan_catalogue.csv', 'metazoan_references.faa')
+    references = {name:reference_input(folder, meta, name) for name in names}
+    paths.extend(references.values())
+    return Counter(row['family'] for row in table(references['search_catalogue.csv'])), paths
 
 
 def related_families(family, rules, aliases):

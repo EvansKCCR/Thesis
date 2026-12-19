@@ -17,7 +17,6 @@ import html
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
 import traceback
 import time
@@ -27,6 +26,7 @@ from .datasets import ROOT, dump, sha, table
 from .workflows import verify_frozen
 from .reports import read, evaluate_branch, summarize_predictions, target_report
 from .validation_review import generate as generate_validation_review
+from shared_inputs import stage_readonly
 import adhesome_workflow as core
 
 
@@ -235,10 +235,10 @@ def _candidate_orthogroup_fastas(branch, orthology, target_species, output):
         group_dir=_layout_resource(output/group)
         group_dir.mkdir()
         destination=_layout_resource(group_dir/'input.faa')
-        shutil.copyfile(source,destination)
+        storage=stage_readonly(source,destination)
         found.update(matched)
         selected.append(dict(orthogroup=group,source=str(source),source_sha256=sha(source),
-                             input_sha256=sha(destination),target_candidate_members=len(matched)))
+                             input_sha256=sha(destination),storage=storage,target_candidate_members=len(matched)))
     missing=sorted(wanted-found)
     if missing:raise ValueError(f'{len(missing)} target candidates from candidate_HOGs.tsv were not found in saved OrthoFinder group FASTAs; examples: {missing[:10]}')
     summary=dict(status='complete',source_results=str(results),source_results_receipt_sha256=sha(receipt),

@@ -207,6 +207,12 @@ Omit `--benchmark` if there is no matching report. The replay uses existing doma
 | Audit workbook and table | `downstream/final/Stage_2_output.xlsx` and `audited_family_assignments.tsv` |
 | Stage decisions and progress | `recovery.json`, `run_summary.json`, `branch.log` and relevant `logs/command_*.log` |
 
+The panel and OrthoFinder input directories can contain links to prepared FASTAs.
+Treat those FASTAs as read-only and keep their source directories available for
+recovery. Preparation still writes a new FASTA when the workflow needs to change
+IDs, sequences or record order. When the filesystem cannot create a link, the
+workflow copies the file to keep the required input path usable.
+
 Locations in isolated runs are relative to the corresponding branch directory. For staged runs, the `--out` path specifies the handoff, annotation, downstream or audit directory directly. Accepted motif loci are stored in per-family tables. The Stage 2 workbook includes motif summaries.
 
 ## Generate reports and post hoc reviews

@@ -38,6 +38,7 @@ from orthogroup_context import validate_weight,configuration as context_configur
 from stage2_evidence import default_profile
 from input_dependencies import InputRegistry, raw_input
 from run_artifacts import BRANCHES, resolve_artifact
+from shared_inputs import stage_readonly
 from resource_library.orthology_phylogeny.scripts.orthology_core_assignment import (
     find_results, find_results_optional, group_table as core_group_table,
 )
@@ -123,6 +124,15 @@ def fasta(path):
 
 def write_fasta(path, seqs):
     _layout_resource(Path(path)).write_text(''.join(f'>{k}\n{v}\n' for k,v in sorted(seqs.items())), encoding='ascii')
+
+
+def matches_fasta_export(path, sequences):
+    """Reuse an already normalized FASTA without changing record order or IDs."""
+    with path.open(encoding='utf-8') as handle:
+        for identifier, sequence in sorted(sequences.items()):
+            if handle.readline() != f'>{identifier}\n' or handle.readline() != f'{sequence}\n':
+                return False
+        return not handle.readline()
 
 
 def progress(message):
@@ -446,9 +456,17 @@ def start(args):
     if provenance['unverified_records']:
         raise ValueError('Unverified domain source sequences; inspect provenance')
     sources.update(provenance['inputs'])
+    from evidence_coverage import reference_input
     for sp in species:
         homology=_layout_resource(detection/sp/'homology')
-        for path in [_layout_resource(homology/'homology.csv'),_layout_resource(homology/'homology.json'),*(_layout_resource(homology/'reference_snapshot')).glob('*')]:
+        receipt=homology/'homology.json'
+        paths=[homology/'homology.csv',receipt,*(_layout_resource(homology/'reference_snapshot')).glob('*')]
+        if receipt.is_file():
+            homology_meta=json.loads(receipt.read_text(encoding='utf-8'))
+            for name, entry in homology_meta.get('reference_inputs',{}).items():
+                path=reference_input(homology,homology_meta,name)
+                sources[str(path.resolve())]=entry['sha256']
+        for path in paths:
             if _layout_resource(path).is_file():sources[str(_layout_resource(path).resolve())]=digest(path)
     for name in ('adhesome_pfam_manifest.csv','adhesome_component_crosswalk.csv','family_rules.json'):
         resource=_layout_resource(DETECT/'config')/name
@@ -941,10 +959,16 @@ def calibrate(args):
         if any(not re.fullmatch(re.escape(sp)+r'__[A-Za-z0-9_.-]+', k) for k in seqs):
             raise ValueError(f'{sp}: expected gene-level IDs {sp}__gene_id; prepare/collapse raw isoforms first')
         allseqs.update(seqs)
-        write_fasta(_layout_resource(out/'proteomes'/f'{sp}.faa'), seqs)
+        destination=_layout_resource(out/'proteomes'/f'{sp}.faa')
+        if matches_fasta_export(source,seqs):
+            storage=stage_readonly(source,destination)
+        else:
+            write_fasta(destination,seqs)
+            storage='normalized_fasta'
         sources[str(source)] = digest(source)
         counts.append(dict(species=sp, genes=len(seqs) if not (benchmark_unit or control_unit) else '',units=len(seqs),
-                           unit_level='benchmark_protein' if benchmark_unit else 'control_protein' if control_unit else 'gene',source=entry['source']))
+                           unit_level='benchmark_protein' if benchmark_unit else 'control_protein' if control_unit else 'gene',
+                           source=entry['source'],storage=storage))
     candidates = fasta(_layout_resource(handoff/'external_candidates.faa'))
     mapping = []
     for pid, seq in candidates.items():
@@ -1333,9 +1357,10 @@ def audit(args):
     out.mkdir(parents=True,exist_ok=False)
     configuration=_layout_resource(out/'configuration');configuration.mkdir()
     dump(_layout_resource(configuration/'orthogroup_context.json'),context_configuration(context_weight))
-    shutil.copyfile(stage2_config,_layout_resource(configuration/'stage2_evidence_rules.json'))
-    rules=_layout_resource(configuration/'family_rules.json');identities=_layout_resource(configuration/'family_identity_rules.json')
-    shutil.copyfile(selected_rules,rules);shutil.copyfile(selected_identity,identities)
+    rules,identities=selected_rules.resolve(),selected_identity.resolve()
+    resources={name:dict(path=str(path.resolve()),sha256=digest(path)) for name,path in
+               [('stage2_evidence_rules',stage2_config),('family_rules',rules),('family_identity_rules',identities)]}
+    dump(configuration/'resources.json',resources)
     print(f"Audit family coverage: {coverage} ({len(json.loads(_layout_resource(rules).read_text())['families'])} family configurations; "
           f"{len(json.loads(_layout_resource(identities).read_text())['rules'])} identity rules).",flush=True)
     progress(f'Writing audit inputs for {len(rows):,} hypotheses: {out}')
@@ -1365,6 +1390,9 @@ def audit(args):
         audit_command+=['--phylogenetic-identity-resolution']
         if getattr(args,'phylogenetic_identity_evidence',None):audit_command+=['--phylogenetic-identity-evidence',args.phylogenetic_identity_evidence]
     execute(audit_command,_layout_resource(out/'logs'))
+    for resource in resources.values():
+        if digest(resource['path'])!=resource['sha256']:
+            raise ValueError('Shared audit configuration changed during execution: '+resource['path'])
     validation=(dict(status='isolated_branch_evaluation',branch=os.environ['SCHISTO_ISOLATED_BRANCH'])
                 if os.environ.get('SCHISTO_ISOLATED_BRANCH') else evaluate_controls(out,handoff))
     motif_receipt=_layout_resource(annotation/'motifs/manifest.json')
@@ -1373,15 +1401,15 @@ def audit(args):
         phylogenetic_identity_resolution=bool(getattr(args,'phylogenetic_identity_resolution',False)),
         phylogenetic_identity_evidence_sha256=(digest(args.phylogenetic_identity_evidence) if getattr(args,'phylogenetic_identity_resolution',False) and getattr(args,'phylogenetic_identity_evidence',None) and _layout_resource(args.phylogenetic_identity_evidence).is_file() else None),
         stage2_profile=stage2_profile,stage2_evidence_code_sha256=digest(_layout_resource(ROOT/'scripts/stage2_evidence.py')),
-        stage2_evidence_rules_sha256=digest(stage2_config),
+        stage2_evidence_rules_sha256=resources['stage2_evidence_rules']['sha256'],
         family_coverage=coverage,family_rules_source=str(selected_rules),identity_library_source=str(selected_identity),
         orthogroup_context_weight=context_weight,orthogroup_context_configuration=context_configuration(context_weight),
         orthogroup_context_code_sha256=digest(_layout_resource(ROOT/'scripts/orthogroup_context.py')),
         motif_annotation_manifest_sha256=digest(motif_receipt) if motif_receipt.is_file() else None,
-        rules_sha256=digest(rules),audit_script_sha256=digest(AUDIT),
+        rules_sha256=resources['family_rules']['sha256'],audit_script_sha256=digest(AUDIT),
         audit_policy_sha256=digest(AUDIT_POLICY),audit_evidence_sha256=digest(AUDIT_EVIDENCE),
         classification_contract_sha256=digest(_layout_resource(ROOT/'scripts/classification_contract.py')),output_schema_sha256=digest(_layout_resource(ROOT/'templates/output_schema.json')),stage1_source_tables=source_tables,
-        identity_code_sha256=digest(IDENTITY_CODE),identity_library_sha256=digest(identities),audit_report_sha256=digest(AUDIT_REPORT),
+        identity_code_sha256=digest(IDENTITY_CODE),identity_library_sha256=resources['family_identity_rules']['sha256'],audit_report_sha256=digest(AUDIT_REPORT),
         identity_probability_resources=probability_resources(),
         validation_evaluation=validation,validation_evaluation_resources=validation_resources(),
         annotation_manifest=digest(_layout_resource(annotation/'workflow_manifest.json')),

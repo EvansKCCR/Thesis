@@ -65,9 +65,9 @@ def prepare(args,c):
         if c.sha(scan_path) not in saved['provenance'].values():raise ValueError('Calibration scan receipt is not in model provenance')
         hom=json.loads((species/'homology/homology.json').read_text(encoding='utf-8'))
         config={'thresholds':scan['thresholds'],'search_space':scan['search_space'],'homology_evalue':hom['evalue']}
+        from evidence_coverage import reference_input
         for name in ('search_references.faa','metazoan_references.faa'):
-            ref=species/'homology/reference_snapshot'/name
-            if c.sha(ref)!=hom['snapshot_checksums'][name]:raise ValueError('Calibration reference snapshot changed: '+name)
+            ref=reference_input(species/'homology',hom,name)
             config[name]=c.sha(ref);sources.setdefault(name,ref)
         configurations.append(config);origins.append(str(species.resolve()))
     if not configurations or any(x!=configurations[0] for x in configurations):
@@ -150,6 +150,7 @@ def scan(records,path,receipt,c,threads=1):
     detection=c._BUNDLE/'resource_library/detection'
     if str(detection) not in sys.path:sys.path.insert(0,str(detection))
     import parse_adhesome_domtblout as parser
+    from shared_inputs import pressed_hmm
     with tempfile.TemporaryDirectory(prefix='adhesome_raw_features_') as temp:
         root=Path(temp);species=root/'raw_input';(species/'domains').mkdir(parents=True);(species/'homology').mkdir()
         query=root/'queries.faa'
@@ -158,9 +159,9 @@ def scan(records,path,receipt,c,threads=1):
         parts=[]
         for kind in ('ga','fallback'):
             if not (path/(kind+'.hmm')).stat().st_size:continue
-            local=root/(kind+'.hmm');shutil.copyfile(path/local.name,local)
             print('[raw features] Pfam '+kind+' scan',flush=True)
-            run(['hmmpress','-f',local],root/(kind+'.press.log'))
+            local=pressed_hmm(path/(kind+'.hmm'),metadata['split_sha256'][kind],
+                              lambda command:run(command,root/(kind+'.press.log')))
             part=root/(kind+'.domtblout')
             cmd=['hmmscan','--cpu',str(threads),'--noali','-Z',str(config['search_space']),
                  '--domZ',str(config['search_space']),'--domtblout',part]

@@ -90,6 +90,21 @@ search coverage for families with no rows.
 
 ## Pfam and component-reference resources
 
+Pfam scans reuse the HMMER index for each library split and `hmmpress`
+executable. The default cache is `~/.cache/schisto-adhesome/hmmer`, or
+`$XDG_CACHE_HOME/schisto-adhesome/hmmer` when set. Set `SCHISTO_HMM_CACHE`
+to a writable directory shared by your branches or jobs. The first scan builds
+the index there. Later scans verify and reuse it. The cache can be rebuilt from
+the library and is independent of saved run checkpoints.
+
+Reciprocal BLAST reads the original reference FASTAs and catalogues. New
+`homology.json` receipts record each source path and checksum. The audit records
+shared rule files in `configuration/resources.json`. Keep those source files
+available with their recorded contents if you plan to reuse the evidence. Older
+runs still read their local reference and rule snapshots. Repackage a standalone
+ML context from the same calibration and model if its feature builder receipt
+predates this change.
+
 The 26 October 2026 expansion added 38 rule-required accessions to the original
 176 models. On 9 November 2026, a further 94 requested profiles were retrieved
 and passed through `build_adhesome_pfam_library.build()` from validated HMM

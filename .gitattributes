@@ -1,5 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.ipynb text eol=lf
 
 # Scientific assets carry byte-level hashes; preserve their original bytes.
 integrin_adhesome_analysis/config/** -text

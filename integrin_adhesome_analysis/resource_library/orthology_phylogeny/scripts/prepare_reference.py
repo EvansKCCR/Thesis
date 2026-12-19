@@ -20,6 +20,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 from pipeline import records, digest, read_tsv, write_tsv, AA
+from shared_inputs import stage_readonly
 
 
 BENCHMARK_SEQUENCE_POLICY = 'remove terminal stop; mask internal stop markers as X; apply configured sequence QC; retain ID provenance'
@@ -98,12 +99,12 @@ def _cdhit_groups(species, fallback, out, executable):
                     groups[member.group(1)] = f'cdhit_{cluster_index:06d}'
         if set(groups) != set(fallback):
             raise ValueError('CD-HIT cluster report does not account for every fallback sequence')
-        shutil.copyfile(clstr, out/'cdhit_fallback.clstr')
+        clstr.rename(out/'cdhit_fallback.clstr')
         return groups
 
 
 def prepare(species, source, mapping=None, out=None, *, internal_stop_policy='mask', gene_regex=None,
-            qc=None, cdhit='cd-hit'):
+            qc=None, cdhit='cd-hit', fasta_output=None):
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', species) or '__' in species:
         raise ValueError('Use a species code starting with a letter and no double underscores')
     if out is None:
@@ -177,10 +178,10 @@ def prepare(species, source, mapping=None, out=None, *, internal_stop_policy='ma
     for pid,row in eligible.items(): groups[genes[pid]].append((pid,row['sequence']))
     if not groups:
         raise ValueError('No proteins passed sequence-level QC')
-    target = _layout_resource(out/f'{species}.faa')
+    target = _layout_resource(fasta_output if fasta_output is not None else out/f'{species}.faa')
     audit = []
     selected={}
-    with _layout_resource(target).open('w', encoding='ascii') as f:
+    with target.open('x', encoding='ascii') as f:
         for gene, variants in sorted(groups.items()):
             chosen = sorted(variants, key=lambda x:(-len(x[1]),x[0]))[0]
             prepared = species+'__'+gene
@@ -198,8 +199,10 @@ def prepare(species, source, mapping=None, out=None, *, internal_stop_policy='ma
             duplicate_record_count=row['duplicate_record_count'],identical_duplicate_count=row['identical_duplicate_count'],
             gene_assignment_method=sources.get(pid,''),decision=decision))
     fields=list(audit[0])
-    write_tsv(_layout_resource(out/'identifier_map.tsv'), fields, audit)
-    write_tsv(_layout_resource(out/'sequence_qc.tsv'), fields, audit)
+    identifier_map=_layout_resource(out/'identifier_map.tsv')
+    qc_report=_layout_resource(out/'sequence_qc.tsv')
+    write_tsv(identifier_map, fields, audit)
+    stage_readonly(identifier_map,qc_report,portable=True)
     (_layout_resource(out/'preparation.json')).write_text(json.dumps(dict(pipeline_version='1.0',species=species,
         input_protein_ids=len(raw_by_id),input_fasta_records=sum(len(x) for x in raw_by_id.values()),
         genes=len(groups),sequence_qc_thresholds=qc,
@@ -213,7 +216,7 @@ def prepare(species, source, mapping=None, out=None, *, internal_stop_policy='ma
             internal_stop_sites=sum(r['internal_stops_masked'] for r in audit),
             duplicate_ids=sum(r['duplicate_record_count']>1 for r in audit),
             cdhit_fallback_proteins=sum(r['gene_assignment_method']=='cd-hit_98pct_short_coverage_90pct' for r in audit),
-            report_sha256=digest(_layout_resource(out/'sequence_qc.tsv'))),
+            report_sha256=digest(qc_report)),
         input_fasta=str(_layout_resource(source).resolve()),input_sha256=digest(source),
         mapping=str(_layout_resource(mapping).resolve()) if mapping is not None else None,
         mapping_sha256=digest(mapping) if mapping is not None else None,

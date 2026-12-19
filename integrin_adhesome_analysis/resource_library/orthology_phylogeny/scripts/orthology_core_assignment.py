@@ -23,6 +23,7 @@ if str(_LAYOUT_BUNDLE_ROOT) not in sys.path:
 from pipeline_paths import (activate as _layout_activate, default_thread_count as _default_thread_count,
                             warn_slow_wsl_mounts as _warn_slow_wsl_mounts)
 _layout_activate()
+from shared_inputs import stage_readonly
 from resource_library.orthology_phylogeny.scripts.tool_versions import (
     orthofinder_log_error, require_core_assignment_numpy, require_orthofinder,
 )
@@ -319,17 +320,19 @@ def execute(args):
         state = dict(settings=settings, status='preparing')
     core_input = inference / 'core_input'
     added_input = inference / 'added_input'
+    for folder, group in ((core_input, core), (added_input, added)):
+        folder.mkdir(parents=True, exist_ok=True)
+        for entry in group:
+            source = (panel / entry['fasta']).resolve()
+            target = folder / f"{entry['species']}.faa"
+            if target.exists() or target.is_symlink():
+                if not target.is_file() or sha256(target) != input_hashes[entry['species']]:
+                    raise ValueError(f'Staged OrthoFinder input missing or changed: {target}')
+            elif state.get('inputs_prepared'):
+                raise ValueError(f'Staged OrthoFinder input missing: {target}')
+            else:
+                stage_readonly(source, target)
     if not state.get('inputs_prepared'):
-        for folder, group in ((core_input, core), (added_input, added)):
-            folder.mkdir(parents=True, exist_ok=True)
-            for entry in group:
-                source = (panel / entry['fasta']).resolve() if not Path(entry['fasta']).is_absolute() else Path(entry['fasta'])
-                target = folder / f"{entry['species']}.faa"
-                if target.exists():
-                    if sha256(target) != sha256(source):
-                        raise ValueError(f'Interrupted input staging contains a changed file: {target}')
-                else:
-                    shutil.copyfile(source, target)
         state['inputs_prepared'] = True
         state['status'] = 'inputs_prepared'
         state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')

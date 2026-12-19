@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'integrin_adhesome_analysis/resource_library/scripts'))
 from input_dependencies import deployment_source_digest
 EXCLUDED={'__pycache__','.git','cache','results','runs','input','inputs','validation','validation_reports',
-          'test','tests','fixtures','testdata','contextual_evidence','.pytest_cache'}
+          'test','tests','fixtures','testdata','contextual_evidence','.pytest_cache','.ipynb_checkpoints'}
 
 
 def source_files(root=ROOT):
