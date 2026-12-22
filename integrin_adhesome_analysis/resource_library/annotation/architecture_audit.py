@@ -9,8 +9,7 @@ import tempfile
 from pipeline_paths import CONFIG, VALIDATION
 
 
-REQUIRED = ('Specie', 'protein_id', 'putative_audited_family', 'grade', 'length',
-            'Pfam_architecture', 'NCBI_CDD_architecture')
+REQUIRED = ('Specie', 'protein_id', 'putative_audited_family', 'grade', 'length')
 DEFAULT_RULES = CONFIG / 'annotation/architecture_audit_rules.json'
 DEFAULT_REFERENCE_PANEL = CONFIG / 'annotation/architecture_reference_panel.tsv'
 DEFAULT_REFERENCE_SNAPSHOT = CONFIG / 'annotation/architecture_reference_snapshot.tsv'
@@ -94,7 +93,7 @@ def read_audit(path, sheet):
             if len(values) != len(headers):
                 raise ValueError(f'Stage 2 input row {line} has a different column count from its header')
             row = dict(zip(headers, values))
-            for field in (*REQUIRED, 'protein_name', 'Orthology_Orthogroup', 'family_decision'):
+            for field in (*REQUIRED, 'Pfam_architecture', 'NCBI_CDD_architecture', 'protein_name', 'Orthology_Orthogroup', 'family_decision'):
                 value = row.get(field)
                 row[field] = str(value if value is not None else '').strip()
             key = row['Specie'], row['protein_id']
@@ -138,7 +137,16 @@ def selected_cdd(path):
         required = ('sequence_id', 'accession', 'start', 'end')
         if not columns:
             return []
+        if columns == ('evidence_status',):
+            # The audit report deliberately represents an empty evidence type
+            # with this single status row instead of an empty worksheet.
+            if all(values == ('No records supplied for this evidence type',)
+                   or not any(values) for values in stream):
+                return []
+            raise ValueError('Unexpected CDD evidence status worksheet')
         if not set(required) <= set(columns):
+            if not any(any(value is not None and value != '' for value in values) for values in stream):
+                return []  # An empty optional evidence sheet may have had its columns compacted.
             raise ValueError('The NCBI_CDD_selected_hits sheet lacks the accession or coordinate columns')
         evidence = ('short_name', 'hit_type', 'hit_category', 'incomplete', 'interpretation', 'evalue', 'bitscore',
                     'specific_bitscore_cutoff', 'specific_evalue_cutoff', 'specific_threshold_met', 'model_coverage')

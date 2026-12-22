@@ -273,6 +273,44 @@ python -B maintenance/assess_species_calibrator_recovery.py \
 
 Run `architecture-audit` in a new directory with `--homology-run runs/calibrator_recovery`. Use the same control FASTA and labels in both commands. The two recovery tables report positives and negatives by species and match method, including each Stage 2 grade.
 
+### Molecular systems reconstruction and evidence weighting
+
+Use `post-analysis` after the target audit. It connects the existing post-hoc and architecture reviews, the curated molecular reference registry, functional tiers, mechanistic network projection and the existing family-requirement evaluator. It also accepts a manually reviewed candidate workbook directly. It does not require new orthology or tree inference.
+
+For a new Stage 2 result, supply the exact candidate FASTA and any saved motif context. For example:
+
+~~~bash
+python -B main/adhesome_workflow.py post-analysis \
+  --audit runs/audit_with_orthology/Stage_2_output.xlsx \
+  --fasta runs/targets/target/handoff/external_candidates.faa \
+  --evidence-fasta runs/targets/target/handoff/external_candidates.faa \
+  --cdd runs/targets/target/annotation/motifs/CDD_hits.tsv \
+  --motifs runs/targets/target/annotation/motifs/adhesion_motif_annotations_by_family \
+  --topology returned/context/deeptmhmm_predicted_topologies.3line \
+  --out runs/molecular_reconstruction --threads 4
+~~~
+
+Substitute the actual paths in your run. Only the candidate input, FASTA and output directory are required. The CDD, motif and topology sources are optional; missing or unverified context remains unassessed. Saved CDD, catalytic and evolutionary results require the FASTA used to obtain them. Supply `--refinement` and `--architecture` to reuse completed reviews. Use `--reviewed PATH` in place of `--audit PATH` when a candidate workbook already has reviewed family and architecture decisions and functional tiers. This preserves those manually curated decisions. `--evidence-dir` accepts a saved atlas evidence directory containing `candidates.faa`, `domain_evidence.tsv`, `domain_catalytic_assessment.tsv` and `evolutionary_observations.json`. `--motifs` points to existing indexed motif exports; the pipeline reads them in place.
+
+The [reference registry](../config/post_analysis/reference_registry.json) consolidates the reviewed template IDs, mechanistic alternatives, family tier and role mappings, literature provenance, conditional requirements and evaluated feature definitions. Use `--registry` to select a revised curated registry. `--prior-network` optionally supplies the original node, proposed-edge and edge-feature tables for reuse of exact reviewed candidate/endpoint evidence. If this directory contains the reconciled `final evidence/` release, the workflow uses its verified tables and reviewed provenance. The saved scoring-source contract checks FASTA, CDD, catalytic and evolutionary data, topology, indexed motif files, Pfam accessions and rule configuration before reusing the reconciled scores. Changed evidence triggers current assessment. Reviewed alignment anchors and exact pair observations may be supplied with `--alignment-anchors` and `--pair-evidence`.
+
+`--stop-after review` publishes the reviewed candidate library. `--stop-after network` also constructs the classified candidates and the node/edge libraries. Repeat the same command with `--resume` to complete weighting; verified earlier stages and matching cached candidate requirements are reused. Changed inputs cause affected stages to be rebuilt. The original input files are consumed in place.
+
+| Principal output | Contents |
+| --- | --- |
+| `reviewed_candidate_library.tsv` | Original audit and reviewed annotations, including unresolved and divergent candidates |
+| `classified_candidate_library.tsv` | Functional-tier decisions, rationale and provenance |
+| `node_library.csv` | Eligible molecular nodes and scoped computational requirements |
+| `proposed_edge_library.csv` | Same-species mechanisms, endpoint roles, requirements and alternatives |
+| `weighted_node_library.csv` | Node evidence scored with the 40/35/25 allocation and coverage |
+| `weighted_edge_library.csv` | Endpoint support and separate pair-feature compatibility |
+| `requirement_assessment_ledger.jsonl` | Stable requirement and observation identifiers, scores, evidence and unresolved conditions |
+| `post_analysis_manifest.json`, `assessment_metadata.json` | Input/output hashes, stage status, assessment summaries and validation counts |
+
+See the [manual](MANUAL.md#molecular-reconstruction-and-weighted-evidence) for interpretation. The hidden `.assessment_cache` directory contains reusable assessment and motif indices. The large input libraries are reused, with no combined motif export.
+
+For larger cohorts, use `--stop-after network` to inspect the proposed network before weighting. Set `--max-proposed-edges N` to place an explicit limit on the number of unique proposed edges. The workflow stops if the limit is exceeded, so a truncated network cannot be mistaken for a completed reconstruction. Choose a higher limit and repeat with `--resume` if the complete network is appropriate. Keep each concurrently executing workflow in a separate output directory. Use `--assessment-cache PATH` to reuse a persistent, evidence-checked cache across sequential runs. Completed post-analysis stages are reused by ordered input content hashes and output checksums, allowing the input bundle to be relocated with the same file names and contents.
+
 ### Calibrator annotation of candidate orthogroups
 
 Target runs write this supplementary assessment under `target/posthoc_orthogroups/` when calibration controls are available. To review an existing set of per-orthogroup **unaligned** FASTAs independently:

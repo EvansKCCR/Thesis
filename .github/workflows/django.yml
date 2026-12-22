@@ -62,6 +62,7 @@ jobs:
         run: |
           python -B integrin_adhesome_analysis/main/run_pipeline.py --help
           python -B integrin_adhesome_analysis/main/adhesome_workflow.py --help
+          python -B integrin_adhesome_analysis/main/adhesome_workflow.py post-analysis --help
           python -B integrin_adhesome_analysis/resource_library/adhesome_ml/classifier.py --help
           python -B homology_retrieval/reciprocal_blast.py --help
           python -B independent_family_phylogeny/run_phylogeny.py --help

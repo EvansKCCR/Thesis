@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -68,7 +69,17 @@ def digest(path):
 
 
 def dump(path, value):
-    _layout_resource(Path(path)).write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8')
+    path=_layout_resource(Path(path))
+    temporary=None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',newline='\n',dir=path.parent,
+                                         prefix='.'+path.name+'-',suffix='.partial',delete=False) as handle:
+            temporary=Path(handle.name)
+            json.dump(value,handle,indent=2)
+            handle.write('\n')
+        temporary.replace(path)
+    finally:
+        if temporary is not None and temporary.exists():temporary.unlink()
 
 
 def audit_configuration(coverage=DEFAULT_FAMILY_COVERAGE):
@@ -106,16 +117,17 @@ def fasta(path):
             if ident in result or not seq or set(seq)-set('ACDEFGHIKLMNPQRSTVWYBXZJUO'):
                 raise ValueError(f'Duplicate ID, empty or invalid sequence: {path}: {ident}')
             result[ident] = seq
-    for line in _layout_resource(Path(path)).read_text(encoding='utf-8-sig').splitlines():
-        if line.startswith('>'):
-            save()
-            if not line[1:].strip():
-                raise ValueError(f'Empty FASTA header: {path}')
-            ident, chunks = line[1:].split()[0], []
-        elif line.strip():
-            if ident is None:
-                raise ValueError(f'Sequence before header: {path}')
-            chunks.append(''.join(line.split()))
+    with _layout_resource(Path(path)).open(encoding='utf-8-sig') as handle:
+        for line in handle:
+            if line.startswith('>'):
+                save()
+                if not line[1:].strip():
+                    raise ValueError(f'Empty FASTA header: {path}')
+                ident, chunks = line[1:].split()[0], []
+            elif line.strip():
+                if ident is None:
+                    raise ValueError(f'Sequence before header: {path}')
+                chunks.append(''.join(line.split()))
     save()
     if not result:
         raise ValueError(f'Empty FASTA: {path}')
@@ -123,7 +135,9 @@ def fasta(path):
 
 
 def write_fasta(path, seqs):
-    _layout_resource(Path(path)).write_text(''.join(f'>{k}\n{v}\n' for k,v in sorted(seqs.items())), encoding='ascii')
+    with _layout_resource(Path(path)).open('w',encoding='ascii',newline='\n') as handle:
+        for identifier,sequence in sorted(seqs.items()):
+            handle.write(f'>{identifier}\n{sequence}\n')
 
 
 def matches_fasta_export(path, sequences):
@@ -168,21 +182,12 @@ def execute(command, logdir, label=None):
             proc=subprocess.Popen(record['command'],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                                   text=True,encoding='utf-8',errors='replace',bufsize=1)
             assert proc.stdout is not None
-            # OrthoFinder and several bioinformatics tools update progress with
-            # carriage returns rather than newlines. Read character-wise so
-            # those updates reach the terminal while the command is running.
-            buffer=[]
-            while True:
-                char=proc.stdout.read(1)
-                if char=='':break
-                log.write(char)
-                if char in ('\r','\n'):
-                    if buffer:print(''.join(buffer),flush=True)
-                    buffer.clear()
-                    log.flush()
-                else:buffer.append(char)
-            if buffer:
-                print(''.join(buffer),flush=True)
+            # Text mode recognizes CR, LF and CRLF progress records. Stream complete
+            # records so huge inference logs do not incur per-character I/O overhead.
+            for line in proc.stdout:
+                log.write(line)
+                if line.rstrip('\r\n'):print(line.rstrip('\r\n'),flush=True)
+                log.flush()
             log.flush()
             exit_code=proc.wait()
             proc.stdout.close()
@@ -1581,6 +1586,8 @@ def main(argv=None):
     s.set_defaults(func=report_refinement)
     from architecture_audit import add_command as add_architecture_audit_command
     add_architecture_audit_command(sub)
+    from resource_library.post_analysis.post_analysis import add_command as add_post_analysis_command
+    add_post_analysis_command(sub)
     s=sub.add_parser('recover',help='Resume a checkpointed failed downstream run in place')
     s.add_argument('--run',type=Path,required=True,help='Failed downstream directory or its parent annotation directory')
     identity_switch=s.add_mutually_exclusive_group()

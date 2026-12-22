@@ -12,6 +12,10 @@ import tempfile
 import time
 from pathlib import Path
 
+_SCRIPTS=Path(__file__).resolve().parents[1]/'scripts'
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0,str(_SCRIPTS))
+
 SCHEMA='calibration_context_raw_sequence_features_v1'
 BLAST_FIELDS='qseqid sseqid pident length qstart qend sstart send evalue bitscore qlen slen'
 BUILDERS=('classifier.py','family_gate.py','raw_sequence_features.py','cdd_features.py',

@@ -11,15 +11,15 @@ REPORT_DIR ?= validation_reports/deployment
 USE_ACTIVE_ENV ?= 0
 ENV_MANAGER ?= auto
 
-HOST_PROFILE := $(shell \
-	if [ -n "$$WSL_DISTRO_NAME" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null || grep -qi microsoft /proc/version 2>/dev/null; then \
+HOST_PROFILE ?= $(shell \
+	if [ -n "$${WSL_DISTRO_NAME:-}$${WSL_INTEROP:-}" ] || grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null || grep -qi microsoft /proc/version 2>/dev/null; then \
 		printf WSL; \
-	elif [ -n "$$SLURM_JOB_ID$$SLURM_JOBID$$PBS_JOBID$$PBS_ENVIRONMENT$$LSB_JOBID$$LSB_DJOB_NUMPROC$$SGE_JOB_ID$$NSLOTS$$LSF_ENVDIR$$MODULESHOME$$LMOD_CMD" ]; then \
+	elif [ -n "$${SLURM_JOB_ID:-}$${SLURM_JOBID:-}$${PBS_JOBID:-}$${PBS_ENVIRONMENT:-}$${LSB_JOBID:-}$${LSB_DJOB_NUMPROC:-}$${SGE_JOB_ID:-}$${NSLOTS:-}$${LSF_ENVDIR:-}$${MODULESHOME:-}$${LMOD_CMD:-}" ]; then \
 		printf HPC; \
 	else printf Linux; fi)
 AUTO_THREADS := $(shell \
-	for value in "$$SLURM_CPUS_PER_TASK" "$$PBS_NP" "$$PBS_NUM_PPN" "$$NCPUS" "$$NSLOTS" "$$LSB_DJOB_NUMPROC"; do \
-		case "$$value" in ''|*[!0-9]*) ;; *) printf '%s' "$$value"; exit 0;; esac; \
+	for value in "$${SLURM_CPUS_PER_TASK:-}" "$${PBS_NUM_PPN:-}" "$${NCPUS:-}" "$${NSLOTS:-}" "$${LSB_DJOB_NUMPROC:-}" "$${PBS_NP:-}"; do \
+		if [[ "$$value" =~ ^[1-9][0-9]*$$ ]]; then printf '%s' "$$value"; exit 0; fi; \
 	done; nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || printf 4)
 THREADS ?= $(AUTO_THREADS)
 
@@ -74,7 +74,7 @@ prepare: info
 	    echo "Environment '$(ENV_NAME)' already exists; preserving it. Use 'make env-update' to reconcile it explicitly."
 	  else
 	    echo "Creating '$(ENV_NAME)' from $(ENV_FILE) with $$manager."
-	    "$$manager" env create -f '$(ENV_FILE)' -y
+	    "$$manager" env create -n '$(ENV_NAME)' -f '$(ENV_FILE)' -y
 	  fi
 	fi
 	$(MAKE) preflight USE_ACTIVE_ENV='$(USE_ACTIVE_ENV)' ENV_NAME='$(ENV_NAME)' ENV_MANAGER='$(ENV_MANAGER)' REPORT_DIR='$(REPORT_DIR)'
@@ -88,7 +88,7 @@ env-create:
 	  elif command -v micromamba >/dev/null 2>&1; then manager=micromamba;
 	  else echo 'Install/load Conda, Mamba or Micromamba first.' >&2; exit 2; fi
 	fi
-	"$$manager" env create -f '$(ENV_FILE)' -y
+	"$$manager" env create -n '$(ENV_NAME)' -f '$(ENV_FILE)' -y
 
 env-update:
 	@set -euo pipefail

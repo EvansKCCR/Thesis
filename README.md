@@ -1,6 +1,6 @@
 # Schistosoma integrin-adhesome analysis
 
-This toolkit identifies and annotates candidate adhesome-associated proteins in schistosomes. The main workflow accepts user-selected protein proteomes and combines sequence similarity, domain architecture and contextual evidence to report supported, provisional and unresolved family assignments. To replicate the Schistosoma adhesome reconstruction analysis, find the input files [here](https://drive.google.com/drive/folders/1H74cM8NYGQBeInISOukI-E6RoJHMwtt4?usp=sharing)
+This toolkit identifies and annotates candidate adhesome-associated proteins in schistosomes. The main workflow accepts user-selected protein proteomes and combines sequence similarity, domain architecture and contextual evidence to report supported, provisional and unresolved family assignments. It also reconstructs candidate molecular networks from reviewed annotations and evaluates the computational evidence for individual proteins and proposed relationships. To replicate the Schistosoma adhesome reconstruction analysis, find the input files [here](https://drive.google.com/drive/folders/1H74cM8NYGQBeInISOukI-E6RoJHMwtt4?usp=sharing).
 
 ## Start here
 
@@ -23,12 +23,15 @@ A fresh clone provides the software, reusable resources and evaluation assets sh
 | [Independent family phylogeny](independent_family_phylogeny/README.md) | Build trees for selected orthogroups or family groupings |
 | [Candidate motif network](candidate_motif_network/README.md) | Evaluate motif loci and evolutionary context for candidate interactions |
 | [Post hoc family refinement](schisto_pfam_cdd_reclassify/README_local_Pfam_CDD_reclassification.md) | Review unresolved assignments and flag conflicting domain evidence in a saved audit |
+| [Molecular reconstruction and evidence weighting](integrin_adhesome_analysis/docs/WORKFLOW.md#molecular-systems-reconstruction-and-evidence-weighting) | Review architectures, assign functional tiers, reconstruct molecular networks and assess node, endpoint and pair-specific evidence |
 | [Standalone classifier](integrin_adhesome_analysis/resource_library/adhesome_ml/README.md) | Predict adhesome membership and provisional families from protein sequences |
 | [Candidate reconciliation](reconciliation/docs/WORKFLOW.md) | Combine saved homology and audit evidence into an independent phylogeny input library |
 
 ## Interpret results
 
 The reports distinguish family assignment, exact protein identity, orthology and proposed interaction evidence. Treat confidence labels as support at the stated level. An orthogroup benchmark evaluates group reconstruction, while the calibration and validation reports evaluate candidate and family calls on their labelled cohorts.
+
+The molecular reconstruction uses a curated registry of 98 mechanistic templates, with separate node, endpoint and pair-feature assessments. Its weighted tables and requirement-assessment ledger preserve divergent architectures, conditional molecular mechanisms, evidence coverage and unresolved observations. The resulting network represents a computational blueprint for subsequent biological investigation.
 
 ## Support and licensing
 

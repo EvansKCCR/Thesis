@@ -48,13 +48,21 @@ def graph(workflow='all', phylogeny=False, calibration=True, reference_only=Fals
         add(gate+'.external_context', [gate+'.detection'], gate+'/returned/context', optional=True)
         add(gate+'.motifs', [gate+'.external_context'], gate+'/annotation/workflow_manifest.json')
         add(gate+'.references', [gate+'.motifs'], gate+'/downstream/references/panel.auto.json', ['reference_raw'])
-        add(gate+'.orthology', [gate+'.references'], gate+'/downstream/orthology/workflow_manifest.json')
-        add(gate+'.benchmark', [gate+'.orthology'], gate+'/downstream/benchmark/summary.json', ['benchmark_refogs','benchmark_input'], True)
-        add(gate+'.audit', [gate+'.orthology'], gate+'/downstream/final/audited_family_assignments.tsv',
-            ['negative_exclusion_fasta','negative_exclusion_labels'],soft_after=[gate+'.benchmark'])
+        add(gate+'.panel', [gate+'.references'], gate+'/downstream/panel/workflow_manifest.json')
+        if gate=='target':
+            add(gate+'.orthology', [gate+'.panel'], gate+'/downstream/orthology/workflow_manifest.json')
+            add(gate+'.benchmark', [gate+'.orthology'], gate+'/downstream/benchmark/summary.json', ['benchmark_refogs','benchmark_input'], True)
+            add(gate+'.audit', [gate+'.orthology'], gate+'/downstream/final/audited_family_assignments.tsv',
+                ['negative_exclusion_fasta','negative_exclusion_labels'],soft_after=[gate+'.benchmark'])
+            if phylogeny:
+                add(gate+'.phylogeny', [gate+'.audit'], gate+'/downstream/phylogeny/run_summary.json', optional=True)
+            add(gate+'.post_analysis_review',[gate+'.audit'],gate+'/post_analysis/reviewed_candidate_library.tsv',optional=True)
+            add(gate+'.post_analysis_network',[gate+'.post_analysis_review'],gate+'/post_analysis/proposed_edge_library.csv',optional=True)
+            add(gate+'.post_analysis_weighting',[gate+'.post_analysis_network'],gate+'/post_analysis/requirement_assessment_ledger.jsonl',optional=True)
+        else:
+            add(gate+'.audit',[gate+'.panel'],gate+'/downstream/final/audited_family_assignments.tsv',
+                ['negative_exclusion_fasta','negative_exclusion_labels'])
         add(gate+'.report', [gate+'.audit'], gate+'/reports/'+('validation_review.html' if gate=='validation' else 'report.html'))
-        if phylogeny:
-            add(gate+'.phylogeny', [gate+'.audit'], gate+'/downstream/phylogeny/summary.json', optional=True)
     if workflow in ('all', 'homology', 'reconciliation'):
         add('homology.rbh', [], 'homology/rbh_candidates.faa', ['curated_references','target_raw']+([] if reference_only else ['reference_raw']))
     if workflow in ('all', 'reconciliation'):
@@ -148,9 +156,19 @@ def audit(root=ROOT, workflow='all', clean_state=True, phylogeny=False, registry
         'independent_phylogeny': bundle/'independent_family_phylogeny/run_phylogeny.py',
         'posthoc_refinement': bundle/'schisto_pfam_cdd_reclassify/schisto_pfam_cdd_reclassify.py',
         'posthoc_input_adapter': bundle/'schisto_pfam_cdd_reclassify/stage2_io.py',
-        'posthoc_reporting': bundle/'schisto_pfam_cdd_reclassify/report_posthoc.py'}
+        'posthoc_reporting': bundle/'schisto_pfam_cdd_reclassify/report_posthoc.py',
+        'architecture_review': root/'resource_library/annotation/architecture_audit.py',
+        'post_analysis': root/'resource_library/post_analysis/post_analysis.py'}
     for name, path in entrypoints.items():
         record('Stage entry point: '+name, path.is_file(), str(path.relative_to(bundle)))
+    post_reference=configs.get('config/post_analysis/reference_registry.json',{})
+    template_ids=[entry.get('template_id') for entry in post_reference.get('templates',[])]
+    known_nodes=set(post_reference.get('known_nodes',{}))|set(post_reference.get('nonprotein_nodes',{}))
+    reference_edges=post_reference.get('curated_edges',[])
+    record('Molecular reconstruction registry',bool(template_ids) and None not in template_ids and len(template_ids)==len(set(template_ids))
+           and all(edge['Template_ID'] in template_ids and {edge['Source_protein_id'],edge['Target_protein_id']}<=known_nodes for edge in reference_edges)
+           and bool(post_reference.get('family_requirements',{}).get('requirements')),
+           dict(templates=len(template_ids),curated_edges=len(reference_edges),known_nodes=len(known_nodes)))
     # Check deployed HMM/library membership, not target/reference proteomes.
     hmm = root/'resource_library/detection/databases/pfam/adhesome_v1.0.hmm'
     manifest = root/'config/detection/adhesome_pfam_manifest.csv'
@@ -222,7 +240,7 @@ def audit(root=ROOT, workflow='all', clean_state=True, phylogeny=False, registry
     protected=[registry.path_for(name) for name in ('target_raw','reference_raw')]
     safe=len(set(destinations))==len(destinations) and not any(base in Path(value).parents for value in destinations for base in protected)
     record('Output destinations',safe,'Separate gate/downstream namespaces and independent bundle outputs; no directories created')
-    record('Stage dependency graph', True, f'{len(nodes)} conditional stages topologically ordered; benchmark is a soft audit dependency; phylogeny follows audit')
+    record('Stage dependency graph', True, f'{len(nodes)} conditional stages topologically ordered; target orthology and optional post-analysis are separate from annotation-only evaluation gates')
     record('Raw-input paths', registry.path_for('reference_proteomes') == root/'input/reference_raw' and
            registry.path_for('target_proteomes') == root/'input/target_raw', 'Homology aliases resolve to main-project raw roots')
     record('Missing input handling', True, 'unidentified_input decisions recorded per requesting stage; mandatory stops cannot be disabled')
@@ -233,10 +251,11 @@ def audit(root=ROOT, workflow='all', clean_state=True, phylogeny=False, registry
     main_selected=any(n['gate'] in ('target','validation','calibration') for n in nodes)
     homology_selected=any(n['id']=='homology.rbh' for n in nodes)
     trees_selected=any(n['id']=='independent.tree' or n['id'].endswith('.phylogeny') for n in nodes)
-    required_tools=({'hmmsearch','hmmpress','blastp','makeblastdb','orthofinder','mafft'} if main_selected else set())
+    required_tools=({'hmmscan','hmmpress','blastp','makeblastdb'} if main_selected else set())
+    if any(n['id']=='target.orthology' for n in nodes):required_tools.add('orthofinder')
     if homology_selected:required_tools.update(('blastp','makeblastdb'))
     if trees_selected:required_tools.update(('mafft','trimal','iqtree'))
-    for name, candidates in {'hmmsearch':['hmmsearch'], 'hmmpress':['hmmpress'], 'blastp':['blastp'],
+    for name, candidates in {'hmmscan':['hmmscan'], 'hmmpress':['hmmpress'], 'blastp':['blastp'],
                               'makeblastdb':['makeblastdb'], 'orthofinder':['orthofinder'], 'mafft':['mafft'],
                               'trimal':['trimal'], 'iqtree':['iqtree','iqtree2','iqtree3']}.items():
         path = next((found for candidate in candidates if (found := shutil.which(candidate))), None)
