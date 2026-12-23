@@ -20,6 +20,7 @@ from build_adhesome_reference import apply_classification, check_candidates, dig
 from family_requirement_sources import digest, fasta, keyed, read_rows, pfam_catalog
 from network_reconstruction import reconstruct, evaluation_inputs, write_rows, reviewed_prior
 from evaluate_family_requirements import evaluate
+from family_reconciliation import candidate_report, audit_candidate_report, reconcile_orthogroups, select_species, load_portable_aliases, annotate_cohort, annotate_workflow_modules, orthogroup_ids
 
 REGISTRY=CONFIG/'post_analysis/reference_registry.json'
 REVIEWED='reviewed_candidate_library.tsv'
@@ -37,6 +38,9 @@ def add_command(subparsers):
     p.add_argument('--sheet',default='Audited_family_assignment')
     p.add_argument('--refinement',type=Path,help='Existing Stage_2_posthoc_refinement.tsv or its directory')
     p.add_argument('--architecture',type=Path,help='Existing final_architecture_annotations.tsv or its directory')
+    p.add_argument('--species',action='append',help='Restrict output to this audit species; repeat for multiple species (default: all)')
+    p.add_argument('--orthology',type=Path,help='Current candidate_report.tsv or orthology directory; verifies and completes current OG membership')
+    p.add_argument('--compartment-family-inventory',type=Path,help='Optional reviewed architecture inventory for this exact orthology run')
     p.add_argument('--registry',type=Path,default=REGISTRY,help='Reviewed consolidated reference and mechanism registry')
     p.add_argument('--fasta',type=Path,required=True,help='Current candidate FASTA with exact protein identifiers')
     p.add_argument('--evidence-dir',type=Path,help='Completed candidate motif evidence directory; detects domain/catalytic/evolutionary files and candidate FASTA')
@@ -108,7 +112,8 @@ def overlay_review(rows,review_path,registry,architecture=False,manual=False):
         reviewed=evidence[row['Specie'],row['protein_id']]
         if architecture:
             def group(value):
-                return '' if value.casefold() in {'none','na','n/a','unassigned','not_tested','-'} else value
+                groups=orthogroup_ids(value)
+                return next(iter(groups)) if len(groups)==1 else ''
             if group(reviewed.get('Orthology_Orthogroup','')) != group(row['Orthology_Orthogroup']) or float(reviewed['length'])!=float(row['length']):
                 raise ValueError('Architecture review identity mismatch: '+row['protein_id'])
             row.update({key:value for key,value in reviewed.items() if key.startswith(('architecture_','final_')) or key=='consolidated_architecture'})
@@ -134,6 +139,10 @@ def checked(path):
 
 def review_stage(args,source,registry,scratch):
     rows=normalize(read_candidates(source,args.sheet),registry)
+    report_path, report = audit_candidate_report(source,getattr(args,'orthology',None))
+    # The architecture review must use the same current orthogroup assignments.
+    # Preserve the audit evidence when the workbook already has membership.
+    reconcile_orthogroups(rows,report)
     refined=path_or_child(args.refinement,'Stage_2_posthoc_refinement.tsv')
     architecture=path_or_child(args.architecture,'final_architecture_annotations.tsv')
     if args.audit:
@@ -145,6 +154,10 @@ def review_stage(args,source,registry,scratch):
         if architecture is None:
             target=scratch/'architecture'
             command=[sys.executable,'-B',str(entry),'architecture-audit','--input',str(source),'--sheet',args.sheet,'--out',str(target),'--protein-fasta',str(args.fasta)]
+            if getattr(args,'orthology',None) and report_path:
+                command+=['--orthology',str(report_path)]
+            if getattr(args,'compartment_family_inventory',None):
+                command+=['--compartment-family-inventory',str(args.compartment_family_inventory)]
             run_review(command)
             architecture=target/'final_architecture_annotations.tsv'
     if refined:
@@ -160,6 +173,7 @@ def review_stage(args,source,registry,scratch):
             for row in rows:
                 values=lookup[row['Specie'],row['protein_id']]
                 row.update({k:v for k,v in values.items() if k.startswith(('architecture_','final_','inventory_','variant_')) and k not in row})
+    rows=select_species(rows,getattr(args,'species',None),registry.get('species_aliases',{}))
     write_tsv(scratch/REVIEWED,rows)
     return dict(candidates=len(rows),family_counts=dict(Counter(r['putative_audited_family'] for r in rows)),
                 review_mode='curated input' if args.reviewed else 'post-hoc and domain-architecture review')
@@ -222,6 +236,8 @@ def run(args):
     source=checked(path_or_child(args.reviewed or args.audit,'Stage_2_output.xlsx'))
     registry=json.loads(checked(args.registry).read_text(encoding='utf-8-sig'))
     sequences=fasta(checked(args.fasta))
+    report_path = candidate_report(args.orthology)[0] if getattr(args,'orthology',None) else None
+    inventory = checked(getattr(args,'compartment_family_inventory',None))
     out=args.out.resolve()
     if out.exists() and not args.resume: raise ValueError('Choose a new output directory or use --resume')
     out.mkdir(parents=True,exist_ok=True)
@@ -266,7 +282,7 @@ def run(args):
 
     refinement=checked(path_or_child(args.refinement,'Stage_2_posthoc_refinement.tsv'))
     architecture=checked(path_or_child(args.architecture,'final_architecture_annotations.tsv'))
-    review_code=[HERE/'post_analysis.py']
+    review_code=[HERE/'post_analysis.py',HERE/'family_reconciliation.py']
     if args.audit and (not refinement or not architecture):
         review_code+=[ROOT/'main/adhesome_workflow.py',*sorted((ROOT/'resource_library/annotation').glob('architecture_*.py')),
                       *sorted((CONFIG/'annotation').glob('architecture_*'))]
@@ -275,8 +291,8 @@ def run(args):
         refinement_bundle=ROOT.parent/'schisto_pfam_cdd_reclassify'
         review_code+=sorted(p for p in refinement_bundle.iterdir() if p.is_file() and p.suffix in {'.py','.json','.tsv','.csv'})
     detail=architecture.with_name('architecture_audit_evidence.tsv') if architecture else None
-    stage('review',[source,refinement,architecture,detail,*review_code]+([args.fasta] if args.audit and not architecture else []),
-          {'sheet':args.sheet,'curated':bool(args.reviewed),'species_aliases':registry.get('species_aliases',{})},[REVIEWED],lambda scratch:review_stage(args,source,registry,scratch))
+    stage('review',[source,refinement,architecture,detail,report_path,inventory,*review_code]+([args.fasta] if args.audit and not architecture else []),
+          {'sheet':args.sheet,'curated':bool(args.reviewed),'species_aliases':registry.get('species_aliases',{}),'species':getattr(args,'species',None)},[REVIEWED],lambda scratch:review_stage(args,source,registry,scratch))
     if args.stop_after=='review': return
 
     evidence_dir=args.evidence_dir or out/'unavailable_evidence'
@@ -293,7 +309,12 @@ def run(args):
 
     def network_stage(scratch):
         candidates=list(read_rows(out/REVIEWED,'\t'))
-        classified=apply_classification(candidates,registry['classification'])
+        for row in candidates:
+            if len(sequences.get(row['protein_id'],'')) != int(float(row['length'])):
+                raise ValueError('Candidate sequence missing or inconsistent with the audit: '+row['protein_id'])
+        aliases=load_portable_aliases(CONFIG)
+        classified=annotate_cohort(apply_classification(candidates,registry['classification'],aliases))
+        annotate_workflow_modules(classified,CONFIG,aliases)
         write_tsv(scratch/CLASSIFIED,classified)
         nodes,edges,summary=reconstruct(classified,registry,sequences,prior_root,max_edges=max_edges)
         if nodes: write_rows(scratch/NODE,nodes.values())
@@ -309,7 +330,7 @@ def run(args):
                        tiers=dict(Counter(r['Adhesome_tier'] for r in classified)),classified_candidates=len(classified))
         return summary
 
-    stage('network',[out/REVIEWED,args.registry,args.fasta,*prior_files,HERE/'network_reconstruction.py',HERE/'build_adhesome_reference.py',HERE/'post_analysis.py'],{'max_proposed_edges':max_edges},
+    stage('network',[out/REVIEWED,args.registry,args.fasta,*prior_files,HERE/'network_reconstruction.py',HERE/'build_adhesome_reference.py',HERE/'post_analysis.py',HERE/'family_reconciliation.py',CONFIG/'post_analysis/portable_family_aliases.json',CONFIG/'annotation/family_identity_rules.json',CONFIG/'annotation/architecture_family_profiles.json',CONFIG/'annotation/family_rules.json'],{'max_proposed_edges':max_edges},
           [CLASSIFIED,NODE,EDGE],network_stage)
     if args.stop_after=='network': return
 
@@ -336,6 +357,9 @@ def run(args):
             pfam_catalog=args.pfam_catalog,motif_dir=motif_dir,compact=True,prior_reviewed=bool(prior_review),snapshot_matches=matches)
         evaluate(params)
         metadata=json.loads((result/'assessment_metadata.json').read_text(encoding='utf-8'))
+        if evidence_fasta:
+            metadata['evidence_fasta']={'path':str(evidence_fasta.resolve()),'sha256':digest(evidence_fasta)}
+            (result/'assessment_metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         for name in WEIGHTED: (result/name).replace(scratch/name)
         return metadata
 

@@ -1588,6 +1588,8 @@ def main(argv=None):
     add_architecture_audit_command(sub)
     from resource_library.post_analysis.post_analysis import add_command as add_post_analysis_command
     add_post_analysis_command(sub)
+    from resource_library.post_analysis.orthogroup_consensus import add_command as add_consensus_command
+    add_consensus_command(sub)
     s=sub.add_parser('recover',help='Resume a checkpointed failed downstream run in place')
     s.add_argument('--run',type=Path,required=True,help='Failed downstream directory or its parent annotation directory')
     identity_switch=s.add_mutually_exclusive_group()

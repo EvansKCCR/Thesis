@@ -46,12 +46,14 @@ def protein_node(row, role, cfg, known, prior):
         Classification_basis=row.get('Classification_basis',''), Literature_source_URLs=row.get('Literature_source_URLs',''),
         Classification_replay_status=row.get('Classification_replay_status',''),
         Reference_family_for_tier=row.get('Reference_family_for_tier',''),
+        Current_workflow_module=row.get('Current_workflow_module',''),
+        Current_workflow_module_basis=row.get('Current_workflow_module_basis',''),
         Pfam_architecture=row.get('Pfam_architecture',''), CDD_architecture=row.get('NCBI_CDD_architecture',''),
         Architecture_status=row.get('architecture_match') or node.get('Architecture_status',''),
         Missing_domain_review=row.get('missing_domain') or node.get('Missing_domain_review',''),
         Taxonomic_class=row.get('Taxonomic_class',''), Reference_support=row.get('Orthology_reference_support',''),
         Node_membership=known.get('membership','Tier-assigned'), Node_claim_status='Computational blueprint hypothesis',
-        Family_config_id=cfg.get('family_id',''), Configured_requirements='', Existing_candidate_rule_ids=known.get('existing_candidate_rule_ids',''))
+        Family_config_id=cfg.get('family_id',''), Configured_requirements='', Existing_candidate_rule_ids=known.get('existing_candidate_rule_ids','') or ';'.join(json.loads(cfg.get('existing_rule_ids_family_union') or '[]')))
     for key in ('DeepLoc','DeepTMHMM','SignalP'):
         node[key] = row.get(key) or node.get(key,'')
     for key,value in row.items():
@@ -95,7 +97,7 @@ def reconstruct(classified, registry, sequences, prior_dir=None, max_edges=None)
         known = known_nodes.get(pid,{})
         if row.get('Classification_replay_status')=='SOURCE_NEGATIVE_EXCLUDED':
             continue
-        same = same_identity(row, known)
+        same = pid in exact
         if row['Adhesome_tier'] == UNASSIGNED and not same:
             continue
         reference=row.get('Reference_family_for_tier') or row['putative_audited_family']

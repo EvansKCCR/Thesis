@@ -100,6 +100,8 @@ The consolidated [reference registry](../config/post_analysis/reference_registry
 
 The post-analysis reads the completed audit or reviewed candidate library, matching FASTA, and available domain, topology and motif evidence. It produces the reviewed and classified candidate library, node and proposed edge tables, weighted tables, and requirement-level ledger.
 
+Maintain portable family correspondence in `config/post_analysis/portable_family_aliases.json` and consensus reference interaction templates in `config/post_analysis/consensus/`. Orthogroup identifiers belong to each inference run. The consensus command derives their correspondence from the current classified library and current candidate report, with candidate evidence assessed per species. Use the optional exact-run inventory only when its membership pertains to the current audit. Keep historical target membership and analysis results in the originating run directory.
+
 Use `--stop-after review` or `--stop-after network` to complete a subset of the stages. Repeat the same command with `--resume` to reuse verified completed stages and continue. The `--assessment-cache PATH` option allows sequential runs to share the persistent, evidence-checked assessment cache. Keep each active analysis in its own output directory.
 
 Preserve the 40/35/25 node component allocation, separate endpoint and pair-feature scores, coverage denominators and evidence states. The integrated publisher retains the supporting evidence and unresolved conditions in the assessment ledger. See the [post-analysis workflow](WORKFLOW.md#molecular-systems-reconstruction-and-evidence-weighting).

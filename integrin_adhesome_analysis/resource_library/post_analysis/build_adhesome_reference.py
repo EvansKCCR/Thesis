@@ -143,17 +143,13 @@ def make_classification(rows, old):
     return registry,compare
 
 
-def apply_classification(rows, registry):
+def apply_classification(rows, registry, aliases=None):
     check_candidates(rows); out=[]
-    names=collections.defaultdict(list)
-    def label(value):
-        return re.sub(r'[^a-z0-9]+',' ',value.casefold().replace('α','alpha').replace('β','beta')).strip()
-    for family in registry['defaults']:
-        names[label(family)].append(family)
+    from family_reconciliation import alias_index, resolve_family
+    names=alias_index(registry['defaults'], aliases or {})
     for r in rows:
         fam=r['putative_audited_family']; k=json.dumps(key(r),ensure_ascii=False);fp=fingerprint(r)
-        transfer=next((name for term in (fam,r.get('architecture_subfamily',''),r.get('architecture_family_umbrella',''))
-                       if term for name in names.get(label(term),[]) if len(names[label(term)])==1),'')
+        transfer=resolve_family(r,names)
         default=registry['defaults'].get(fam); matched=registry['known_candidate_fingerprints'].get(k)==fp
         override=registry['overrides'].get(k)
         if r.get('posthoc_status','').casefold()=='negative_excluded' or r.get('family_decision','').casefold() in {'negative','hard_negative','background_negative','excluded','rejected','negative_excluded'}:
@@ -165,12 +161,13 @@ def apply_classification(rows, registry):
         elif r.get('Review_status','').lower() == 'reviewed' and all(r.get(f) for f in ('Adhesome_tier','Classification_basis')):
             decision=classified(r)
             status='EXPLICIT_REVIEWED_ASSIGNMENT'
-        elif transfer and registry['defaults'][transfer]['Adhesome_tier'] != UNASSIGNED and r.get('architecture_match') in {
+        elif transfer and registry['defaults'][transfer]['Adhesome_tier'] != UNASSIGNED and r.get('final_assignment_role') != 'alternate_family' and r.get('architecture_match') in {
                 'exact','exact match','exact but divergent','exact_divergent','exact_but_divergent','partial','partial with extra feature substitution'} and r.get('final_audited_family') == fam and r.get('final_annotation_scope') in {
                 'specific_family','broad_family','divergent_family','architecture_family_candidate','fragment_candidate'}:
             decision=dict(registry['defaults'][transfer])
             decision['Classification_confidence']='Provisional architecture-supported family transfer'
             decision['Classification_basis']='Reviewed family dictionary ('+transfer+') and candidate-specific architecture: '+r.get('architecture_match_basis','')
+            decision['Evidence_scope_and_caveat']='Current candidate architecture and reviewed family-level functional correspondence'
             status='PROVISIONAL_ARCHITECTURE_SUPPORTED_TIER'
         else:
             # Fail closed for novel or altered molecular evidence, even when family name matches.

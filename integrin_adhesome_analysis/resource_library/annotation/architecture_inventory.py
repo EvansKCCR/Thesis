@@ -19,6 +19,8 @@ OG_PATTERN = re.compile(r'^OG\d{7}$')
 
 
 def read_inventory(path):
+    if path is None:
+        return [], ()
     path = Path(path)
     csv.field_size_limit(16 * 1024 * 1024)
     with path.open('r', encoding='utf-8-sig', newline='') as handle:
@@ -26,7 +28,7 @@ def read_inventory(path):
         fields = tuple(reader.fieldnames or ())
         if len(fields) != len(set(fields)) or set(REQUIRED) - set(fields):
             raise ValueError('Compartment-family inventory requires unique columns: ' + ', '.join(REQUIRED))
-        species_fields = tuple(field for field in fields if field.startswith('Schistosoma '))
+        species_fields = tuple(field for field in fields if field not in REQUIRED)
         records, seen = [], set()
         for line, raw in enumerate(reader, 2):
             row = {key: str(value or '').strip() for key, value in raw.items() if key is not None}
@@ -85,7 +87,26 @@ def _display_domain(domain, model_labels):
     return label.replace('_', ' ').strip() + ' domain'
 
 
-def apply_inventory_architecture_context(rows, observations, inventory_path, policy, domain_groups=None):
+def current_inventory(rows):
+    """Derive context from the current cohort's independently supported identities."""
+    species = tuple(sorted({r['Specie'] for r in rows}))
+    groups = defaultdict(list)
+    for row in rows:
+        og, family = row.get('Orthology_Orthogroup'), row.get('final_audited_family')
+        if (og and family and row.get('final_annotation_scope') in ('specific_family', 'broad_family', 'divergent_family')
+                and row.get('final_assignment_role') == 'adhesome_family'
+                and not re.search(r'exclu|negative|reject', str(row.get('family_decision', '')), re.I)):
+            groups[og, family].append(row)
+    records = []
+    for line, ((og, family), members) in enumerate(sorted(groups.items()), 2):
+        counts = Counter(row['Specie'] for row in members)
+        records.append(dict(Orthogroup=og, Family=family, Role='Current reviewed family', Branch='', Tier='',
+                            Candidates=len(members), Connected=0, Isolated=len(members),
+                            _source_row=line, _species_fields=species, **{sp:counts[sp] for sp in species}))
+    return records, species
+
+
+def apply_inventory_architecture_context(rows, observations, inventory_path, policy, domain_groups=None, *, cohort_inventory=False):
     """Annotate OG-linked architecture variants without promoting family identity."""
     if policy.get('schema_version') != '1.0':
         raise ValueError('Architecture inventory policy schema_version must be 1.0')
@@ -93,7 +114,8 @@ def apply_inventory_architecture_context(rows, observations, inventory_path, pol
                                                       'inventory_is_compartment_prediction',
                                                       'allow_family_promotion_from_inventory')):
         raise ValueError('Inventory context must not independently assign identity, compartment or promoted family calls')
-    inventory, species_fields = read_inventory(inventory_path)
+    inventory, species_fields = current_inventory(rows) if cohort_inventory else read_inventory(inventory_path)
+    inventory_source = str(Path(inventory_path).resolve()) if inventory_path else ('current independently reviewed candidate cohort' if cohort_inventory else 'no historical inventory')
     by_og = defaultdict(list)
     for record in inventory:
         by_og[record['Orthogroup']].append(record)
@@ -126,7 +148,7 @@ def apply_inventory_architecture_context(rows, observations, inventory_path, pol
             'architecture_inventory_branches': ';'.join(branches),
             'architecture_inventory_tiers': ';'.join(tiers),
             'architecture_inventory_source_rows': ';'.join(str(item['_source_row']) for item in records),
-            'architecture_inventory_source_file': str(Path(inventory_path).as_posix()),
+            'architecture_inventory_source_file': inventory_source,
             'architecture_inventory_species_counts': json.dumps([
                 {'source_row': item['_source_row'], 'family': item['Family'],
                  'counts': {name: int(item[name]) for name in item['_species_fields']}}
@@ -227,7 +249,7 @@ def apply_inventory_architecture_context(rows, observations, inventory_path, pol
             })
 
     metadata = {
-        'path': str(Path(inventory_path).resolve()),
+        'path': inventory_source,
         'policy_schema_version': policy['schema_version'],
         'policy_thresholds': {'minimum_variant_members': min_members,
                               'minimum_variant_species': min_species,

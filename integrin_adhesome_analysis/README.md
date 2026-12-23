@@ -68,3 +68,18 @@ python -B main/adhesome_workflow.py post-analysis \
 Adjust paths to your run layout. The audit and candidate FASTA are required. Supply the domain, motif and topology files when available. A manually reviewed candidate library can also be supplied using `--reviewed`.
 
 The post-analysis creates the reviewed and classified candidate tables, node and proposed edge libraries, `weighted_node_library.csv`, `weighted_edge_library.csv` and `requirement_assessment_ledger.jsonl`. Use `--resume` to continue completed stages, `--stop-after network` to inspect the proposed network before scoring, or `--assessment-cache PATH` to share the assessment cache across sequential runs. See the [workflow guide](docs/WORKFLOW.md#molecular-systems-reconstruction-and-evidence-weighting) for the complete input and output specification.
+
+Post-analysis works with any species represented in the current audit. Repeat `--species "Species name"` to select a subset, or omit it to use all species. The current audit supplies orthogroup membership automatically. Use `--orthology PATH` to explicitly reconcile it with the current candidate report.
+
+### Orthogroup consensus network
+
+After the post-analysis network stage has completed, transfer reference-family relationships to the current orthogroups and evaluate candidate-specific compatibility:
+
+~~~bash
+python -B main/adhesome_workflow.py consensus-network \
+  --post-analysis runs/molecular_reconstruction \
+  --fasta runs/handoff/external_candidates.faa \
+  --out runs/orthogroup_consensus
+~~~
+
+The two consensus tables and `consensus_report.json` use the current species, orthogroups and reviewed assignments. Completed categorical requirement observations are reused when available. See the [consensus workflow](docs/WORKFLOW.md#orthogroup-consensus-network) for evidence inputs and interpretation.

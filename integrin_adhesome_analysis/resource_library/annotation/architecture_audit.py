@@ -43,8 +43,9 @@ def add_command(subparsers):
     command.add_argument('--assessment-mode', choices=('references', 'legacy-rules'), default='references',
                          help='Evaluate architecture rules in both modes. Reference mode also compares reference architectures')
     command.add_argument('--rules', type=Path, default=DEFAULT_RULES, help='Domain equivalences and optional legacy family rules')
-    command.add_argument('--compartment-family-inventory', type=Path, default=DEFAULT_COMPARTMENT_INVENTORY,
-                         help='Orthogroup-linked family/module inventory used as contextual architecture reference')
+    command.add_argument('--compartment-family-inventory', type=Path,
+                         help='Optional reviewed inventory for these exact orthogroups; default reconciles the current cohort')
+    command.add_argument('--orthology', type=Path, help='Current candidate_report.tsv or orthology results directory')
     command.add_argument('--inventory-policy', type=Path, default=DEFAULT_INVENTORY_POLICY,
                          help='Divergent architecture support thresholds and non-promotion safeguards')
     references = command.add_mutually_exclusive_group()
@@ -197,7 +198,7 @@ def run(args):
     from architecture_benchmark import benchmark, read_json
     from architecture_checklist import TEMPLATE, checklist, read_sequence_evidence
     from architecture_cdd_resolution import structured_cdd_rows
-    from architecture_family_profiles import annotate_family_profiles
+    from architecture_family_profiles import annotate_family_profiles, reference_match
     from architecture_inventory import apply_inventory_architecture_context, apply_reviewed_variants
     from architecture_naming import NamingPolicy, apply_orthogroup_context
     from architecture_references import read_rows
@@ -210,6 +211,9 @@ def run(args):
     print(f'Architecture audit: reading {source}', flush=True)
     source_hash = digest(source)
     rows = read_audit(source, args.sheet)
+    from resource_library.post_analysis.family_reconciliation import audit_candidate_report, reconcile_orthogroups
+    report_path, report = audit_candidate_report(source, getattr(args, 'orthology', None))
+    reconcile_orthogroups(rows, report)
     rules = read_json(args.rules)
     families = read_json(FAMILY_RULES)
     if rules['schema_version'] != '1.0' or not rules['rules']:
@@ -249,11 +253,15 @@ def run(args):
         Path(__file__).with_name(name) for name in ('architecture_assessment.py', 'architecture_benchmark.py',
                                                   'architecture_naming.py', 'architecture_cdd_resolution.py',
                                                   'architecture_inventory.py')),
-        args.compartment_family_inventory, args.inventory_policy, FAMILY_PROFILES, CDD_REFERENCE_PROFILES,
+        args.inventory_policy, FAMILY_PROFILES, CDD_REFERENCE_PROFILES,
         Path(__file__).with_name('architecture_family_profiles.py'), UMBRELLA_RULES, ARCHITECTURE_CATALOGUE,
         POSITIVE_CONTROL_PROFILE_METADATA,
         Path(__file__).with_name('architecture_umbrellas.py'), Path(__file__).with_name('architecture_checklist.py'),
         *args.protein_fasta]
+    if args.compartment_family_inventory is not None:
+        inputs.append(args.compartment_family_inventory)
+    if report_path:
+        inputs.append(report_path)
     if use_rules:
         inputs.append(DEFAULT_REFERENCE_PANEL)
     if args.target_domain_hits:
@@ -276,6 +284,19 @@ def run(args):
     control_profile_metadata = read_json(POSITIVE_CONTROL_PROFILE_METADATA)
     umbrella_summary = annotate_umbrellas(final, ARCHITECTURE_CATALOGUE, read_json(UMBRELLA_RULES),
                                           rules, cdd_index, canonical)
+    if args.compartment_family_inventory is None:
+        # OrthoFinder group numbers are local to a run. Portable profiles and
+        # independently reviewed members of the current groups establish context.
+        final = apply_orthogroup_context(final, naming_config, rules.get('domain_groups', {}), canonical)
+        reviewed_labels = {i: {key: row[key] for key in ('architecture_variant_annotation','architecture_variant_relation','architecture_variant_domains','architecture_divergence_provenance','architecture_variant_status') if key in row}
+                           for i,row in enumerate(final) if row.get('architecture_reviewed_variant_status') == 'assigned'}
+        final, inventory_architectures, inventory_metadata = apply_inventory_architecture_context(
+            final, final, None, inventory_policy, rules.get('domain_groups', {}), cohort_inventory=True)
+        for i, values in reviewed_labels.items():
+            final[i].update(values)
+        for row in final:
+            if row.get('architecture_context_status') in {'orthogroup_divergent_family_candidate', 'orthogroup_supported_fusion_domain', 'orthogroup_supported_fragment_candidate'}:
+                row['architecture_match'], row['architecture_match_basis'] = reference_match(row)
     sequence_evidence = read_sequence_evidence(args.protein_fasta, final)
     checklist_rows = checklist(final, sequence_evidence, bool(args.protein_fasta), rules, cdd_index, canonical)
     inventory_variant_labels = {}

@@ -311,6 +311,29 @@ See the [manual](MANUAL.md#molecular-reconstruction-and-weighted-evidence) for i
 
 For larger cohorts, use `--stop-after network` to inspect the proposed network before weighting. Set `--max-proposed-edges N` to place an explicit limit on the number of unique proposed edges. The workflow stops if the limit is exceeded, so a truncated network cannot be mistaken for a completed reconstruction. Choose a higher limit and repeat with `--resume` if the complete network is appropriate. Keep each concurrently executing workflow in a separate output directory. Use `--assessment-cache PATH` to reuse a persistent, evidence-checked cache across sequential runs. Completed post-analysis stages are reused by ordered input content hashes and output checksums, allowing the input bundle to be relocated with the same file names and contents.
 
+### Orthogroup consensus network
+
+Post-analysis derives the species panel from the selected current audit. For a subset, repeat `--species "Species name"` on the post-analysis command. The architecture review uses the current orthogroup memberships and portable reviewed architecture profiles by default. For a saved audit with an embedded candidate orthology report, the report is reconciled automatically. Alternatively, supply `--orthology runs/.../orthology` or the current `candidates/candidate_report.tsv`. An ambiguous group assignment remains unassigned; conflicting membership in the audit and report stops reconciliation. The optional `--compartment-family-inventory` is intended only for a reviewed inventory of the same current orthology run.
+
+The independently runnable consensus projection reads a completed post-analysis network checkpoint and the corresponding candidate FASTA:
+
+~~~bash
+python -B main/adhesome_workflow.py consensus-network \
+  --post-analysis runs/molecular_reconstruction \
+  --fasta runs/targets/target/handoff/external_candidates.faa \
+  --out runs/orthogroup_consensus
+~~~
+
+Repeat `--species` to restrict the projection to one or several species represented in the classified library. Supply `--orthology PATH` to check the current report explicitly. A completed weighting stage supplies the sequence-verified categorical requirement ledger automatically. For additional saved domain, catalytic, evolutionary or topology observations, provide `--evidence-dir PATH` or the explicit `--cdd`, `--catalytic`, `--evolutionary`, `--topology` and corresponding `--evidence-fasta` paths. Earlier network-only checkpoints are also supported, with unavailable features left unassessed. Use `--max-candidate-pairs N` to limit the assessment workload.
+
+The portable [consensus reference library](../config/post_analysis/consensus) separates the source interaction rows, human-symbol family correspondence, reviewed pair templates and endpoint requirements from current target memberships. The projection rebuilds the family-to-orthogroup mapping using independently reviewed candidate identities, preserving mixed families and variants within each orthogroup. Each proposed relationship retains its original reference source and mechanism, orientation, and the compatibility observations for each same-species candidate pair. Family correspondence and the presence of complementary sequence features support computational network hypotheses. Unmapped reference rows and unassigned target groups are counted separately.
+
+| Output | Contents |
+| --- | --- |
+| `atlas_consensus_orthogroup_nodes.tsv` | Current orthogroup member IDs, species-specific family counts, domain and feature observations |
+| `atlas_consensus_reference_edges.tsv` | Family-transferred reference relationships, mechanism-specific compatibility and candidate pairs |
+| `consensus_report.json` | Mapping coverage, compatibility counts, excluded/unassigned records and input hashes |
+
 ### Calibrator annotation of candidate orthogroups
 
 Target runs write this supplementary assessment under `target/posthoc_orthogroups/` when calibration controls are available. To review an existing set of per-orthogroup **unaligned** FASTAs independently:
