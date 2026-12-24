@@ -7,7 +7,10 @@ Use this adapter after completing [reciprocal BLASTP](../../homology_retrieval/R
 - A completed homology run and its original input root for verification.
 - The main final audit directory, containing `workflow_manifest.json`, `audited_family_assignments.tsv` and `negative_control_exclusions.tsv`.
 - The main handoff and prepared target FASTAs. The adapter usually reads their paths from audit provenance. Use `--handoff PATH` if the handoff was moved.
-- The family crosswalk. Use `--crosswalk PATH` for explicit mappings when adding new RBH reference sets.
+- The family crosswalk. The default uses curated `family_set` labels from the
+  calibration-positive library as well as explicit aliases for earlier runs.
+  New labelled family FASTAs are picked up from the completed homology run. Use
+  `--crosswalk PATH` to define your own mappings for other reference libraries.
 
 ## Plan and prepare
 
@@ -61,6 +64,9 @@ The last command shows the inference plan. Add `--execute` to build the trees. A
 - Family disagreements are visible in `family_conflict`. A target may occur in
   each explicitly claimed family tree for investigation; no winning assignment
   or confidence promotion is inferred by reconciliation.
+- A reference set with no family mapping retains its accepted candidate and hit
+  evidence. The run summary lists these sets under `unmapped_reference_sets`.
+  Tree inputs use the family mappings available for the run.
 - Original source bytes are untouched. FASTA parsing normalizes letter case,
   whitespace and terminal stop markers; internal stops in tree inputs are
   refused. Source-file and normalized-sequence hashes are recorded separately.

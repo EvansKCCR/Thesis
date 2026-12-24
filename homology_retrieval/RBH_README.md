@@ -18,7 +18,8 @@ homology_retrieval/
   reciprocal_blast.py
   RBH_README.md
   environment.yml
-  reference_fasta/            one reference set/family per FASTA; subfolders allowed
+  reference_fasta/
+    calibration_positive_controls/  default family FASTAs and reference_manifest.tsv
   tests/                     synthetic regressions; BLAST is mocked
   results/                   generated only when an analysis is launched locally
 ```
@@ -30,8 +31,8 @@ filter or restriction on species, reference count or target count. Identical
 reference sequences with distinct IDs are retained; duplicate IDs within one
 FASTA are rejected. IDs in separate files are internally namespaced.
 
-Curated queries default to this bundle's `reference_fasta/` (the legacy
-`refrence_fasta/` spelling remains supported). Complete source and target
+Curated queries default to this bundle's `reference_fasta/calibration_positive_controls/`.
+Use `--reference-dir` to select a different query library. Complete source and target
 proteomes default to the **main project**, independent of the caller's cwd:
 
 ```text
@@ -62,22 +63,29 @@ Read-only input validation requires no BLAST executables and creates no output
 files or directories:
 
 ```bash
-python -B reciprocal_blast.py --augment-reference-background --check-inputs
+python -B reciprocal_blast.py --check-inputs
 ```
 
 Input counts depend on the supplied datasets and selected reference sets.
-`--augment-reference-background` explicitly adds an unchanged copy
-of each missing curated sequence to that source's reverse-search database.
+The calibration-positive default enables `--augment-reference-background` and
+`--allow-identical-background-matches` when using complete source proteomes.
+Augmentation adds an unchanged copy of each missing curated sequence to its
+matched source's reverse-search database.
 Every native competitor is retained. Added records are labelled in the mapping,
-audit and manifest. Source FASTAs are never edited. Multiple unresolved exact
-matches still fail; the augmentation flag does not force a match or resolve ties.
-Omit this flag to require strict exact source-proteome representation instead.
+audit and manifest. The identical-match option retains a query with multiple
+unresolved exact matches in its assigned source proteome.
+The mapping lists every identical record in `matched_background_ids` and leaves
+the single-record mapping blank. A tied reverse search remains ambiguous, and
+a reverse hit within an unresolved source set remains ineligible for strict
+one-to-one RBH. Both options preserve the original input FASTAs. Use
+`--no-augment-reference-background` or `--no-allow-identical-background-matches`
+to require stricter input mapping. Other reference libraries opt in using the
+positive forms of those options.
 
 Start locally after the checks pass:
 
 ```bash
 python -B reciprocal_blast.py \
-  --augment-reference-background \
   --outdir results/homology_run \
   --threads 4
 ```
@@ -86,10 +94,9 @@ Explicit paths, including other directories or individual FASTA inputs:
 
 ```bash
 python -B reciprocal_blast.py \
-  --reference-dir reference_fasta \
+  --reference-dir reference_fasta/calibration_positive_controls \
   --background-dir ../integrin_adhesome_analysis/inputs/reference_raw \
   --target-dir ../integrin_adhesome_analysis/inputs/target_raw \
-  --augment-reference-background \
   --outdir results/homology_run \
   --threads 4
 ```
@@ -102,7 +109,6 @@ with `--resume`:
 
 ```bash
 python -B reciprocal_blast.py \
-  --augment-reference-background \
   --outdir results/homology_run \
   --threads 4 \
   --resume
@@ -146,7 +152,11 @@ approximate sequence similarity.
 
 After source assignment, the query must match an exact background sequence.
 An exact matching protein-ID token can disambiguate a sequence shared by more
-than one background record; reverse-score ties still prevent RBH acceptance.
+than one background record. With `--allow-identical-background-matches`, an
+unresolved identical set can proceed to forward and reverse search. Its audit
+reports `ambiguous_reverse_best` for a score tie or
+`ambiguous_reverse_source_identity` when the best hit belongs to the unresolved
+source set. Both statuses are excluded from the strict reciprocal-hit FASTA.
 
 For exceptional identifiers, an optional tab-delimited source map contains:
 
@@ -204,6 +214,7 @@ proteins are silently discarded or residues replaced.
 | `rbh_candidates.faa` | Unique target proteins with accepted RBH/provisional support |
 | `reference_mapping.tsv` | Reference set/file/ID, assigned source proteome, exact mapping or labelled addition |
 | `targets_summary.tsv` | Per-target sequence counts, unique candidate counts and accepted pair counts |
+| `positive_control_recovery.tsv` | Per-target counts and recovery percentage for the labelled positive-control panel, when a manifest is available |
 | `reference_sets/<set>/homology_audit.tsv` | Audit rows for that reference set |
 | `reference_sets/<set>/*.faa` | Unique all-forward and accepted-RBH FASTAs for that set |
 | `sequence_qc.tsv` | Internal-stop QC records |
@@ -219,6 +230,38 @@ pairs remain separate in the audit. Do not equate accepted pair counts with the
 number of unique proteins. Relative subfolders are encoded in set/target labels
 (e.g. `cladeA__Species`) to distinguish identical basenames. Colliding labels
 are rejected rather than overwriting another input's outputs.
+
+### Positive-control recovery
+
+The bundled panel contains 235 labelled human proteins in 160 family FASTAs.
+The workflow reads the panel and its `reference_manifest.tsv` on every run.
+To use a different labelled panel, pass `--positive-control-manifest PATH`.
+The manifest lists
+`fasta_file` (relative to the manifest), `reference_id`, `accession`,
+`control_class` (`Positive control`), `sequence_sha256` and the curated `family_set`
+used by the reconciliation adapter.
+
+Add new query sequences to a family FASTA or add a new FASTA inside the default
+panel. Include the source species in each header, for example
+`>homo_sapiens|ACCESSION|GENE`, and supply the corresponding source proteome.
+The next fresh run discovers those queries automatically. Use a new `--outdir`
+after changing the library. Add manifest rows only for new labelled positive
+controls. Use unique accessions and the SHA-256 of the normalized amino acid
+sequence, with sequence whitespace and terminal stop markers removed. Updates
+to an existing labelled sequence require updating its manifest checksum. New
+queries without manifest labels are searched and excluded from the labelled
+recovery denominator. Run `--check-inputs` after an update to verify the
+sequence checksums and source-proteome mappings before launching BLAST.
+
+`positive_control_recovery.tsv` counts each control accession once per target
+species. It reports accepted strict reciprocal hits to native background
+records and accepted hits to added curated records separately. The
+`recovered_controls` and `recovered_percent` columns combine those two classes,
+using the full labelled panel as the denominator. Forward score ties, reverse
+score ties and unresolved reverse source identities are counted separately
+under `ambiguous_controls`. Reference-only hits remain provisional. When a
+subset of reference sets is selected, the report also lists untested controls.
+The audit identifies the accession behind each reported outcome.
 
 ## Synthetic tests
 

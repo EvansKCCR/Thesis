@@ -74,6 +74,10 @@ python -B resource_library/detection/expand_component_references.py \
 
 Preserve accession and taxon identity, reference source metadata, and the relationship between forward and reciprocal search panels.
 
+### Update the standalone reciprocal BLASTP panel
+
+Add queries under `homology_retrieval/reference_fasta/calibration_positive_controls/` from the repository root. Keep `reference_manifest.tsv` in sync when adding or correcting labelled controls. Run the standalone input check, then use a fresh output directory for the updated library. [Panel format and commands](../../homology_retrieval/RBH_README.md#positive-control-recovery)
+
 ### Refresh saved detection evidence
 
 Reclassify completed detection outputs under updated family rules using a new destination.

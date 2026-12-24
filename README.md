@@ -19,7 +19,7 @@ A fresh clone provides the software, reusable resources and evaluation assets sh
 | --- | --- |
 | [Integrin-adhesome workflow](integrin_adhesome_analysis/README.md) | Recruit candidates, import external evidence, annotate families and audit the results |
 | [Jupyter workflow notebook](integrin_adhesome_analysis/main/adhesome_workflow.ipynb) | Configure and launch the integrated stages from one notebook |
-| [Reciprocal BLASTP](homology_retrieval/RBH_README.md) | Retrieve homologues of your reference proteins from target proteomes |
+| [Reciprocal BLASTP](homology_retrieval/RBH_README.md) | Search target proteomes using the bundled 235 human calibration positives or your own references and report recovery by species |
 | [Independent family phylogeny](independent_family_phylogeny/README.md) | Build trees for selected orthogroups or family groupings |
 | [Candidate motif network](candidate_motif_network/README.md) | Evaluate motif loci and evolutionary context for candidate interactions |
 | [Post hoc family refinement](schisto_pfam_cdd_reclassify/README_local_Pfam_CDD_reclassification.md) | Review unresolved assignments and flag conflicting domain evidence in a saved audit |
@@ -30,6 +30,8 @@ A fresh clone provides the software, reusable resources and evaluation assets sh
 ## Interpret results
 
 The reports distinguish family assignment, exact protein identity, orthology and proposed interaction evidence. Treat confidence labels as support at the stated level. An orthogroup benchmark evaluates group reconstruction, while the calibration and validation reports evaluate candidate and family calls on their labelled cohorts.
+
+The standalone reciprocal BLASTP recovery report separates strict reciprocal hits, hits to curated sequences added to the reverse-search database, and ambiguous matches. The denominator is the labelled query panel. [Read the recovery guide](homology_retrieval/RBH_README.md#positive-control-recovery)
 
 The molecular reconstruction uses a curated registry of 98 mechanistic templates, with separate node, endpoint and pair-feature assessments. Its weighted tables and requirement-assessment ledger preserve divergent architectures, conditional molecular mechanisms, evidence coverage and unresolved observations. The resulting network represents a computational blueprint for subsequent biological investigation.
 

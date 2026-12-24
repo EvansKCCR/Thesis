@@ -227,11 +227,12 @@ def metrics(hit, prefix, id_map):
     }
 
 
-def background_mapping(refs, background, augment_missing=False):
+def background_mapping(refs, background, augment_missing=False, *, allow_identical_matches=False):
     """Map exact sequences; optionally add missing curated references explicitly.
 
-    All existing competitors remain unchanged. Multiple exact matches still fail.
-    Invalid mappings never leave a partially augmented background.
+    Single matches map to a background ID. With explicit opt-in, unresolved
+    identical matches map to a tuple of all matching IDs. Invalid mappings never
+    leave a partially augmented background.
     """
     by_id={p.original_id:p for p in background}
     by_seq=defaultdict(list)
@@ -251,6 +252,10 @@ def background_mapping(refs, background, augment_missing=False):
             options=by_seq.get(r.seq,[])
             if len(options)==1:
                 match,method=options[0],'identical_sequence'
+            elif len(options)>1 and allow_identical_matches:
+                mapping[r.internal_id]=tuple(p.internal_id for p in sorted(options,key=lambda p:p.original_id))
+                methods[r.internal_id]='identical_sequence_equivalence'
+                continue
             elif not options and augment_missing:
                 base='curated_added|'+r.original_id;identifier=base;number=1
                 while identifier in original_ids:
@@ -269,8 +274,8 @@ def background_mapping(refs, background, augment_missing=False):
         raise ValueError('Curated reference/background mapping failed:\n  - '+'\n  - '.join(problems)+
             '\nUse matching source-proteome releases/isoforms, or explicitly choose '
             '--augment-reference-background to add missing curated sequences while retaining every '
-            'background competitor. Multiple exact matches still require reconciliation; '
-            'no approximate sequence mapping is used.')
+            'background competitor. Use --allow-identical-background-matches to retain '
+            'all identical matches as an unresolved set.')
     background.extend(additions)
     return mapping,methods
 
@@ -280,15 +285,16 @@ PROJECT_ROOT = ROOT.parent/'integrin_adhesome_analysis'
 sys.path.insert(0, str(PROJECT_ROOT/'resource_library/scripts'))
 from input_dependencies import InputRegistry
 SOURCE_SPECIES_ALIASES = {'candidate':'homo_sapiens'}  # Explicit user-confirmed source label.
-AUDIT_FIELDS = ['reference_set','species','reference_id','reference_description','reference_file',
-    'reference_proteome','source_assignment','mapping_method','mapped_background_id','best_target_id',
+AUDIT_FIELDS = ['reference_set','species','reference_id','positive_control_accession','reference_description','reference_file',
+    'reference_proteome','source_assignment','mapping_method','mapped_background_id','matched_background_ids','best_target_id',
     'forward_bitscore','forward_evalue','forward_pident','forward_qcov','forward_scov','forward_length',
     'forward_second_bit_gap','reverse_best_id','reverse_bitscore','reverse_evalue','reverse_pident',
     'reverse_qcov','reverse_scov','reverse_length','reverse_second_bit_gap','status','reverse_database_mode']
 HIT_FIELDS = ['reference_set','species','reference_id','target_id','bitscore','evalue','pident',
     'qcov','scov','length','qlen','slen','qstart','qend','sstart','send','passes_filters','rank']
 MAP_FIELDS = ['reference_set','reference_file','reference_id','reference_internal_id','reference_proteome',
-    'reference_proteome_file','source_assignment','background_id','background_internal_id','mapping_method','added_to_background']
+    'reference_proteome_file','source_assignment','background_id','background_internal_id','matched_background_ids',
+    'mapping_method','added_to_background']
 QC_FIELDS = ['role','input_file','protein_id','internal_stop_count','action']
 
 
@@ -303,13 +309,6 @@ def digest(path):
 def dump(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
-
-
-def default_directory(names):
-    found = [ROOT/name for name in names if (ROOT/name).is_dir()]
-    if len(found) > 1:
-        raise ValueError('Multiple input-directory aliases exist; choose one explicitly: ' + str(found))
-    return found[0] if found else ROOT/names[0]
 
 
 def collection(path):
@@ -348,6 +347,59 @@ def source_rules(path):
             raise ValueError('Conflicting source-map rows: ' + str(key))
         seen[key] = row['reference_proteome']
     return rules
+
+
+def positive_control_panel(path, references, queries, selected_sets):
+    """Bind each labelled accession to its exact query before counting recovery."""
+    if path is None and references.is_dir():
+        candidate=references/'reference_manifest.tsv'
+        if candidate.is_file():
+            path=candidate
+    if path is None:
+        return None
+    path=path.resolve()
+    controls={}; accessions=set()
+    with path.open(encoding='utf-8-sig',newline='') as handle:
+        reader=csv.DictReader(handle,delimiter='\t')
+        required={'fasta_file','reference_id','accession','control_class','sequence_sha256'}
+        if not required <= set(reader.fieldnames or ()):
+            raise ValueError(f'{path}: positive-control manifest needs {", ".join(sorted(required))}')
+        for row in reader:
+            accession=(row['accession'] or '').strip().upper()
+            identifier=(row['reference_id'] or '').strip()
+            checksum=(row['sequence_sha256'] or '').strip().lower()
+            family=(row.get('family_set') or '').strip()
+            filename=Path(row['fasta_file'] or '')
+            if (not accession or not identifier or filename==Path('.') or filename.is_absolute()
+                    or '..' in filename.parts or not re.fullmatch(r'[0-9a-f]{64}',checksum)
+                    or (row['control_class'] or '').strip().casefold()!='positive control'):
+                raise ValueError(f'{path}:{reader.line_num}: invalid positive-control record')
+            key=((path.parent/filename).resolve(),identifier)
+            if accession in accessions or key in controls:
+                raise ValueError(f'{path}:{reader.line_num}: duplicate accession or query: {accession}')
+            if family and not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_]*',family):
+                raise ValueError(f'{path}:{reader.line_num}: invalid family_set: {family}')
+            controls[key]=(accession,checksum,family)
+            accessions.add(accession)
+    matched=set()
+    for query in queries:
+        protein=query['protein']
+        key=(query['file'].resolve(),protein.original_id)
+        if key in controls:
+            accession,checksum,family=controls[key]
+            if key in matched:
+                raise ValueError(f'{path}: positive-control query selected more than once: {accession}')
+            if hashlib.sha256(protein.seq.encode('ascii')).hexdigest()!=checksum:
+                raise ValueError(f'{path}: query sequence differs from positive-control manifest: {accession}')
+            query['positive_control_accession']=accession
+            query['reference_family_set']=family
+            matched.add(key)
+    if not matched and not (selected_sets and controls and references.resolve()==path.parent):
+        raise ValueError(f'{path}: no positive-control records match the selected query FASTAs')
+    if references.resolve()==path.parent and not selected_sets and len(matched)!=len(controls):
+        missing=sorted(controls[k][0] for k in controls.keys()-matched)
+        raise ValueError(f'{path}: positive-control FASTA records missing: {", ".join(missing)}')
+    return dict(path=str(path), labelled_controls=len(accessions), selected_controls=len(matched))
 
 
 def assign_source(query, backgrounds, reference_base, background_base, rules, sequence_sources, single_background):
@@ -406,6 +458,7 @@ def prepare_inputs(args):
             query = dict(reference_set=label, file=file, protein=protein)
             groups[label].append(query)
             queries.append(query)
+    panel=positive_control_panel(getattr(args,'positive_control_manifest',None),args.references,queries,requested)
     backgrounds, sequence_sources, problems = {}, defaultdict(set), []
     rules = source_rules(args.source_map)
     if args.reference_only:
@@ -462,19 +515,26 @@ def prepare_inputs(args):
             continue
         try:
             mapping, methods = background_mapping([q['protein'] for q in assigned], bg['proteins'],
-                                                   args.augment_reference_background)
+                args.augment_reference_background,
+                allow_identical_matches=getattr(args,'allow_identical_background_matches',False))
         except ValueError as exc:
             problems.append(label + ': ' + str(exc))
             continue
         by_id = {p.internal_id:p for p in bg['proteins']}
         for query in assigned:
             protein = query['protein']
-            query.update(mapped=mapping[protein.internal_id], mapping_method=methods[protein.internal_id])
+            mapped=mapping[protein.internal_id]
+            mapped_ids=mapped if isinstance(mapped,tuple) else (mapped,)
+            background_id=by_id[mapped].original_id if isinstance(mapped,str) else ''
+            matched_background_ids=';'.join(by_id[identifier].original_id for identifier in mapped_ids)
+            query.update(mapped_ids=mapped_ids, background_id=background_id,
+                         matched_background_ids=matched_background_ids, mapping_method=methods[protein.internal_id])
             mappings.append(dict(reference_set=query['reference_set'], reference_file=str(query['file']),
                 reference_id=protein.original_id, reference_internal_id=protein.internal_id,
                 reference_proteome=label, reference_proteome_file=str(bg['file']),
-                source_assignment=query['source_assignment'], background_id=by_id[query['mapped']].original_id,
-                background_internal_id=query['mapped'], mapping_method=query['mapping_method'],
+                source_assignment=query['source_assignment'], background_id=background_id,
+                background_internal_id=mapped if background_id else '', matched_background_ids=matched_background_ids,
+                mapping_method=query['mapping_method'],
                 added_to_background=int(query['mapping_method']=='curated_reference_added')))
     targets = []
     for label, file in target_files.items():
@@ -484,20 +544,30 @@ def prepare_inputs(args):
                     ({bg['file'] for bg in backgrounds.values()} if not args.reference_only else set()))
     if args.source_map is not None:
         inputs.append(args.source_map.resolve())
+    if panel:
+        inputs.append(Path(panel['path']))
     return dict(queries=queries, groups=groups, backgrounds=backgrounds, target_files=target_files,
-                targets=targets, qc=qc, mappings=mappings, problems=problems,
+                targets=targets, qc=qc, mappings=mappings, problems=problems, positive_control_panel=panel,
                 input_hashes={str(file):digest(file) for file in inputs})
 
 
 def input_report(prepared):
+    reference_sets = []
+    for label, group in prepared['groups'].items():
+        row = dict(reference_set=label, queries=len(group), file=str(group[0]['file']))
+        families = {query['reference_family_set'] for query in group if query.get('reference_family_set')}
+        if len(families) == 1:
+            row['family_set'] = families.pop()
+        reference_sets.append(row)
     return dict(status='inputs_invalid' if prepared['problems'] else 'inputs_valid',
         analysis_launched=False, files_written=False,
-        reference_sets=[dict(reference_set=label, queries=len(group), file=str(group[0]['file']))
-                        for label, group in prepared['groups'].items()],
+        reference_sets=reference_sets,
         curated_references=len(prepared['queries']), target_proteomes=prepared['targets'],
+        positive_control_panel=prepared['positive_control_panel'],
         reference_proteomes=[dict(reference_proteome=label, file=str(bg['file']),
             proteins=len(bg['proteins'])) for label, bg in prepared['backgrounds'].items()],
         curated_sequences_added=sum(row['added_to_background'] for row in prepared['mappings']),
+        identical_background_match_sets=sum(row['mapping_method']=='identical_sequence_equivalence' for row in prepared['mappings']),
         reference_mappings=prepared['mappings'], proteins_with_internal_stop_markers=len(prepared['qc']),
         errors=prepared['problems'], input_decisions=[dict(action='unidentified_input',stage='homology.source_assignment',
             mandatory=True,decision='stop_stage',reason=problem,
@@ -547,6 +617,28 @@ def export_candidates(path, supports, targets, queries, group=None):
     return len(items)
 
 
+def positive_control_recovery(species, counts, panel):
+    total=panel['labelled_controls']
+    tested=sum(counts.values())
+    if tested!=panel['selected_controls']:
+        raise ValueError(f'{species}: positive-control audit does not cover the selected cohort')
+    strict=counts.get('RBH_candidate',0)
+    augmented=counts.get('RBH_candidate_augmented_reference',0)
+    forward_tie=counts.get('ambiguous_forward_best',0)
+    reverse_tie=counts.get('ambiguous_reverse_best',0)
+    source_ambiguity=counts.get('ambiguous_reverse_source_identity',0)
+    ambiguous=forward_tie+reverse_tie+source_ambiguity
+    provisional=counts.get('provisional_reference_only_RBH',0)
+    return dict(species=species,positive_controls_total=total,positive_controls_tested=tested,
+                strict_rbh_controls=strict,augmented_reference_rbh_controls=augmented,
+                recovered_controls=strict+augmented,recovered_percent=round(100*(strict+augmented)/total,4),
+                ambiguous_controls=ambiguous,ambiguous_forward_controls=forward_tie,
+                ambiguous_reverse_score_controls=reverse_tie,ambiguous_reverse_source_controls=source_ambiguity,
+                provisional_reference_only_controls=provisional,
+                other_tested_controls=tested-strict-augmented-ambiguous-provisional,
+                untested_controls=total-tested)
+
+
 def execute(prepared, args, out):
     work = out/'work'
     work.mkdir(parents=True, exist_ok=True)
@@ -559,7 +651,8 @@ def execute(prepared, args, out):
                       for label,bg in prepared['backgrounds'].items()}
     augmented_backgrounds = {q['background'] for q in prepared['queries']
                              if q['mapping_method']=='curated_reference_added'}
-    audit, hits_table, summary = [], [], []
+    audit, hits_table, summary, recovery = [], [], [], []
+    panel=prepared['positive_control_panel']
     all_supports, rbh_supports = defaultdict(set), defaultdict(set)
     # Retain sequences only for recovered candidates, not all target proteomes.
     candidate_proteins = {}
@@ -630,6 +723,7 @@ def execute(prepared, args, out):
                     output=reverse_file,resume=args.resume)
                 reverse[label] = parse_blast(reverse_file)
             counts = defaultdict(int)
+            positive_counts = defaultdict(int)
             for qid, query in query_by_id.items():
                 hits = forward.get(qid,[])
                 top = hits[0] if hits else None
@@ -644,18 +738,20 @@ def execute(prepared, args, out):
                 elif not best:status='no_reverse_hit'
                 elif not passes(best,args):status='reverse_below_filters'
                 elif ambiguous(rev,args):status='ambiguous_reverse_best'
-                elif best['sseqid']!=query['mapped']:status='reverse_matches_other_reference'
+                elif best['sseqid'] not in query['mapped_ids']:status='reverse_matches_other_reference'
+                elif len(query['mapped_ids'])>1:status='ambiguous_reverse_source_identity'
                 elif args.reference_only:status='provisional_reference_only_RBH'
                 elif query['mapping_method']=='curated_reference_added':status='RBH_candidate_augmented_reference'
                 else:status='RBH_candidate'
                 mode = ('curated_sequences_only' if args.reference_only else
                         'full_reference_proteome_plus_curated' if label in augmented_backgrounds
                         else 'full_reference_proteome')
-                row = dict(reference_set=query['reference_set'],species=species,
+                accession=query.get('positive_control_accession','')
+                row = dict(reference_set=query['reference_set'],species=species,positive_control_accession=accession,
                     reference_id=query['protein'].original_id,reference_description=query['protein'].description,
                     reference_file=str(query['file']),reference_proteome=label,
                     source_assignment=query['source_assignment'],mapping_method=query['mapping_method'],
-                    mapped_background_id=bg_ids[query['mapped']].original_id,
+                    mapped_background_id=query['background_id'],matched_background_ids=query['matched_background_ids'],
                     best_target_id=by_id[top['sseqid']].original_id if top else '',
                     forward_second_bit_gap=fmt(bit_gap(hits)),reverse_second_bit_gap=fmt(bit_gap(rev)),
                     reverse_best_id=bg_ids[best['sseqid']].original_id if best else '',
@@ -664,16 +760,23 @@ def execute(prepared, args, out):
                 row.update(metrics(best,'reverse_',bg_ids))
                 audit.append(row)
                 counts[status] += 1
+                if accession:
+                    positive_counts[status] += 1
                 if status in RBH_STATUSES:
                     rbh_supports[(species,top['sseqid'])].add(qid)
+            if panel:
+                recovery.append(positive_control_recovery(species,positive_counts,panel))
             summary.append(dict(species=species,proteins_in_proteome=len(proteins),reference_queries=len(query_by_id),
                 references_with_forward_hits=len(forward),unique_forward_qualifying_proteins=sum(
                     key[0]==species for key in all_supports),unique_rbh_candidates=sum(key[0]==species for key in rbh_supports),
                 accepted_reference_target_pairs=sum(counts[name] for name in RBH_STATUSES),
-                ambiguous_forward=counts['ambiguous_forward_best'],ambiguous_reverse=counts['ambiguous_reverse_best']))
+                ambiguous_forward=counts['ambiguous_forward_best'],ambiguous_reverse=counts['ambiguous_reverse_best'],
+                ambiguous_reverse_source_identity=counts['ambiguous_reverse_source_identity']))
     write_tsv(out/'homology_audit.tsv',AUDIT_FIELDS,audit)
     write_tsv(out/'all_forward_hits.tsv',HIT_FIELDS,hits_table)
     write_tsv(out/'targets_summary.tsv',list(summary[0]),summary)
+    if recovery:
+        write_tsv(out/'positive_control_recovery.tsv',recovery[0],recovery)
     export_candidates(out/'all_forward_qualifying.faa',all_supports,candidate_proteins,query_by_id)
     export_candidates(out/'rbh_candidates.faa',rbh_supports,candidate_proteins,query_by_id)
     for group in prepared['groups']:
@@ -690,20 +793,24 @@ def execute(prepared, args, out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--reference-dir','--references',dest='references',type=Path,
-                        help='Curated FASTA file or recursive directory; default reference_fasta (also refrence_fasta)')
+                        help='Curated FASTA file or recursive directory; default reference_fasta/calibration_positive_controls')
     parser.add_argument('--target-dir','--proteomes',dest='proteomes',type=Path,
                         help='Target FASTA file or recursive directory; default target_proteomes; any target count')
     parser.add_argument('--background-dir','--reference-background',dest='reference_background',type=Path,
                         help='Complete source proteomes, recursively read; default reference_proteomes (also reference_proteome)')
     parser.add_argument('--source-map',type=Path,help='Optional TSV matching reference files/IDs to background files')
+    parser.add_argument('--positive-control-manifest',type=Path,
+                        help='Labelled positive-control TSV; defaults to reference_manifest.tsv in the selected reference directory')
     parser.add_argument('--reference-set',action='append',help='Select an exact recursive reference-set label; repeat for several families')
     parser.add_argument('--reference-proteome',action='append',help='Restrict possible source-proteome labels; repeat for several')
     parser.add_argument('--dry-run',action='store_true',help='Dataset-free structural deployment validation')
     parser.add_argument('--clean-state',action='store_true',help='Treat biological inputs as absent during --dry-run')
     parser.add_argument('--report-dir',type=Path,help='Optional small deployment-validation report directory')
     parser.add_argument('--reference-only',action='store_true',help='Explicit provisional reverse searches against each curated reference set only')
-    parser.add_argument('--augment-reference-background',action='store_true',
-                        help='Explicitly add missing curated sequences to their matched source proteomes; keep all competitors and label additions')
+    parser.add_argument('--augment-reference-background',action=argparse.BooleanOptionalAction,
+                        help='Add missing curated sequences to their matched source proteomes and label additions (on for the default panel)')
+    parser.add_argument('--allow-identical-background-matches',action=argparse.BooleanOptionalAction,
+                        help='Retain unresolved exact matches as a set in the assigned source proteome (on for the default panel)')
     parser.add_argument('--check-inputs',action='store_true',help='Read-only FASTA/source validation; no BLAST or output writes')
     parser.add_argument('--resume',action='store_true',help='Reuse verified completed database/search checkpoints')
     parser.add_argument('--outdir',type=Path,default=ROOT/'results/homology_run')
@@ -717,6 +824,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.reference_only and args.augment_reference_background:
         parser.error('--augment-reference-background requires a full background, not --reference-only')
+    if args.reference_only and args.allow_identical_background_matches:
+        parser.error('--allow-identical-background-matches requires a full background, not --reference-only')
     if args.reference_only and args.reference_background is not None:
         parser.error('Choose --reference-only or a background directory, not both')
     if not all(math.isfinite(x) for x in (args.evalue,args.min_identity,args.min_qcov,args.min_scov,args.min_bit_gap)):
@@ -734,10 +843,16 @@ def main(argv=None):
         if args.clean_state: flags.append('--clean-state')
         if args.report_dir: flags += ['--report-dir',str(args.report_dir)]
         return validate_deployment(flags)
-    args.references = (args.references or default_directory(['reference_fasta','refrence_fasta'])).resolve()
     registry = InputRegistry(PROJECT_ROOT)
     args.proteomes = registry.require('target_proteomes','homology.target_discovery',args.proteomes,allow_file=True)
-    registry.require('curated_references','homology.reference_queries',args.references,allow_file=True)
+    args.references = registry.require('curated_references','homology.reference_queries',args.references,allow_file=True)
+    default_panel = args.references == registry.path_for('curated_references')
+    if default_panel and args.positive_control_manifest is None:
+        args.positive_control_manifest = args.references/'reference_manifest.tsv'
+    if args.augment_reference_background is None:
+        args.augment_reference_background = default_panel and not args.reference_only
+    if args.allow_identical_background_matches is None:
+        args.allow_identical_background_matches = default_panel and not args.reference_only
     if not args.reference_only:
         args.reference_background = registry.require('reference_proteomes','homology.reference_sources',args.reference_background,allow_file=True)
     if args.source_map is None and (ROOT/'config/reference_sources.tsv').is_file():
@@ -760,6 +875,7 @@ def main(argv=None):
             parser.error(program+' is not on PATH; activate a BLAST+ environment')
     signature = dict(script_sha256=digest(__file__),input_sha256=prepared['input_hashes'],
         reference_only=args.reference_only,augment_reference_background=args.augment_reference_background,
+        allow_identical_background_matches=args.allow_identical_background_matches,
         threads=args.threads,evalue=args.evalue,min_identity=args.min_identity,min_qcov=args.min_qcov,
         min_scov=args.min_scov,min_bit_gap=args.min_bit_gap,max_targets=args.max_targets,
         executables={name:dict(path=shutil.which(name),sha256=digest(shutil.which(name)))

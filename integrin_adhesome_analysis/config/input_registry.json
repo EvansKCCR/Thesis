@@ -5,7 +5,7 @@
     "reference_raw": {"path": "input/reference_raw", "kind": "protein_directory", "aliases": ["reference_proteomes", "reference_proteome"]},
     "target_raw": {"path": "input/target_raw", "kind": "protein_directory", "aliases": ["target_proteomes"]},
     "target_configuration": {"path": "config/targets.json", "kind": "file", "aliases": ["targets_config"]},
-    "curated_references": {"path": "../homology_retrieval/reference_fasta", "kind": "protein_directory", "aliases": ["reference_fasta", "refrence_fasta"]},
+    "curated_references": {"path": "../homology_retrieval/reference_fasta/calibration_positive_controls", "kind": "protein_directory", "aliases": ["reference_fasta", "refrence_fasta"]},
     "calibration_fasta": {"path": "validation/calibration.faa", "kind": "protein_file", "aliases": []},
     "calibration_labels": {"path": "validation/calibration_set.xlsx", "kind": "file", "aliases": []},
     "negative_exclusion_fasta": {"path": "validation/calibration.faa", "kind": "protein_file", "aliases": []},

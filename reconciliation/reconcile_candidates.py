@@ -155,6 +155,47 @@ def crosswalk(path):
     return config, families, by_set, by_label
 
 
+def add_reference_families(families, by_set, by_label, sets, report, args, hashes, sources):
+    """Use curated family labels recorded by RBH or its original, verified manifest."""
+    panel = report.get('positive_control_panel')
+    legacy_families = defaultdict(set)
+    if panel and not any(row.get('family_set') for row in sets.values()):
+        recorded = panel['path']
+        manifest = input_path(recorded, args.homology_inputs, ['reference_fasta', 'refrence_fasta'],
+                              hashes, sources, 'positive_control_manifest')
+        for row in read_table(manifest):
+            if row.get('family_set'):
+                original_fasta = native_path(recorded).parent / safe_relative(row['fasta_file'])
+                legacy_families[original_fasta].add(row['family_set'])
+
+    for label, row in sorted(sets.items()):
+        if label in by_set:
+            continue
+        family = row.get('family_set')
+        if not family:
+            possible = legacy_families.get(native_path(row['file']), set())
+            family = next(iter(possible)) if len(possible) == 1 else ''
+        if not family:
+            continue
+        slug = family.casefold()
+        if not re.fullmatch(r'[a-z0-9][a-z0-9_]*', slug):
+            raise ValueError(f'Invalid curated family slug: {family}')
+        definition = families.setdefault(slug, dict(family=family, reference_sets=[], main_labels=[family]))
+        definition['reference_sets'].append(label)
+        by_set[label] = slug
+        by_label.setdefault(slug, slug)
+
+    # Only families represented in this run get phylogeny inputs.
+    for slug in list(families):
+        definition = families[slug]
+        definition['reference_sets'] = [label for label in definition['reference_sets'] if label in sets]
+        if not definition['reference_sets']:
+            del families[slug]
+    for label in list(by_label):
+        if by_label[label] not in families:
+            del by_label[label]
+
+
 def handoff_path(audit_manifest, explicit, sources):
     if explicit:
         return explicit.resolve()
@@ -191,8 +232,11 @@ def reconcile(args):
     global_rbh = fasta(verified_output(hr, hm, "rbh_candidates.faa", sources, "rbh_fasta"), True)
     report = hm["input_report"]
     sets = {row["reference_set"]: row for row in report["reference_sets"]}
-    if set(sets) - set(by_set):
-        raise ValueError(f"Add explicit family crosswalk entries for: {sorted(set(sets) - set(by_set))}")
+    if config.get('use_reference_family_sets'):
+        add_reference_families(families, by_set, by_label, sets, report, args, hc['input_sha256'], sources)
+    unmapped_sets = sorted(sets.keys() - by_set.keys())
+    if unmapped_sets and not config.get('use_reference_family_sets'):
+        raise ValueError(f"Add explicit family crosswalk entries for: {unmapped_sets}")
     target_sources = {}
     for row in report["target_proteomes"]:
         species = row["species"]
@@ -305,7 +349,7 @@ def reconcile(args):
         candidate = catalogue[key]
         candidate["raw_ids"].add(raw_id)
         candidate["rbh"].extend(rows)
-        candidate["rbh_families"].update(by_set[r["reference_set"]] for r in rows)
+        candidate["rbh_families"].update(by_set[r["reference_set"]] for r in rows if r["reference_set"] in by_set)
         candidate["relationships"].add(match)
     records, family_members = [], defaultdict(list)
     for n, (key, candidate) in enumerate(sorted(catalogue.items()), 1):
@@ -316,7 +360,7 @@ def reconcile(args):
             claims.add(main_family)
         evidence = "both" if candidate["main_accepted"] and candidate["rbh"] else "main_only" if candidate["main_accepted"] else "rbh_only"
         conflict = bool(main_family and candidate["rbh_families"] - {main_family}) or bool(
-            candidate["main_accepted"] and candidate["rbh"] and main_family is None)
+            candidate["main_accepted"] and candidate["rbh_families"] and main_family is None)
         record = {"sequence_id": f"C{n:06d}", "panel_label": candidate["species"], "species": candidate["species"],
                   "original_ids": ";".join(sorted(candidate["raw_ids"])), "evidence_source": evidence,
                   "main_protein_id": row.get("protein_id", key[2] if key[1] == "main" else ""),
@@ -393,7 +437,7 @@ def reconcile(args):
                "rbh_unique_input_candidates": len(global_rbh), "reconciled_candidates": len(records),
                "candidate_sources": dict(counts), "rbh_main_decisions": dict(Counter(r["main_decision"] for r in reconciliation_rows)),
                "rbh_negative_excluded": sum(r["negative_excluded"] for r in reconciliation_rows),
-               "sequence_conflicts_or_alternative_isoforms": len(conflicts),
+               "sequence_conflicts_or_alternative_isoforms": len(conflicts), "unmapped_reference_sets": unmapped_sets,
                "prepared_families": len(prepared_families), "prepared_phylogeny_records": sum(len(m) for f, m in prepared_families)}
     return {"records": records, "prepared_families": prepared_families, "family_summary": summaries,
             "reconciliation": reconciliation_rows, "excluded": excluded, "conflicts": conflicts,

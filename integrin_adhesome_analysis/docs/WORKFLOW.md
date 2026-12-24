@@ -352,7 +352,8 @@ When complete BLAST searches already exist, use `--reuse-searches PATH` with the
 ### Standalone classifier and reconciliation
 
 - [Standalone classifier](../resource_library/adhesome_ml/README.md) covers training, raw FASTA prediction and independent evaluation.
-- [Reconciliation workflow](../../reconciliation/docs/WORKFLOW.md) prepares an independent tree library from completed homology and audit evidence.
+- [Standalone reciprocal BLASTP](../../homology_retrieval/RBH_README.md) searches complete target proteomes with the bundled 235 human calibration positives by default. It reports recovery per species separately from the orthogroup-restricted assessment above.
+- [Reconciliation workflow](../../reconciliation/docs/WORKFLOW.md) uses the saved homology run, its curated family mappings and the completed target audit to prepare an independent tree library.
 
 ## Benchmark orthogroups
 

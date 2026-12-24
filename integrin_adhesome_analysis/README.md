@@ -36,6 +36,8 @@ Use the [Jupyter workflow notebook](main/adhesome_workflow.ipynb) for an interac
 | [Workflow](docs/WORKFLOW.md) | Start and resume a run, return external evidence, replay an audit, generate reports or run optional phylogeny |
 | [Manual](docs/MANUAL.md) | Evidence, family assignment, resources, report denominators and output interpretation |
 | [Maintenance](docs/MAINTENANCE.md) | Diagnose failures, recover checkpoints and maintain shared resources |
+| [Standalone reciprocal BLASTP](../homology_retrieval/RBH_README.md) | Search complete target proteomes with the bundled calibration-positive panel or a custom reference library |
+| [Candidate reconciliation](../reconciliation/docs/WORKFLOW.md) | Combine saved reciprocal BLASTP evidence with the target audit to prepare phylogeny inputs |
 | [Standalone classifier](resource_library/adhesome_ml/README.md) | Train and evaluate separately or predict from raw protein FASTA |
 | [Independent family phylogeny](../independent_family_phylogeny/README.md) | Use a separately prepared family library to build trees |
 | [Candidate motif network](../candidate_motif_network/README.md) | Review candidate-specific motif and evolutionary evidence |

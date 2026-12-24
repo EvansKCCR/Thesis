@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "scope": "Prepare phylogenies for families queried by the independent RBH workflow; retain all accepted target audit calls in the candidate catalogue.",
+  "use_reference_family_sets": true,
   "main_accepted_decisions": ["family_supported", "provisional_family"],
   "families": [
     {"family": "CIB_family", "reference_sets": ["CIB_like_references"], "main_labels": ["CIB_family"]},
